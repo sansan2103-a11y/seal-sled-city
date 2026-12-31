@@ -1,0 +1,23 @@
+{
+  "name": "アザラシ・ソリ・シティ 2.5D",
+  "short_name": "アザラシソリ",
+  "description": "かわいいアザラシがソリに乗って晴れた日本の街並みを滑る2.5Dアクションゲーム（広告・リセットなし）",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#60b6ff",
+  "theme_color": "#4ba8ff",
+  "icons": [
+    {
+      "src": "assets/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

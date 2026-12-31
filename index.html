@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="アザラシソリ" />
+  <meta name="theme-color" content="#4ba8ff" />
+  <title>アザラシ・ソリ・シティ 2.5D</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/icon-180.png" />
+  <link rel="icon" type="image/png" href="assets/icon-180.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- 上部HUD -->
+    <header class="hud-top">
+      <div class="hud-row">
+        <div class="pill stage-pill">STAGE <span id="stageNum">1</span></div>
+        <button class="pill course-pill" id="courseBtn" type="button">🗺 渋谷・道玄坂 ▾</button>
+        <button class="pill rival-pill" id="rivalBtn" type="button">🏁 ライバル: OFF</button>
+      </div>
+      <div class="hud-row hud-row-mid">
+        <div class="currency-box">
+          <div class="pill money-pill"><img src="assets/item_coin.webp" alt="" class="hud-item-icon" /><span id="coinCount">0</span></div>
+          <div class="pill money-pill"><img src="assets/item_diamond.webp" alt="" class="hud-item-icon" /><span id="diamondCount">5</span></div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="distText">0m</span>
+            <span id="goalText">280m</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+            <img src="assets/seal_look_ahead.webp" alt="" class="progress-avatar" id="progressAvatar" />
+          </div>
+        </div>
+        <button class="pill icon-pill" id="soundBtn" type="button" aria-label="音の切り替え">🔊</button>
+      </div>
+      <div class="hud-badges">
+        <div class="speed-badge" id="speedBadge">0 km/h</div>
+        <div class="rank-badge hidden" id="rankBadge">1位 / 3</div>
+        <div class="combo-badge hidden" id="comboBadge">x2</div>
+      </div>
+    </header>
+
+    <!-- 引っ張りパワーゲージ（aiming中のみ） -->
+    <div id="powerToast" class="power-toast hidden">
+      <span id="powerLabel">引っ張り 0%</span>
+      <div class="power-track"><div id="powerBar" class="power-bar"></div></div>
+    </div>
+
+    <!-- 減速中の再加速ヒント -->
+    <div id="stallHint" class="stall-hint hidden">🚀 ブーストで再加速！</div>
+
+    <!-- 待機中の引っ張りガイド＋発射ボタン -->
+    <div id="launchHint" class="launch-hint">
+      <div class="hint-chip">アザラシを下に引っ張って離すと発射！</div>
+      <button id="quickLaunchBtn" type="button">発射！</button>
+    </div>
+
+    <!-- 待機中の強化バー（リセットなし） -->
+    <section id="upgradeBar" class="upgrade-bar" aria-label="強化メニュー">
+      <button class="upg-btn" data-type="slingshot" type="button">
+        <span class="upg-tier-tag" id="tier-slingshot">木製</span>
+        <span class="upg-icon-svg" aria-hidden="true">
+          <svg viewBox="0 0 36 36"><path d="M18 32V20M18 20L9 7M18 20L27 7" stroke="#7c4a1d" stroke-width="4.2" stroke-linecap="round" fill="none"/><path d="M9 9Q18 19 27 9" stroke="#d9534f" stroke-width="2.6" fill="none"/><circle cx="18" cy="14" r="3" fill="#ffbe3b"/></svg>
+        </span>
+        <span class="upg-name">パチンコ</span>
+        <span class="upg-lv" id="lv-slingshot">Lv.1</span>
+        <span class="upg-cost"><img src="assets/item_coin.webp" alt="" class="cost-icon" /><span id="cost-slingshot">40</span></span>
+      </button>
+
+      <button class="upg-btn" data-type="sled" type="button">
+        <span class="upg-tier-tag" id="tier-sled">木製</span>
+        <span class="upg-icon-svg" aria-hidden="true">
+          <svg viewBox="0 0 36 36"><path d="M6 25h22c4 0 5-4 3-7" stroke="#6c4220" stroke-width="3.6" stroke-linecap="round" fill="none"/><rect x="5" y="14" width="21" height="5" rx="2" fill="#d08a46" stroke="#6c4220" stroke-width="1.8"/><path d="M10 19v6M21 19v6" stroke="#6c4220" stroke-width="2.8"/></svg>
+        </span>
+        <span class="upg-name">ソリ強化</span>
+        <span class="upg-lv" id="lv-sled">Lv.1</span>
+        <span class="upg-cost"><img src="assets/item_coin.webp" alt="" class="cost-icon" /><span id="cost-sled">40</span></span>
+      </button>
+
+      <button class="upg-btn" data-type="income" type="button">
+        <span class="upg-tier-tag" id="tier-income">基本</span>
+        <span class="upg-icon-svg" aria-hidden="true">
+          <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="13" fill="#ffd23f" stroke="#b57d00" stroke-width="2.4"/><path d="M18 10l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z" fill="#fff6c0" stroke="#c88d00" stroke-width="1.2"/></svg>
+        </span>
+        <span class="upg-name">コインUP</span>
+        <span class="upg-lv" id="lv-income">Lv.1</span>
+        <span class="upg-cost"><img src="assets/item_coin.webp" alt="" class="cost-icon" /><span id="cost-income">50</span></span>
+      </button>
+
+      <button class="upg-btn rocket-upg" data-type="rocket" type="button">
+        <span class="upg-tier-tag" id="tier-rocket">花火</span>
+        <span class="upg-icon-svg" aria-hidden="true">
+          <svg viewBox="0 0 36 36"><path d="M18 5c5 4 7 11 7 17l-7 4-7-4c0-6 2-13 7-17z" fill="#ff5b4a" stroke="#9e1e12" stroke-width="1.8"/><circle cx="18" cy="15" r="3.4" fill="#a8ebff" stroke="#16609a" stroke-width="1.5"/><path d="M11 19l-5 6h5zM25 19l5 6h-5z" fill="#f5b301"/><path d="M15 26l3 6 3-6z" fill="#ffda44"/></svg>
+        </span>
+        <span class="upg-name">ロケット</span>
+        <span class="upg-lv" id="lv-rocket">Lv.1</span>
+        <span class="upg-cost"><img src="assets/item_diamond.webp" alt="" class="cost-icon" /><span id="cost-rocket">2</span></span>
+      </button>
+    </section>
+
+    <!-- 滑走中の操作UI -->
+    <div id="playControls" class="play-controls hidden">
+      <div class="steer-guide">◀ 左右スワイプ / タップ ▶</div>
+      <button id="boostBtn" class="boost-btn" type="button" aria-label="ロケットブースト">
+        <svg class="boost-ring" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="44" class="ring-bg" />
+          <circle cx="50" cy="50" r="44" class="ring-fg" id="boostRing" />
+        </svg>
+        <span class="boost-emoji" aria-hidden="true">🚀</span>
+        <span class="boost-label">ブースト</span>
+      </button>
+    </div>
+
+    <!-- コース選択・設定モーダル -->
+    <div id="courseModal" class="modal hidden">
+      <div class="modal-card">
+        <h2>コース選択</h2>
+        <p class="result-sub">コースを変えてもコイン・強化はリセットされません</p>
+        <div id="courseList" class="course-list"></div>
+        <div class="modal-actions">
+          <button id="closeCourseBtn" class="primary-btn" type="button">とじる</button>
+          <button id="resetSaveBtn" class="danger-btn" type="button">初期化</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ステージクリア／リザルト -->
+    <div id="resultModal" class="modal hidden">
+      <div class="modal-card">
+        <div class="result-seal-wrap">
+          <img id="resultSealImg" src="assets/seal_wave_wink.webp" alt="アザラシ" class="result-seal-img" />
+        </div>
+        <h2 id="resultTitle">ゴール！</h2>
+        <p id="resultSub" class="result-sub">強化とコインはそのまま引き継がれます</p>
+        <div class="result-stats">
+          <div>距離 <strong id="resDist">0m</strong></div>
+          <div>獲得コイン <strong id="resCoins">+0</strong></div>
+          <div>獲得ダイヤ <strong id="resDias">+0</strong></div>
+          <div id="resRankRow" class="hidden">順位 <strong id="resRank">1位</strong></div>
+        </div>
+        <div class="modal-actions">
+          <button id="nextBtn" class="primary-btn" type="button">次へ</button>
+          <button id="retryBtn" class="secondary-btn" type="button">もう一回</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
