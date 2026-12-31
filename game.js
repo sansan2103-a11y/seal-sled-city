@@ -1,3 +1,5 @@
+import * as THREE from './libs/three.module.min.js';
+
 (() => {
   'use strict';
 
@@ -6,18 +8,13 @@
   // --- 同梱アセット ---
   const ASSET_PATHS = {
     skyline: 'assets/bg_skyline.webp',
-    shop: 'assets/building_shop.webp',
-    apartment: 'assets/building_apartment.webp',
-    konbini: 'assets/building_konbini.webp',
-    mansion: 'assets/building_mansion.webp',
     vending: 'assets/prop_vending.webp',
     pole: 'assets/prop_pole.webp',
     sakura: 'assets/prop_sakura.webp',
-    ramp: 'assets/prop_ramp.webp',
-    cone: 'assets/prop_cone.webp',
     slingshotFront: 'assets/prop_slingshot_front.webp',
     coin: 'assets/item_coin.webp',
     diamond: 'assets/item_diamond.webp',
+    fish: 'assets/item_fish.webp',
     sealLookAhead: 'assets/seal_look_ahead.webp',
     sealSmileFwd: 'assets/seal_smile_fwd.webp',
     sealSparkleFwd: 'assets/seal_sparkle_fwd.webp',
@@ -28,86 +25,79 @@
     sealBanzai: 'assets/seal_banzai.webp'
   };
 
-  // 各キャラ画像の基準アンカー（Python実測値・全8ポーズ共通クロップ 540x511）
-  const SEAL_ANCHOR = {
-    headX: 0.621,
-    headY: 0.017,
-    nozzleX: 0.495,
-    nozzleY: 0.635,
-    shadowOffsetX: -0.06
-  };
-
+  // --- 街中オープンフィールド 4コース ---
   const COURSES = [
     {
       name: '渋谷・道玄坂',
-      desc: '晴れ渡る坂道・バランス型',
-      curveAmp: 1.0,
-      hillAmp: 0.14,
-      roadShade: ['#505863', '#49515b'],
-      walkShade: ['#e2ded4', '#d5d0c4'],
-      grassShade: ['#77a859', '#6c9a50'],
-      skyTint: 'rgba(255,255,255,0)',
-      skyTop: '#4aa8ff',
-      skyBot: '#cce9ff',
-      shopWeight: 0.35,
-      rampEvery: 22
+      desc: '晴れ渡る大通りと桜広場・バランス型',
+      slope: 0.085,
+      hillAmp: 1.55,
+      skyTop: 0x3b9eff,
+      skyBot: 0xd0ecff,
+      fogColor: 0xcbe8ff,
+      asphalt: 0x4b5461,
+      plaza: 0xdfd8c9,
+      alley: 0x67717d,
+      park: 0x79aa5a,
+      buildingPalette: [0xeadbc4, 0xf2e6d5, 0xd8e2ec, 0xf5d6c6],
+      awningPalette: [0xe6534b, 0x2f9a66, 0x2d82d6, 0xf0932b],
+      fishFreq: 1.0,
+      rampFreq: 1.0
     },
     {
       name: '京都・三年坂',
-      desc: '夕暮れの情緒・カーブ多め',
-      curveAmp: 1.32,
-      hillAmp: 0.17,
-      roadShade: ['#5a585c', '#514f53'],
-      walkShade: ['#dfd7c8', '#d2c9b8'],
-      grassShade: ['#83a256', '#77944d'],
-      skyTint: 'rgba(255,196,120,0.14)',
-      skyTop: '#5697e0',
-      skyBot: '#ffd9b3',
-      shopWeight: 0.62,
-      rampEvery: 20
+      desc: '夕暮れの石畳と町家通り・魚多め',
+      slope: 0.088,
+      hillAmp: 1.85,
+      skyTop: 0x528ad6,
+      skyBot: 0xffd7b0,
+      fogColor: 0xf9dbc0,
+      asphalt: 0x5b585f,
+      plaza: 0xded0bb,
+      alley: 0x786d64,
+      park: 0x82a155,
+      buildingPalette: [0xdfd0ba, 0xcab49a, 0xe8dcc8, 0xd4bfa4],
+      awningPalette: [0x9e3434, 0x385c78, 0x52734d, 0xb86b27],
+      fishFreq: 1.25,
+      rampFreq: 1.05
     },
     {
       name: '横浜・ベイサイド坂',
-      desc: '快晴の直線・ハイスピード',
-      curveAmp: 0.82,
-      hillAmp: 0.12,
-      roadShade: ['#4e5b68', '#47535f'],
-      walkShade: ['#e4e6e6', '#d6dada'],
-      grassShade: ['#6fae68', '#649f5e'],
-      skyTint: 'rgba(130,215,255,0.12)',
-      skyTop: '#3196f3',
-      skyBot: '#c6f0ff',
-      shopWeight: 0.25,
-      rampEvery: 24
+      desc: '快晴の赤レンガ広場・つるつる坂多め',
+      slope: 0.092,
+      hillAmp: 1.35,
+      skyTop: 0x288ff2,
+      skyBot: 0xc7f1ff,
+      fogColor: 0xc8efff,
+      asphalt: 0x495866,
+      plaza: 0xd9c2b0,
+      alley: 0x637180,
+      park: 0x6fa867,
+      buildingPalette: [0xd99b82, 0xe8dfd5, 0xd5e4ef, 0xe3c8b2],
+      awningPalette: [0x2478cc, 0xd94e4e, 0xf0a62b, 0x26997a],
+      fishFreq: 1.1,
+      rampFreq: 0.95
     },
     {
       name: '長崎・オランダ坂',
-      desc: '朝焼けの起伏・ジャンプ天国',
-      curveAmp: 1.15,
-      hillAmp: 0.19,
-      roadShade: ['#585760', '#4f4e57'],
-      walkShade: ['#e5ddd2', '#d7cec2'],
-      grassShade: ['#7ea85f', '#729a55'],
-      skyTint: 'rgba(255,212,188,0.11)',
-      skyTop: '#5d9df0',
-      skyBot: '#ffe6d6',
-      shopWeight: 0.48,
-      rampEvery: 16
+      desc: '朝焼けの石畳と大ジャンプ天国',
+      slope: 0.095,
+      hillAmp: 2.15,
+      skyTop: 0x5b97ed,
+      skyBot: 0xffe4d4,
+      fogColor: 0xfbe3d8,
+      asphalt: 0x575662,
+      plaza: 0xe3d8ca,
+      alley: 0x6f6e78,
+      park: 0x7ba75d,
+      buildingPalette: [0xf0e4d2, 0xe2e8dc, 0xf2d9d0, 0xdae4f0],
+      awningPalette: [0xe06d53, 0x3b8ea5, 0x56a36b, 0xe5a93c],
+      fishFreq: 1.15,
+      rampFreq: 1.35
     }
   ];
 
-  // --- 画像読み込み ---
-  const images = {};
-  const loaded = {};
-  Object.entries(ASSET_PATHS).forEach(([key, src]) => {
-    const img = new Image();
-    img.onload = () => { loaded[key] = true; };
-    img.onerror = () => { loaded[key] = false; };
-    img.src = src;
-    images[key] = img;
-  });
-
-  // --- セーブデータ（リセット完全なし） ---
+  // --- セーブデータ（リセット完全なし・既存セーブ互換） ---
   const defaultSave = {
     stage: 1,
     coins: 0,
@@ -115,7 +105,8 @@
     upgrades: { slingshot: 1, sled: 1, income: 1, rocket: 1 },
     courseIdx: 0,
     rivalMode: false,
-    sound: true
+    sound: true,
+    bestByStage: {}
   };
 
   let save = loadSave();
@@ -128,7 +119,8 @@
         ...structuredClone(defaultSave),
         ...parsed,
         courseIdx: Math.min(COURSES.length - 1, Math.max(0, parsed.courseIdx || 0)),
-        upgrades: { ...defaultSave.upgrades, ...(parsed.upgrades || {}) }
+        upgrades: { ...defaultSave.upgrades, ...(parsed.upgrades || {}) },
+        bestByStage: { ...(parsed.bestByStage || {}) }
       };
     } catch {
       return structuredClone(defaultSave);
@@ -177,12 +169,20 @@
     } else if (kind === 'diamond') {
       tone(988, 0.08, 'sine', 0.08, 120, 0.0);
       tone(1319, 0.14, 'sine', 0.08, 220, 0.05);
+    } else if (kind === 'fish') {
+      tone(540, 0.07, 'triangle', 0.09, 180, 0.0);
+      tone(820, 0.11, 'sine', 0.09, 260, 0.06);
+    } else if (kind === 'best') {
+      tone(660, 0.09, 'triangle', 0.08, 0, 0.0);
+      tone(880, 0.11, 'triangle', 0.08, 0, 0.08);
+      tone(1175, 0.18, 'triangle', 0.09, 60, 0.16);
     }
   }
 
   // --- DOM ---
-  const canvas = document.getElementById('gameCanvas');
-  const ctx = canvas.getContext('2d');
+  const gameCanvas = document.getElementById('gameCanvas');
+  const fxCanvas = document.getElementById('fxCanvas');
+  const fxCtx = fxCanvas.getContext('2d');
   const stageNumEl = document.getElementById('stageNum');
   const courseBtn = document.getElementById('courseBtn');
   const rivalBtn = document.getElementById('rivalBtn');
@@ -192,7 +192,9 @@
   const distTextEl = document.getElementById('distText');
   const goalTextEl = document.getElementById('goalText');
   const progressFillEl = document.getElementById('progressFill');
-  const progressAvatarEl = document.getElementById('progressAvatar');
+  const progressKnobEl = document.getElementById('progressKnob');
+  const progressPctEl = document.getElementById('progressPct');
+  const bestMarkerEl = document.getElementById('bestMarker');
   const speedBadgeEl = document.getElementById('speedBadge');
   const rankBadgeEl = document.getElementById('rankBadge');
   const comboBadgeEl = document.getElementById('comboBadge');
@@ -212,67 +214,1333 @@
   const resetSaveBtn = document.getElementById('resetSaveBtn');
   const resultModal = document.getElementById('resultModal');
   const resultSealImg = document.getElementById('resultSealImg');
+  const newBestBadge = document.getElementById('newBestBadge');
   const resultTitle = document.getElementById('resultTitle');
   const resultSub = document.getElementById('resultSub');
   const resDist = document.getElementById('resDist');
   const resCoins = document.getElementById('resCoins');
   const resDias = document.getElementById('resDias');
+  const resFish = document.getElementById('resFish');
   const resRankRow = document.getElementById('resRankRow');
   const resRank = document.getElementById('resRank');
   const nextBtn = document.getElementById('nextBtn');
   const retryBtn = document.getElementById('retryBtn');
-
-  let W = 390, H = 844;
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth;
-    H = window.innerHeight;
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  window.addEventListener('resize', resize);
-  resize();
 
   // --- 強化＆見た目ティア計算 ---
   const tierOf = (lv) => (lv >= 7 ? 4 : lv >= 5 ? 3 : lv >= 3 ? 2 : 1);
   const TIER_NAMES = {
     slingshot: ['木製', '鉄製', 'サイバー', '黄金'],
     sled: ['木製', 'スポーツ', 'レーシング', 'ロイヤル'],
-    income: ['基本', 'リボン', 'ミニ王冠', '黄金王冠'],
+    income: ['基本', '星ピン', 'ミニ王冠', '黄金王冠'],
     rocket: ['花火', 'ジェット', 'プラズマ', '銀河']
   };
   const costOf = (type) => {
     const lv = save.upgrades[type];
-    if (type === 'slingshot') return Math.round(40 * Math.pow(1.45, lv - 1));
-    if (type === 'sled') return Math.round(40 * Math.pow(1.48, lv - 1));
-    if (type === 'income') return Math.round(50 * Math.pow(1.55, lv - 1));
+    if (type === 'slingshot') return Math.round(30 * Math.pow(1.48, lv - 1));
+    if (type === 'sled') return Math.round(30 * Math.pow(1.50, lv - 1));
+    if (type === 'income') return Math.round(40 * Math.pow(1.55, lv - 1));
     return Math.round(2 + (lv - 1) * 2);
   };
-  const stats = () => ({
-    launchSpeed: 23 + (save.upgrades.slingshot - 1) * 4.2,
-    maxSpeed: 31 + (save.upgrades.sled - 1) * 3.8,
-    jumpPower: 5.2 + (save.upgrades.sled - 1) * 0.45,
-    coinMult: 1 + (save.upgrades.income - 1) * 0.35,
-    boostPower: 18 + (save.upgrades.rocket - 1) * 4.4,
-    boostDuration: 2.3 + (save.upgrades.rocket - 1) * 0.55
+
+  // 最初はゆっくり＆届かない → 強化とルート工夫（魚・つるつる坂・ジャンプ台・ロケット）で届くバランス
+  const stats = () => {
+    const sl = save.upgrades.slingshot;
+    const sd = save.upgrades.sled;
+    const inc = save.upgrades.income;
+    const rk = save.upgrades.rocket;
+    return {
+      // Lv.1: ~11.2 m/s (約40 km/h) → Lv.5: ~22.4 m/s (約80 km/h) → Lv.7: ~28 m/s (約100 km/h)
+      launchSpeed: 11.2 + (sl - 1) * 2.8,
+      // 滑走摩擦（ソリ強化で劇的に伸びる）
+      groundDrag: 1.54 / (1 + (sd - 1) * 0.25),
+      airDrag: 0.22,
+      maxSpeed: 16.5 + (sd - 1) * 3.4,
+      jumpPower: 6.8 + (sd - 1) * 0.65,
+      steerAccel: 22 + (sd - 1) * 1.4,
+      coinMult: 1 + (inc - 1) * 0.42,
+      magnetRadius: 1.9 + (inc - 1) * 0.26,
+      boostPower: 9.8 + (rk - 1) * 2.7,
+      boostDuration: 1.15 + (rk - 1) * 0.48
+    };
+  };
+
+  // --- Three.js セットアップ ---
+  let W = window.innerWidth || 390;
+  let H = window.innerHeight || 844;
+  const renderer = new THREE.WebGLRenderer({
+    canvas: gameCanvas,
+    antialias: true,
+    powerPreference: 'high-performance'
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(W, H, false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(58, W / H, 0.2, 290);
+
+  // ライティング（晴れた日本の街の明るい太陽光）
+  const hemiLight = new THREE.HemisphereLight(0xdff2ff, 0x8aa37c, 1.05);
+  scene.add(hemiLight);
+  const sunLight = new THREE.DirectionalLight(0xfff7e4, 1.35);
+  sunLight.position.set(28, 62, 35);
+  scene.add(sunLight);
+
+  function resize() {
+    W = window.innerWidth || 390;
+    H = window.innerHeight || 844;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(W, H, false);
+    camera.aspect = W / H;
+    camera.updateProjectionMatrix();
+
+    fxCanvas.width = Math.round(W * dpr);
+    fxCanvas.height = Math.round(H * dpr);
+    fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // --- テクスチャ読み込み ---
+  const texLoader = new THREE.TextureLoader();
+  const textures = {};
+  Object.entries(ASSET_PATHS).forEach(([key, src]) => {
+    const tex = texLoader.load(src);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    textures[key] = tex;
   });
 
+  // --- プロシージャル都市テクスチャ生成 ---
+  function makeUrbanGroundTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 512;
+    const g = c.getContext('2d');
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, 512, 512);
+    // 細かな舗装タイル目地＆アスファルト質感
+    g.strokeStyle = 'rgba(0,0,0,0.08)';
+    g.lineWidth = 2;
+    for (let i = 0; i <= 512; i += 64) {
+      g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 512); g.stroke();
+      g.beginPath(); g.moveTo(0, i); g.lineTo(512, i); g.stroke();
+    }
+    for (let i = 0; i < 900; i++) {
+      const rx = Math.random() * 512;
+      const ry = Math.random() * 512;
+      g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.045)';
+      g.fillRect(rx, ry, 3, 3);
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(22, 110);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  function makeBuildingFacadeTexture(wallHex, awningHex, floors, isKonbini = false) {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = `#${wallHex.toString(16).padStart(6, '0')}`;
+    g.fillRect(0, 0, 256, 256);
+
+    // タイル縦横目地
+    g.strokeStyle = 'rgba(70,60,50,0.11)';
+    g.lineWidth = 1;
+    for (let y = 0; y < 256; y += 16) {
+      g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke();
+    }
+    for (let x = 0; x < 256; x += 24) {
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 256); g.stroke();
+    }
+
+    if (isKonbini) {
+      // コンビニ看板帯
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 0, 256, 70);
+      g.fillStyle = '#189c52';
+      g.fillRect(0, 12, 256, 14);
+      g.fillStyle = '#2095e8';
+      g.fillRect(0, 28, 256, 14);
+      g.fillStyle = '#f28b24';
+      g.fillRect(0, 44, 256, 10);
+      // 明るいガラス入口
+      g.fillStyle = '#c8f0ff';
+      g.fillRect(18, 92, 220, 146);
+      g.strokeStyle = '#5c7a8f';
+      g.lineWidth = 5;
+      g.strokeRect(18, 92, 220, 146);
+      g.fillStyle = 'rgba(255,244,200,0.55)';
+      g.fillRect(28, 104, 200, 38);
+    } else {
+      // 2階以上の窓とバルコニー
+      const topH = 178;
+      const rows = Math.max(1, floors - 1);
+      const rowH = topH / rows;
+      for (let r = 0; r < rows; r++) {
+        const wy = 14 + r * rowH;
+        for (let col = 0; col < 3; col++) {
+          const wx = 18 + col * 78;
+          g.fillStyle = '#3f5a73';
+          g.fillRect(wx, wy, 56, Math.min(34, rowH * 0.56));
+          g.fillStyle = 'rgba(195,232,255,0.55)';
+          g.fillRect(wx + 4, wy + 4, 22, Math.min(26, rowH * 0.42));
+          g.strokeStyle = '#e8e4da';
+          g.lineWidth = 3;
+          g.strokeRect(wx, wy, 56, Math.min(34, rowH * 0.56));
+        }
+        // バルコニー手すりライン
+        g.fillStyle = 'rgba(60,68,78,0.34)';
+        g.fillRect(10, wy + Math.min(36, rowH * 0.62), 236, 7);
+      }
+
+      // 1階店舗のひさし＋暖かいショーウィンドウ
+      const awColor = `#${awningHex.toString(16).padStart(6, '0')}`;
+      g.fillStyle = awColor;
+      g.fillRect(0, 178, 256, 22);
+      g.fillStyle = 'rgba(255,255,255,0.38)';
+      for (let sx = 0; sx < 256; sx += 32) g.fillRect(sx, 178, 14, 22);
+
+      g.fillStyle = '#ffe9b8';
+      g.fillRect(20, 206, 148, 46);
+      g.fillStyle = '#735a44';
+      g.fillRect(184, 204, 52, 52);
+      g.strokeStyle = '#5a4636';
+      g.lineWidth = 4;
+      g.strokeRect(20, 206, 148, 46);
+    }
+
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  function makeRampTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#c98643';
+    g.fillRect(0, 0, 256, 256);
+    for (let x = 0; x < 256; x += 32) {
+      g.fillStyle = (x / 32) % 2 === 0 ? 'rgba(95,52,18,0.18)' : 'rgba(255,220,170,0.12)';
+      g.fillRect(x, 0, 28, 256);
+    }
+    // 明るい黄色のジャンプ矢印シェブロン
+    g.strokeStyle = '#fff066';
+    g.lineWidth = 18;
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    [76, 148, 220].forEach((cy) => {
+      g.beginPath();
+      g.moveTo(56, cy);
+      g.lineTo(128, cy - 46);
+      g.lineTo(200, cy);
+      g.stroke();
+    });
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  function makeSpeedStripTexture() {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 256;
+    const g = c.getContext('2d');
+    const grd = g.createLinearGradient(0, 0, 128, 0);
+    grd.addColorStop(0, 'rgba(90, 215, 255, 0.25)');
+    grd.addColorStop(0.5, 'rgba(170, 245, 255, 0.78)');
+    grd.addColorStop(1, 'rgba(90, 215, 255, 0.25)');
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 128, 256);
+    g.strokeStyle = 'rgba(255,255,255,0.88)';
+    g.lineWidth = 10;
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    [68, 152, 236].forEach((y) => {
+      g.beginPath();
+      g.moveTo(30, y);
+      g.lineTo(64, y - 34);
+      g.lineTo(98, y);
+      g.stroke();
+    });
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(1, 5);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  function makeCheckerTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 64;
+    const g = c.getContext('2d');
+    for (let y = 0; y < 2; y++) {
+      for (let x = 0; x < 8; x++) {
+        g.fillStyle = (x + y) % 2 === 0 ? '#ffffff' : '#1f2630';
+        g.fillRect(x * 32, y * 32, 32, 32);
+      }
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  function makeBestFlagTexture(distM) {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 96;
+    const g = c.getContext('2d');
+    const grd = g.createLinearGradient(0, 0, 256, 96);
+    grd.addColorStop(0, '#ffe359');
+    grd.addColorStop(1, '#ff9f1c');
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 256, 96);
+    g.strokeStyle = '#ffffff';
+    g.lineWidth = 8;
+    g.strokeRect(4, 4, 248, 88);
+    g.fillStyle = '#4a2100';
+    g.font = '900 34px -apple-system, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(`BEST ${distM}m`, 128, 50);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  function makeSkyGradientTexture(topHex, botHex) {
+    const c = document.createElement('canvas');
+    c.width = 32;
+    c.height = 256;
+    const g = c.getContext('2d');
+    const grd = g.createLinearGradient(0, 0, 0, 256);
+    grd.addColorStop(0, `#${topHex.toString(16).padStart(6, '0')}`);
+    grd.addColorStop(0.58, `#${botHex.toString(16).padStart(6, '0')}`);
+    grd.addColorStop(1, `#${botHex.toString(16).padStart(6, '0')}`);
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 32, 256);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  const groundDetailTex = makeUrbanGroundTexture();
+  const rampTex = makeRampTexture();
+  const speedStripTex = makeSpeedStripTexture();
+  const checkerTex = makeCheckerTexture();
+
+  // --- 地形計算（広大な3D街中下り坂オープンフィールド） ---
+  let stageGoalM = 360;
+  let courseSeed = 17;
+  const FIELD_HALF_W = 34;
+
+  function seededRand(seed) {
+    const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
+    return x - Math.floor(x);
+  }
+
+  function getTerrainY(x, dist) {
+    const c = COURSES[save.courseIdx];
+    const d = Math.max(-24, dist);
+    const baseSlope = -Math.max(0, d) * c.slope;
+    const hillFade = Math.min(1, Math.max(0, (d - 6) / 18));
+    const hills = (
+      Math.sin(d * 0.044 + courseSeed * 0.13) * c.hillAmp +
+      Math.cos(d * 0.019 + 0.9 + courseSeed * 0.07) * (c.hillAmp * 0.62)
+    ) * hillFade;
+    const lateralWave = Math.cos(x * 0.095 + d * 0.014) * 0.34 * hillFade;
+    const bankExcess = Math.max(0, Math.abs(x) - FIELD_HALF_W);
+    const bankRise = bankExcess * bankExcess * 0.085;
+    return baseSlope + hills + lateralWave + bankRise;
+  }
+
+  function getSlopeDZ(x, dist) {
+    // 正の値＝下り坂、負の値＝上り坂
+    return (getTerrainY(x, dist - 0.6) - getTerrainY(x, dist + 0.6)) / 1.2;
+  }
+
+  // --- ワールド管理グループ ---
+  const worldGroup = new THREE.Group();
+  scene.add(worldGroup);
+
+  const backdropGroup = new THREE.Group();
+  scene.add(backdropGroup);
+
+  // スカイドーム＆遠景東京スカイライン＆雲
+  let skySphere = null;
+  let skylineArc = null;
+  const cloudMeshes = [];
+  function buildBackdrop() {
+    while (backdropGroup.children.length) backdropGroup.remove(backdropGroup.children[0]);
+    cloudMeshes.length = 0;
+    const c = COURSES[save.courseIdx];
+    scene.fog = new THREE.Fog(c.fogColor, 68, 235);
+
+    const skyTex = makeSkyGradientTexture(c.skyTop, c.skyBot);
+    skySphere = new THREE.Mesh(
+      new THREE.SphereGeometry(250, 24, 16),
+      new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, depthWrite: false })
+    );
+    backdropGroup.add(skySphere);
+
+    // 遠景の晴れた東京スカイライン（上下アルファフェードで空へシームレス溶け込み）
+    const fadeCanvas = document.createElement('canvas');
+    fadeCanvas.width = 16;
+    fadeCanvas.height = 256;
+    const fg = fadeCanvas.getContext('2d');
+    const fGrd = fg.createLinearGradient(0, 0, 0, 256);
+    fGrd.addColorStop(0.0, '#000000');
+    fGrd.addColorStop(0.28, '#ffffff');
+    fGrd.addColorStop(0.84, '#ffffff');
+    fGrd.addColorStop(1.0, '#000000');
+    fg.fillStyle = fGrd;
+    fg.fillRect(0, 0, 16, 256);
+    const skyAlphaMap = new THREE.CanvasTexture(fadeCanvas);
+
+    const arcGeo = new THREE.CylinderGeometry(185, 185, 86, 36, 1, true, Math.PI * 0.56, Math.PI * 0.88);
+    const arcMat = new THREE.MeshBasicMaterial({
+      map: textures.skyline,
+      alphaMap: skyAlphaMap,
+      side: THREE.BackSide,
+      transparent: true,
+      opacity: 0.94,
+      fog: false,
+      depthWrite: false
+    });
+    skylineArc = new THREE.Mesh(arcGeo, arcMat);
+    skylineArc.position.set(0, 12, 0);
+    backdropGroup.add(skylineArc);
+
+    // ふわふわ3D雲
+    const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.86, fog: false });
+    const sphereGeo = new THREE.SphereGeometry(1, 10, 8);
+    for (let i = 0; i < 14; i++) {
+      const cg = new THREE.Group();
+      const puffs = 3 + (i % 3);
+      for (let p = 0; p < puffs; p++) {
+        const m = new THREE.Mesh(sphereGeo, cloudMat);
+        m.scale.set(5 + p * 1.4, 2.8 + (p % 2) * 1.1, 3.6);
+        m.position.set((p - 1.2) * 4.2, (p % 2) * 1.2, (p % 3 - 1) * 1.2);
+        cg.add(m);
+      }
+      cg.position.set((seededRand(i * 7 + 1) - 0.5) * 190, 38 + seededRand(i * 11) * 26, -80 - seededRand(i * 19) * 110);
+      backdropGroup.add(cg);
+      cloudMeshes.push(cg);
+    }
+  }
+
+  // --- プレイヤー（アザラシ＋レベル進化する3Dソリ・3Dロケット・3D頭上アクセ） ---
+  const playerGroup = new THREE.Group();
+  scene.add(playerGroup);
+
+  const playerShadow = new THREE.Mesh(
+    new THREE.CircleGeometry(1.15, 24),
+    new THREE.MeshBasicMaterial({ color: 0x101c2a, transparent: true, opacity: 0.34, depthWrite: false })
+  );
+  playerShadow.rotation.x = -Math.PI / 2;
+  scene.add(playerShadow);
+
+  const sledVisualGroup = new THREE.Group();
+  const rocketVisualGroup = new THREE.Group();
+  const accessoryVisualGroup = new THREE.Group();
+  const magnetRingMesh = new THREE.Mesh(
+    new THREE.RingGeometry(1.4, 1.65, 32),
+    new THREE.MeshBasicMaterial({ color: 0xffe45c, side: THREE.DoubleSide, transparent: true, opacity: 0.45, depthWrite: false })
+  );
+  magnetRingMesh.rotation.x = -Math.PI / 2;
+  magnetRingMesh.position.y = 0.08;
+  playerGroup.add(sledVisualGroup, rocketVisualGroup, accessoryVisualGroup, magnetRingMesh);
+
+  // アザラシ本体スプライト（全8ポーズ差し替え）
+  const sealMat = new THREE.MeshBasicMaterial({
+    map: textures.sealWavePaw,
+    transparent: true,
+    alphaTest: 0.06,
+    side: THREE.DoubleSide
+  });
+  const sealPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.55, 2.42), sealMat);
+  sealPlane.position.set(0, 1.48, -0.02);
+  playerGroup.add(sealPlane);
+
+  // 動的3Dロケット噴射炎（ティアで本数・色・スケール進化）
+  let flameCones = [];
+  let crownHaloMesh = null;
+
+  function clearGroup(grp) {
+    while (grp.children.length) grp.remove(grp.children[0]);
+  }
+
+  function rebuildPlayerUpgrades() {
+    const sledTier = tierOf(save.upgrades.sled);
+    const rocketTier = tierOf(save.upgrades.rocket);
+    const incomeTier = tierOf(save.upgrades.income);
+
+    // 1) ソリ3Dシャーシ（レベルで木製→スポーツ→レーシング→ロイヤルに進化）
+    clearGroup(sledVisualGroup);
+    const sledColors = [
+      { rail: 0x7c4820, deck: 0xc98443, trim: 0x5c3416, glow: 0x000000 },
+      { rail: 0xd9383a, deck: 0xf4f7fb, trim: 0xb8c4d4, glow: 0x220505 },
+      { rail: 0x0ea5e9, deck: 0x162b46, trim: 0x67e8f9, glow: 0x00b4ff },
+      { rail: 0xf5b301, deck: 0xfff8dc, trim: 0xffdf59, glow: 0xffb800 }
+    ][sledTier - 1];
+
+    const railMat = new THREE.MeshStandardMaterial({
+      color: sledColors.rail,
+      metalness: sledTier >= 2 ? 0.55 : 0.1,
+      roughness: sledTier >= 2 ? 0.28 : 0.72,
+      emissive: sledColors.glow,
+      emissiveIntensity: sledTier >= 3 ? 0.35 : 0
+    });
+    const deckMat = new THREE.MeshStandardMaterial({
+      color: sledColors.deck,
+      metalness: sledTier >= 3 ? 0.45 : 0.1,
+      roughness: sledTier >= 3 ? 0.3 : 0.65
+    });
+    const trimMat = new THREE.MeshStandardMaterial({
+      color: sledColors.trim,
+      metalness: 0.65,
+      roughness: 0.25,
+      emissive: sledTier >= 3 ? sledColors.trim : 0x000000,
+      emissiveIntensity: sledTier >= 3 ? 0.55 : 0
+    });
+
+    // 左右ソリランナー（アザラシにフィットするスリム3D造形）
+    [-0.72, 0.72].forEach((rx) => {
+      const runner = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.13, 1.55 + sledTier * 0.14), railMat);
+      runner.position.set(rx, 0.12, 0.05);
+      sledVisualGroup.add(runner);
+
+      // 前方の反り返り
+      const tip = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.13, 0.48), trimMat);
+      tip.position.set(rx, 0.25, -0.82 - sledTier * 0.06);
+      tip.rotation.x = 0.56;
+      sledVisualGroup.add(tip);
+    });
+
+    // ソリ天板（コンパクト＆スタイリッシュ）
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(1.52 + sledTier * 0.08, 0.13, 1.28), deckMat);
+    deck.position.set(0, 0.28, 0.06);
+    sledVisualGroup.add(deck);
+
+    // Tier 2+: パイロン突破フロントバンパー＆サイドウイング
+    if (sledTier >= 2) {
+      const bumper = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 1.66, 10), trimMat);
+      bumper.rotation.z = Math.PI / 2;
+      bumper.position.set(0, 0.30, -0.82);
+      sledVisualGroup.add(bumper);
+
+      [-1, 1].forEach((side) => {
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(0.42 + sledTier * 0.12, 0.07, 0.76), railMat);
+        wing.position.set(side * (0.92 + sledTier * 0.05), 0.33, 0.16);
+        wing.rotation.z = side * -0.18;
+        wing.rotation.y = side * -0.22;
+        sledVisualGroup.add(wing);
+      });
+    }
+
+    // Tier 3+: ネオンアンダーグロー／ロイヤルゴールド装飾
+    if (sledTier >= 3) {
+      const underGlow = new THREE.Mesh(
+        new THREE.BoxGeometry(1.38, 0.06, 1.22),
+        new THREE.MeshBasicMaterial({ color: sledTier === 4 ? 0xffe45c : 0x3be8ff })
+      );
+      underGlow.position.set(0, 0.19, 0.06);
+      sledVisualGroup.add(underGlow);
+    }
+
+    // 2) ロケット3Dポッド＆噴射炎（花火→ツインジェット→ツインプラズマ→銀河ワープ）
+    clearGroup(rocketVisualGroup);
+    flameCones = [];
+    const podConfigs = [
+      { offsets: [[0, 0.50, 0.62]], body: 0xff5447, nose: 0xffd147, scale: 0.78, flameIn: 0xfff8b5, flameOut: 0xff7b1c },
+      { offsets: [[-0.92, 0.52, 0.32], [0.92, 0.52, 0.32]], body: 0xdce6f2, nose: 0xff4747, scale: 0.90, flameIn: 0xffffff, flameOut: 0xff9224 },
+      { offsets: [[-1.04, 0.56, 0.28], [1.04, 0.56, 0.28]], body: 0x1d4ed8, nose: 0x38f2ff, scale: 0.98, flameIn: 0xe6ffff, flameOut: 0x19b5ff },
+      { offsets: [[-1.12, 0.58, 0.26], [1.12, 0.58, 0.26], [0, 0.62, 0.68]], body: 0xf5b301, nose: 0xff59d6, scale: 1.04, flameIn: 0xffffff, flameOut: 0xff58d0 }
+    ][rocketTier - 1];
+
+    const podMat = new THREE.MeshStandardMaterial({
+      color: podConfigs.body,
+      metalness: 0.55,
+      roughness: 0.28
+    });
+    const noseMat = new THREE.MeshStandardMaterial({
+      color: podConfigs.nose,
+      metalness: 0.4,
+      roughness: 0.25,
+      emissive: rocketTier >= 3 ? podConfigs.nose : 0x000000,
+      emissiveIntensity: rocketTier >= 3 ? 0.55 : 0
+    });
+
+    podConfigs.offsets.forEach(([ox, oy, oz]) => {
+      const pod = new THREE.Group();
+      pod.position.set(ox, oy, oz);
+      pod.scale.setScalar(podConfigs.scale);
+
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.92, 12), podMat);
+      tube.rotation.x = Math.PI / 2;
+      pod.add(tube);
+
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.36, 12), noseMat);
+      cone.rotation.x = -Math.PI / 2;
+      cone.position.z = -0.62;
+      pod.add(cone);
+
+      const nozzle = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.19, 0.14, 0.18, 12),
+        new THREE.MeshStandardMaterial({ color: 0x333c48, metalness: 0.8, roughness: 0.3 })
+      );
+      nozzle.rotation.x = Math.PI / 2;
+      nozzle.position.z = 0.52;
+      pod.add(nozzle);
+
+      // 外側炎＋内側白熱コア（+Z 方向＝後方へ噴射）
+      const flameGrp = new THREE.Group();
+      flameGrp.position.set(0, 0, 0.6);
+      const outer = new THREE.Mesh(
+        new THREE.ConeGeometry(0.24, 1.85, 10),
+        new THREE.MeshBasicMaterial({ color: podConfigs.flameOut, transparent: true, opacity: 0.82 })
+      );
+      outer.rotation.x = Math.PI / 2;
+      outer.position.z = 0.92;
+      const inner = new THREE.Mesh(
+        new THREE.ConeGeometry(0.13, 1.25, 10),
+        new THREE.MeshBasicMaterial({ color: podConfigs.flameIn, transparent: true, opacity: 0.95 })
+      );
+      inner.rotation.x = Math.PI / 2;
+      inner.position.z = 0.62;
+      flameGrp.add(outer, inner);
+      flameGrp.visible = false;
+      pod.add(flameGrp);
+      flameCones.push(flameGrp);
+
+      rocketVisualGroup.add(pod);
+    });
+
+    // 3) コインUP 頭上アクセサリー（基本→星ピン→ミニ王冠→黄金王冠＋光輪）
+    clearGroup(accessoryVisualGroup);
+    crownHaloMesh = null;
+    magnetRingMesh.visible = incomeTier >= 3;
+    magnetRingMesh.material.color.setHex(incomeTier >= 4 ? 0xffe45c : 0x70e4ff);
+
+    if (incomeTier === 2) {
+      const star = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.22, 0),
+        new THREE.MeshStandardMaterial({ color: 0xffe14a, emissive: 0xffa600, emissiveIntensity: 0.45, metalness: 0.4, roughness: 0.25 })
+      );
+      star.position.set(0.26, 2.52, 0.08);
+      star.scale.set(1.1, 1.1, 0.45);
+      accessoryVisualGroup.add(star);
+      crownHaloMesh = star;
+    } else if (incomeTier >= 3) {
+      const crown = new THREE.Group();
+      crown.position.set(0.22, 2.48, 0.08);
+      const goldMat = new THREE.MeshStandardMaterial({
+        color: incomeTier === 4 ? 0xffdb3b : 0xffbe33,
+        emissive: 0xd67e00,
+        emissiveIntensity: incomeTier === 4 ? 0.35 : 0.18,
+        metalness: 0.72,
+        roughness: 0.22
+      });
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.23, 0.22, 8), goldMat);
+      crown.add(base);
+      for (let i = 0; i < 5; i++) {
+        const ang = (i / 5) * Math.PI * 2;
+        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.24, 5), goldMat);
+        spike.position.set(Math.cos(ang) * 0.22, 0.2, Math.sin(ang) * 0.22);
+        crown.add(spike);
+      }
+      const gem = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.09, 0),
+        new THREE.MeshBasicMaterial({ color: incomeTier === 4 ? 0x55eeff : 0xff4f6d })
+      );
+      gem.position.set(0, 0.04, 0.26);
+      crown.add(gem);
+      accessoryVisualGroup.add(crown);
+
+      if (incomeTier === 4) {
+        const halo = new THREE.Mesh(
+          new THREE.TorusGeometry(0.42, 0.045, 8, 24),
+          new THREE.MeshBasicMaterial({ color: 0xffe96b })
+        );
+        halo.rotation.x = Math.PI / 2;
+        halo.position.set(0.22, 2.95, 0.08);
+        accessoryVisualGroup.add(halo);
+        crownHaloMesh = halo;
+      }
+    }
+  }
+
+  // --- 3D パチンコ発射台（レベルで木製→鉄製→サイバー→黄金に進化） ---
+  const slingshotGroup = new THREE.Group();
+  scene.add(slingshotGroup);
+  let slingBandL = null;
+  let slingBandR = null;
+  let slingHaloRing = null;
+  const SLING_FORK_L = new THREE.Vector3(-1.58, 3.85, -1.65);
+  const SLING_FORK_R = new THREE.Vector3(1.58, 3.85, -1.65);
+
+  function rebuildSlingshotVisual() {
+    clearGroup(slingshotGroup);
+    const tier = tierOf(save.upgrades.slingshot);
+    const baseY = getTerrainY(0, 1.65);
+
+    const tierCfg = [
+      { tint: 0xffffff, band: 0x6f4020, pad: 0x8b5a2b, ring: 0x5c6470, glow: 0x000000, radius: 0.09 },
+      { tint: 0xd8e8f8, band: 0x45607d, pad: 0x6c7c8e, ring: 0xc0d2e6, glow: 0x102030, radius: 0.11 },
+      { tint: 0xcff8ff, band: 0x00e0ff, pad: 0x133b5c, ring: 0x3ef0ff, glow: 0x00d5ff, radius: 0.125 },
+      { tint: 0xfff2b0, band: 0xffcc00, pad: 0xd99b00, ring: 0xffe45c, glow: 0xffb800, radius: 0.14 }
+    ][tier - 1];
+
+    // 発射台ベースプレート（ティアで進化）
+    const pad = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.65, 2.95, 0.24, 24),
+      new THREE.MeshStandardMaterial({
+        color: tierCfg.pad,
+        metalness: tier >= 2 ? 0.6 : 0.15,
+        roughness: tier >= 2 ? 0.3 : 0.78,
+        emissive: tierCfg.glow,
+        emissiveIntensity: tier >= 3 ? 0.28 : 0
+      })
+    );
+    pad.position.set(0, baseY + 0.06, -1.65);
+    slingshotGroup.add(pad);
+
+    // Tier 3+: 光るエネルギーリング
+    slingHaloRing = null;
+    if (tier >= 3) {
+      slingHaloRing = new THREE.Mesh(
+        new THREE.TorusGeometry(2.82, 0.09, 8, 36),
+        new THREE.MeshBasicMaterial({ color: tierCfg.ring })
+      );
+      slingHaloRing.rotation.x = Math.PI / 2;
+      slingHaloRing.position.set(0, baseY + 0.22, -1.65);
+      slingshotGroup.add(slingHaloRing);
+    }
+
+    // 正面Y字パチンコフレーム（prop_slingshot_front.webp）
+    const frameW = 4.9;
+    const frameH = frameW * (640 / 568);
+    const frameMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(frameW, frameH),
+      new THREE.MeshBasicMaterial({
+        map: textures.slingshotFront,
+        color: tierCfg.tint,
+        transparent: true,
+        alphaTest: 0.1,
+        side: THREE.DoubleSide
+      })
+    );
+    frameMesh.position.set(0, baseY + frameH * 0.5 + 0.06, -1.65);
+    slingshotGroup.add(frameMesh);
+
+    // 実測金具リング位置に3Dリング装飾を配置
+    SLING_FORK_L.set(-frameW * 0.324, baseY + frameH * 0.725 + 0.06, -1.60);
+    SLING_FORK_R.set(frameW * 0.324, baseY + frameH * 0.725 + 0.06, -1.60);
+
+    const ringMat = new THREE.MeshStandardMaterial({
+      color: tierCfg.ring,
+      metalness: 0.75,
+      roughness: 0.22,
+      emissive: tier >= 3 ? tierCfg.ring : 0x000000,
+      emissiveIntensity: tier >= 3 ? 0.65 : 0
+    });
+    [SLING_FORK_L, SLING_FORK_R].forEach((pt) => {
+      const r = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.06, 8, 16), ringMat);
+      r.position.copy(pt);
+      slingshotGroup.add(r);
+    });
+
+    // 動的3Dゴム紐（CylinderGeometry を毎フレーム伸縮）
+    const bandGeo = new THREE.CylinderGeometry(tierCfg.radius, tierCfg.radius, 1, 8);
+    const bandMat = new THREE.MeshStandardMaterial({
+      color: tierCfg.band,
+      roughness: 0.4,
+      emissive: tier >= 3 ? tierCfg.band : 0x000000,
+      emissiveIntensity: tier >= 3 ? 0.55 : 0
+    });
+    slingBandL = new THREE.Mesh(bandGeo, bandMat);
+    slingBandR = new THREE.Mesh(bandGeo, bandMat);
+    slingshotGroup.add(slingBandL, slingBandR);
+  }
+
+  const tmpVecA = new THREE.Vector3();
+  const tmpVecB = new THREE.Vector3();
+  const tmpUp = new THREE.Vector3(0, 1, 0);
+
+  function positionCylinderBetween(mesh, p1, p2) {
+    tmpVecA.subVectors(p2, p1);
+    const len = Math.max(0.05, tmpVecA.length());
+    mesh.position.copy(p1).addScaledVector(tmpVecA, 0.5);
+    mesh.scale.set(1, len, 1);
+    mesh.quaternion.setFromUnitVectors(tmpUp, tmpVecB.copy(tmpVecA).normalize());
+  }
+
+  // --- 地面のソリ軌跡リボン（Sled Surfers 風の左右2本ライン） ---
+  const TRAIL_POINTS = 48;
+  const trailHistory = [];
+  function createTrailRibbon() {
+    const positions = new Float32Array(TRAIL_POINTS * 2 * 3);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const indices = [];
+    for (let i = 0; i < TRAIL_POINTS - 1; i++) {
+      const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+      indices.push(a, b, c, b, d, c);
+    }
+    geo.setIndex(indices);
+    const mat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.52,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+    return mesh;
+  }
+  const trailRibbonL = createTrailRibbon();
+  const trailRibbonR = createTrailRibbon();
+
+  function updateTrailMeshes() {
+    if (trailHistory.length < 2) {
+      trailRibbonL.visible = false;
+      trailRibbonR.visible = false;
+      return;
+    }
+    trailRibbonL.visible = true;
+    trailRibbonR.visible = true;
+    const sledTier = tierOf(save.upgrades.sled);
+    const trailHex = boosting
+      ? (tierOf(save.upgrades.rocket) >= 3 ? 0x38f2ff : 0xffaa33)
+      : fishBoostTimer > 0
+        ? 0x4ef2ff
+        : [0xeef2f7, 0xffffff, 0x42e0ff, 0xffe45c][sledTier - 1];
+    trailRibbonL.material.color.setHex(trailHex);
+    trailRibbonR.material.color.setHex(trailHex);
+
+    const posL = trailRibbonL.geometry.attributes.position.array;
+    const posR = trailRibbonR.geometry.attributes.position.array;
+    const count = trailHistory.length;
+
+    for (let i = 0; i < TRAIL_POINTS; i++) {
+      const src = trailHistory[Math.min(count - 1, i)];
+      const fade = 1 - i / (TRAIL_POINTS - 1);
+      const halfW = (boosting ? 0.34 : 0.22) * Math.max(0.05, fade);
+      const baseIdx = i * 6;
+      const lx = src.x - 0.72;
+      const rx = src.x + 0.72;
+      posL[baseIdx] = lx - halfW; posL[baseIdx + 1] = src.y; posL[baseIdx + 2] = src.z;
+      posL[baseIdx + 3] = lx + halfW; posL[baseIdx + 4] = src.y; posL[baseIdx + 5] = src.z;
+      posR[baseIdx] = rx - halfW; posR[baseIdx + 1] = src.y; posR[baseIdx + 2] = src.z;
+      posR[baseIdx + 3] = rx + halfW; posR[baseIdx + 4] = src.y; posR[baseIdx + 5] = src.z;
+    }
+    trailRibbonL.geometry.attributes.position.needsUpdate = true;
+    trailRibbonR.geometry.attributes.position.needsUpdate = true;
+  }
+
+  // --- 3D 桜の花びらパーティクル ---
+  const PETAL_COUNT = 120;
+  const petalPositions = new Float32Array(PETAL_COUNT * 3);
+  const petalVel = [];
+  for (let i = 0; i < PETAL_COUNT; i++) {
+    petalPositions[i * 3] = (Math.random() - 0.5) * 65;
+    petalPositions[i * 3 + 1] = Math.random() * 18;
+    petalPositions[i * 3 + 2] = -Math.random() * 90;
+    petalVel.push({ vx: -1.4 - Math.random() * 1.8, vy: -1.2 - Math.random() * 1.4 });
+  }
+  const petalGeo = new THREE.BufferGeometry();
+  petalGeo.setAttribute('position', new THREE.BufferAttribute(petalPositions, 3));
+  const petalPoints = new THREE.Points(
+    petalGeo,
+    new THREE.PointsMaterial({ color: 0xffb8cf, size: 0.36, transparent: true, opacity: 0.85, depthWrite: false })
+  );
+  scene.add(petalPoints);
+
+  // --- コース要素データ ---
+  let buildings = [];
+  let ramps = [];
+  let cones = [];
+  let pickups = [];
+  let speedStrips = [];
+  let flyingCones = [];
+  let rivalEntities = [];
+  let bestFlagObj = null;
+  let passedBestThisRun = false;
+
+  // --- 街中3Dオープンフィールド構築 ---
+  function buildWorld() {
+    while (worldGroup.children.length) worldGroup.remove(worldGroup.children[0]);
+    buildings = [];
+    ramps = [];
+    cones = [];
+    pickups = [];
+    speedStrips = [];
+    flyingCones = [];
+    rivalEntities = [];
+    bestFlagObj = null;
+
+    stageGoalM = 360 + (save.stage - 1) * 90;
+    courseSeed = save.stage * 23 + save.courseIdx * 97;
+    const c = COURSES[save.courseIdx];
+
+    buildBackdrop();
+
+    // 1. 立体3D起伏地形メッシュ（広大な街中オープンフィールド）
+    const totalLen = stageGoalM + 170;
+    const startOffset = 28; // dist = -28 .. stageGoalM + 142
+    const segX = 48;
+    const segZ = Math.min(240, Math.round(totalLen / 2.3));
+    const terrainGeo = new THREE.PlaneGeometry(96, totalLen, segX, segZ);
+    terrainGeo.rotateX(-Math.PI / 2);
+
+    const posAttr = terrainGeo.attributes.position;
+    const colors = new Float32Array(posAttr.count * 3);
+    const colAsph = new THREE.Color(c.asphalt);
+    const colCurb = new THREE.Color(0xdcd9cf);
+    const colPlaza = new THREE.Color(c.plaza);
+    const colAlley = new THREE.Color(c.alley);
+    const colPark = new THREE.Color(c.park);
+    const colBank = new THREE.Color(0x649448);
+    const tmpCol = new THREE.Color();
+
+    for (let i = 0; i < posAttr.count; i++) {
+      const vx = posAttr.getX(i);
+      const localZ = posAttr.getZ(i);
+      // Z を反転させずに平行移動のみ行い、上面法線(+Y)と表面ワインディングを正しく維持
+      const worldZ = localZ - (totalLen * 0.5 - startOffset);
+      const dist = -worldZ;
+      const vy = getTerrainY(vx, dist);
+      posAttr.setXYZ(i, vx, vy, worldZ);
+
+      const ax = Math.abs(vx);
+      if (ax < 5.6) tmpCol.copy(colAsph);
+      else if (ax < 6.5) tmpCol.copy(colCurb);
+      else if (ax < 18.5) tmpCol.copy(colPlaza);
+      else if (ax < 25.5) tmpCol.copy(colAlley);
+      else if (ax < 34.5) tmpCol.copy(colPark);
+      else tmpCol.copy(colBank);
+
+      // 坂道の勾配に応じた自然な陰影
+      const slp = getSlopeDZ(vx, dist);
+      const shade = Math.max(0.86, Math.min(1.14, 1.0 + slp * 0.55));
+      tmpCol.multiplyScalar(shade);
+      colors[i * 3] = tmpCol.r;
+      colors[i * 3 + 1] = tmpCol.g;
+      colors[i * 3 + 2] = tmpCol.b;
+    }
+    terrainGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    terrainGeo.computeVertexNormals();
+
+    const terrainMesh = new THREE.Mesh(
+      terrainGeo,
+      new THREE.MeshLambertMaterial({ vertexColors: true, map: groundDetailTex })
+    );
+    worldGroup.add(terrainMesh);
+
+    // 大通りの中央白破線＆横断歩道（3D地形に沿う）
+    const lineMat = new THREE.MeshBasicMaterial({ color: 0xf4f7fa, transparent: true, opacity: 0.85, depthWrite: false });
+    for (let d = 6; d < stageGoalM + 40; d += 12) {
+      const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 5.2), lineMat);
+      dash.rotation.x = -Math.PI / 2;
+      const y1 = getTerrainY(0, d - 2.6);
+      const y2 = getTerrainY(0, d + 2.6);
+      dash.position.set(0, (y1 + y2) * 0.5 + 0.05, -d);
+      dash.rotation.x = -Math.PI / 2 + Math.atan2(y2 - y1, 5.2);
+      worldGroup.add(dash);
+
+      if (d > 24 && d % 72 === 6) {
+        for (let b = -3; b <= 3; b++) {
+          const cw = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 3.6), lineMat);
+          cw.position.set(b * 1.45, getTerrainY(b * 1.45, d) + 0.055, -d);
+          cw.rotation.x = -Math.PI / 2;
+          worldGroup.add(cw);
+        }
+      }
+    }
+
+    // 2. つるつるタイル加速坂（Sled Surfers の氷床枠・ルート工夫用）
+    const stripMat = new THREE.MeshBasicMaterial({
+      map: speedStripTex,
+      transparent: true,
+      opacity: 0.86,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    for (let d = 34; d < stageGoalM - 24; d += 44) {
+      const side = seededRand(courseSeed + d * 1.7) > 0.5 ? 1 : -1;
+      const sx = side * (9 + seededRand(courseSeed + d * 3.1) * 14);
+      const len = 18;
+      const stripGeo = new THREE.PlaneGeometry(3.8, len, 2, 10);
+      stripGeo.rotateX(-Math.PI / 2);
+      const sp = stripGeo.attributes.position;
+      for (let i = 0; i < sp.count; i++) {
+        const vx = sx + sp.getX(i);
+        const vz = -(d + sp.getZ(i));
+        sp.setXYZ(i, vx, getTerrainY(vx, -vz) + 0.07, vz);
+      }
+      const stripMesh = new THREE.Mesh(stripGeo, stripMat);
+      worldGroup.add(stripMesh);
+      speedStrips.push({ x: sx, dStart: d - len * 0.5, dEnd: d + len * 0.5, halfW: 2.0 });
+    }
+
+    // 3. 3D 建物群（街区を形成しつつ広く自由に抜けられる配置）
+    const facadeCache = [];
+    for (let k = 0; k < 8; k++) {
+      const wCol = c.buildingPalette[k % c.buildingPalette.length];
+      const aCol = c.awningPalette[k % c.awningPalette.length];
+      const isKon = k === 7;
+      const fl = isKon ? 1 : (k % 3 === 0 ? 4 : k % 3 === 1 ? 3 : 2);
+      facadeCache.push({
+        mat: new THREE.MeshLambertMaterial({ map: makeBuildingFacadeTexture(wCol, aCol, fl, isKon) }),
+        roofMat: new THREE.MeshLambertMaterial({ color: isKon ? 0xeef3f7 : 0xb8b2a6 }),
+        floors: fl,
+        isKon
+      });
+    }
+
+    const roofFenceMat = new THREE.MeshLambertMaterial({ color: 0x5d6773 });
+    for (let d = 24; d < stageGoalM + 35; d += 19) {
+      // 左右の街区＋時おり広場に独立ビル（抜け道たっぷり確保）
+      const slots = [
+        -29 + (seededRand(courseSeed + d * 2.1) - 0.5) * 4,
+        -14.5 + (seededRand(courseSeed + d * 2.7) - 0.5) * 3.5,
+        14.5 + (seededRand(courseSeed + d * 3.3) - 0.5) * 3.5,
+        29 + (seededRand(courseSeed + d * 3.9) - 0.5) * 4
+      ];
+      slots.forEach((bx, si) => {
+        // 45% の確率で空き地・広場にして開けた街中感を出す
+        const r = seededRand(courseSeed + d * 5 + si * 13);
+        if (r < 0.42) return;
+        // 加速坂の上には建てない
+        if (speedStrips.some((st) => Math.abs(bx - st.x) < 5.5 && d >= st.dStart - 6 && d <= st.dEnd + 6)) return;
+
+        const tpl = facadeCache[Math.floor(seededRand(courseSeed + d * 7 + si * 19) * facadeCache.length)];
+        const bw = tpl.isKon ? 7.2 : (5.0 + seededRand(d + si) * 2.4);
+        const bd = tpl.isKon ? 5.6 : (5.0 + seededRand(d * 2 + si) * 2.6);
+        const bh = tpl.isKon ? 3.8 : (tpl.floors * 2.8 + 0.8);
+        const by = getTerrainY(bx, d);
+
+        const bMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(bw, bh, bd),
+          [tpl.mat, tpl.mat, tpl.roofMat, tpl.roofMat, tpl.mat, tpl.mat]
+        );
+        bMesh.position.set(bx, by + bh * 0.5 - 0.8, -d);
+        worldGroup.add(bMesh);
+
+        // 屋上フェンスやペントハウス（立体感アップ）
+        if (tpl.floors >= 3) {
+          const pent = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.36, 1.4, bd * 0.36), tpl.roofMat);
+          pent.position.set(bx + bw * 0.18, by + bh + 0.1, -d);
+          worldGroup.add(pent);
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.96, 0.45, bd * 0.96), roofFenceMat);
+          rail.position.set(bx, by + bh - 0.58, -d);
+          worldGroup.add(rail);
+        }
+
+        buildings.push({ x: bx, dist: d, halfW: bw * 0.5, halfD: bd * 0.5 });
+
+        // 建物脇に自販機を添える
+        if (seededRand(courseSeed + d * 11 + si) > 0.62) {
+          const vx = bx + (bx > 0 ? -bw * 0.5 - 1.1 : bw * 0.5 + 1.1);
+          const vm = new THREE.Mesh(
+            new THREE.PlaneGeometry(1.75, 1.7),
+            new THREE.MeshBasicMaterial({ map: textures.vending, transparent: true, alphaTest: 0.1, side: THREE.DoubleSide })
+          );
+          vm.position.set(vx, getTerrainY(vx, d) + 0.82, -d + 0.6);
+          worldGroup.add(vm);
+        }
+      });
+    }
+
+    // 4. 頭上の電飾ガーランド／商店街フラッグ（Sled Surfers スクショ着想の立体演出！）
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x5c6875, metalness: 0.5, roughness: 0.5 });
+    const bulbColors = [0xff595e, 0xffca3a, 0x38d9ff, 0x8ac926, 0xff77c8];
+    const bulbGeo = new THREE.SphereGeometry(0.24, 8, 6);
+    for (let d = 18; d < stageGoalM - 12; d += 46) {
+      const span = 12.5;
+      const yL = getTerrainY(-span, d);
+      const yR = getTerrainY(span, d);
+      const h = 7.4;
+
+      [-1, 1].forEach((s) => {
+        const px = s * span;
+        const py = s < 0 ? yL : yR;
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, h, 8), poleMat);
+        pole.position.set(px, py + h * 0.5 - 0.3, -d);
+        worldGroup.add(pole);
+      });
+
+      const wirePts = [];
+      for (let i = 0; i <= 14; i++) {
+        const t = i / 14;
+        const wx = -span + t * span * 2;
+        const sag = Math.sin(t * Math.PI) * 1.45;
+        const wy = yL * (1 - t) + yR * t + h - 0.45 - sag;
+        wirePts.push(new THREE.Vector3(wx, wy, -d));
+        if (i > 0 && i < 14) {
+          const bulb = new THREE.Mesh(bulbGeo, new THREE.MeshBasicMaterial({ color: bulbColors[i % bulbColors.length] }));
+          bulb.position.set(wx, wy - 0.22, -d);
+          worldGroup.add(bulb);
+        }
+      }
+      const wireLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(wirePts),
+        new THREE.LineBasicMaterial({ color: 0x2d3748 })
+      );
+      worldGroup.add(wireLine);
+    }
+
+    // 5. 桜の街路樹（花壇枠＋prop_sakura.webp で春らしい街並み）
+    const sakuraMat = new THREE.MeshBasicMaterial({ map: textures.sakura, transparent: true, alphaTest: 0.12, side: THREE.DoubleSide });
+    const planterMat = new THREE.MeshLambertMaterial({ color: 0x9aa3ad });
+    for (let d = 14; d < stageGoalM + 20; d += 22) {
+      [-1, 1].forEach((side) => {
+        const sx = side * (7.2 + (seededRand(courseSeed + d * 4 + side) > 0.55 ? 16 : 0));
+        if (buildings.some((b) => Math.abs(sx - b.x) < b.halfW + 2.8 && Math.abs(d - b.dist) < b.halfD + 2.8)) return;
+        const sy = getTerrainY(sx, d);
+        const planter = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.35, 2.0), planterMat);
+        planter.position.set(sx, sy + 0.12, -d);
+        worldGroup.add(planter);
+
+        const tree = new THREE.Mesh(new THREE.PlaneGeometry(5.1, 6.0), sakuraMat);
+        tree.position.set(sx, sy + 2.95, -d);
+        worldGroup.add(tree);
+      });
+    }
+
+    // 6. 3D 木製ジャンプ台（ルート上の重要加速＆滞空ギミック）
+    const rampWedgeGeo = new THREE.BufferGeometry();
+    // 幅 3.6, 長さ 4.8, 高さ 1.55 のくさび形ジャンプ台（手前 z=+2.4 が低く、奥 z=-2.4 が高い）
+    const rw = 1.8, rl = 2.4, rh = 1.55;
+    const rampVerts = new Float32Array([
+      // 斜面（表）
+      -rw, 0, rl,   rw, 0, rl,   rw, rh, -rl,
+      -rw, 0, rl,   rw, rh, -rl, -rw, rh, -rl,
+      // 背面
+      -rw, 0, -rl, -rw, rh, -rl, rw, rh, -rl,
+      -rw, 0, -rl,  rw, rh, -rl, rw, 0, -rl,
+      // 左面
+      -rw, 0, rl,  -rw, rh, -rl, -rw, 0, -rl,
+      // 右面
+       rw, 0, rl,   rw, 0, -rl,   rw, rh, -rl
+    ]);
+    const rampUvs = new Float32Array([
+      0, 0, 1, 0, 1, 1,
+      0, 0, 1, 1, 0, 1,
+      0, 0, 0, 1, 1, 1,
+      0, 0, 1, 1, 1, 0,
+      0, 0, 1, 1, 1, 0,
+      0, 0, 1, 0, 1, 1
+    ]);
+    rampWedgeGeo.setAttribute('position', new THREE.BufferAttribute(rampVerts, 3));
+    rampWedgeGeo.setAttribute('uv', new THREE.BufferAttribute(rampUvs, 2));
+    rampWedgeGeo.computeVertexNormals();
+    const rampMat = new THREE.MeshLambertMaterial({ map: rampTex });
+
+    const rampStep = Math.round(34 / c.rampFreq);
+    for (let d = 28; d < stageGoalM - 20; d += rampStep) {
+      const rx = (seededRand(courseSeed + d * 6.3) - 0.5) * 32;
+      if (buildings.some((b) => Math.abs(rx - b.x) < b.halfW + 3.2 && Math.abs(d - b.dist) < b.halfD + 4.5)) continue;
+      const ry = getTerrainY(rx, d);
+      const rm = new THREE.Mesh(rampWedgeGeo, rampMat);
+      rm.position.set(rx, ry - 0.05, -d);
+      worldGroup.add(rm);
+      ramps.push({ x: rx, dist: d, halfW: rw + 0.5, used: false });
+
+      // ジャンプ台の先の空中にご褒美コイン/ダイヤ弧を配置
+      for (let a = 0; a < 3; a++) {
+        const ad = d + 6 + a * 4.5;
+        const ay = 1.6 + Math.sin(((a + 1) / 4) * Math.PI) * 2.2;
+        addPickup(a === 1 && seededRand(d * 9) > 0.55 ? 'diamond' : 'coin', rx, ad, ay);
+      }
+    }
+
+    // 7. 3D 障害物パイロン（ソリLv.3未満で減速、Lv.3以上で吹っ飛ばし突破ボーナス！）
+    const coneOrangeMat = new THREE.MeshStandardMaterial({ color: 0xff4b24, roughness: 0.4 });
+    const coneWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3, emissive: 0x222222 });
+    const coneBaseMat = new THREE.MeshStandardMaterial({ color: 0x20262e, roughness: 0.7 });
+    for (let d = 30; d < stageGoalM - 16; d += 18) {
+      const count = seededRand(courseSeed + d * 3) > 0.55 ? 2 : 1;
+      for (let k = 0; k < count; k++) {
+        const cx = (seededRand(courseSeed + d * 9 + k * 29) - 0.5) * 34;
+        if (buildings.some((b) => Math.abs(cx - b.x) < b.halfW + 1.8 && Math.abs(d - b.dist) < b.halfD + 2.5)) continue;
+        if (ramps.some((rp) => Math.abs(cx - rp.x) < 3.4 && Math.abs(d - rp.dist) < 5.0)) continue;
+        const cy = getTerrainY(cx, d);
+
+        const cg = new THREE.Group();
+        const base = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.16, 1.15), coneBaseMat);
+        base.position.y = 0.08;
+        const body = new THREE.Mesh(new THREE.ConeGeometry(0.46, 1.35, 12), coneOrangeMat);
+        body.position.y = 0.8;
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.34, 12), coneWhiteMat);
+        band.position.y = 0.96;
+        cg.add(base, body, band);
+        cg.position.set(cx, cy, -d);
+        worldGroup.add(cg);
+        cones.push({ x: cx, dist: d, mesh: cg, hit: false });
+      }
+    }
+
+    // 8. コイン・ダイヤ・落ちている「魚」（加速ピックアップ）を街中に配置
+    function addPickup(type, px, pd, extraY = 0) {
+      if (buildings.some((b) => Math.abs(px - b.x) < b.halfW + 1.3 && Math.abs(pd - b.dist) < b.halfD + 1.3)) return;
+      const py = getTerrainY(px, pd) + (type === 'fish' ? 0.72 : 1.05) + extraY;
+      const sz = type === 'fish' ? [1.75, 1.2] : type === 'diamond' ? [1.35, 1.2] : [1.15, 1.15];
+      const sp = new THREE.Mesh(
+        new THREE.PlaneGeometry(sz[0], sz[1]),
+        new THREE.MeshBasicMaterial({ map: textures[type], transparent: true, alphaTest: 0.1, side: THREE.DoubleSide })
+      );
+      sp.position.set(px, py, -pd);
+      worldGroup.add(sp);
+
+      let halo = null;
+      if (type === 'fish' || type === 'diamond') {
+        halo = new THREE.Mesh(
+          new THREE.RingGeometry(0.65, 0.92, 20),
+          new THREE.MeshBasicMaterial({
+            color: type === 'fish' ? 0x4ef0ff : 0x70cfff,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.62,
+            depthWrite: false
+          })
+        );
+        halo.rotation.x = -Math.PI / 2;
+        halo.position.set(px, getTerrainY(px, pd) + 0.08, -pd);
+        worldGroup.add(halo);
+      }
+
+      pickups.push({
+        type,
+        x: px,
+        y: py,
+        baseY: py,
+        dist: pd,
+        mesh: sp,
+        halo,
+        taken: false,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    // コインライン（大通り＆広場の複数ルートに誘惑配置）
+    for (let d = 14; d < stageGoalM - 8; d += 9) {
+      const laneCenter = Math.sin(d * 0.055 + courseSeed) * 14;
+      const isDia = (d % 45 === 14);
+      addPickup(isDia ? 'diamond' : 'coin', laneCenter, d);
+      // 広場側のサブコイン列
+      if (d % 18 === 5) {
+        const altX = (laneCenter > 0 ? -1 : 1) * (10 + seededRand(courseSeed + d) * 12);
+        addPickup('coin', altX, d);
+        addPickup('coin', altX, d + 4);
+      }
+    }
+
+    // 落ちている「魚」（たまに街中・広場・加速坂付近に落ちており、拾うとミニ加速！）
+    const fishStep = Math.round(32 / c.fishFreq);
+    for (let d = 22; d < stageGoalM - 16; d += fishStep) {
+      const fx = (seededRand(courseSeed + d * 13.7) - 0.5) * 34;
+      addPickup('fish', fx, d);
+    }
+
+    // 9. 自己ベスト旗（BEST xxxm）
+    const bestM = save.bestByStage[save.stage] || 0;
+    if (bestM >= 15 && bestM < stageGoalM - 5) {
+      const bf = new THREE.Group();
+      const bx = 6.2;
+      const by = getTerrainY(bx, bestM);
+      const pole = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.1, 0.1, 4.6, 8),
+        new THREE.MeshStandardMaterial({ color: 0xffd43b, metalness: 0.7, roughness: 0.25 })
+      );
+      pole.position.y = 2.3;
+      const flag = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.8, 1.4),
+        new THREE.MeshBasicMaterial({ map: makeBestFlagTexture(Math.round(bestM)), side: THREE.DoubleSide })
+      );
+      flag.position.set(1.9, 3.85, 0);
+      bf.add(pole, flag);
+      bf.position.set(bx, by, -bestM);
+      worldGroup.add(bf);
+      bestFlagObj = { dist: bestM, group: bf };
+    }
+
+    // 10. 3D ゴールアーチ（チェッカーフラッグゲート）
+    const gy = getTerrainY(0, stageGoalM);
+    const archGroup = new THREE.Group();
+    const archSpan = 14.5;
+    const pillarMat = new THREE.MeshStandardMaterial({ color: 0xff4c54, roughness: 0.35 });
+    [-archSpan, archSpan].forEach((px) => {
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.52, 8.8, 12), pillarMat);
+      pillar.position.set(px, 4.4, 0);
+      archGroup.add(pillar);
+    });
+    const banner = new THREE.Mesh(
+      new THREE.BoxGeometry(archSpan * 2 + 1.2, 2.2, 0.55),
+      new THREE.MeshBasicMaterial({ map: checkerTex })
+    );
+    banner.position.set(0, 8.0, 0);
+    archGroup.add(banner);
+
+    const finishLine = new THREE.Mesh(
+      new THREE.PlaneGeometry(66, 3.4),
+      new THREE.MeshBasicMaterial({ map: checkerTex, side: THREE.DoubleSide })
+    );
+    finishLine.rotation.x = -Math.PI / 2;
+    finishLine.position.set(0, 0.12, 0);
+    archGroup.add(finishLine);
+
+    archGroup.position.set(0, gy, -stageGoalM);
+    worldGroup.add(archGroup);
+
+    // 11. ライバルアザラシ（将来のレースモード土台・3Dオープンフィールド版）
+    const rivalDefs = [
+      { name: 'しろまる', x: -3.2, dist: 3.5, baseSpeed: 11.8 + save.stage * 1.4, phase: 0.3, tint: 0xc8f0ff },
+      { name: 'ももたん', x: 3.2, dist: 2.5, baseSpeed: 13.0 + save.stage * 1.5, phase: 2.1, tint: 0xffd2eb }
+    ];
+    rivalDefs.forEach((rd) => {
+      const rg = new THREE.Group();
+      const rm = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.2, 2.08),
+        new THREE.MeshBasicMaterial({ map: textures.sealSmileFwd, color: rd.tint, transparent: true, alphaTest: 0.1, side: THREE.DoubleSide })
+      );
+      rm.position.y = 1.2;
+      rg.add(rm);
+      rg.visible = save.rivalMode;
+      worldGroup.add(rg);
+      rivalEntities.push({ ...rd, y: 0, vy: 0, group: rg });
+    });
+
+    rebuildSlingshotVisual();
+    rebuildPlayerUpgrades();
+  }
+
   // --- ゲーム状態 ---
-  const SEG_TO_M = 2.0;
-  const DRAW_DIST = 68;
   let state = 'idle'; // idle | aiming | playing | result
-  let stageGoalSeg = 140;
-  let segments = [];
-  let playerZ = 0;
   let playerX = 0;
-  let targetX = 0;
-  let playerY = 0;
+  let playerDist = 0;
+  let playerY = 0; // 地面からの高さ
+  let vx = 0;
+  let vz = 0; // 前進速度（m/s）
   let vy = 0;
-  let speed = 0;
   let pullRatio = 0;
+  let aimAngle = 0; // -0.45 .. +0.45 rad（左右狙い撃ち）
   let boostFuel = 1;
   let boosting = false;
+  let fishBoostTimer = 0;
+  let onSpeedStrip = false;
   let reaction = 'wavePaw';
   let reactionTimer = 0;
   let emote = '';
@@ -282,150 +1550,70 @@
   let shake = 0;
   let runCoins = 0;
   let runDias = 0;
+  let runFish = 0;
   let coinCombo = 0;
   let coinComboTimer = 0;
   let runTime = 0;
   let stallTime = 0;
   let elapsed = 0;
-  let particles = [];
-  let floatTexts = [];
-  let petals = [];
-  let rivals = [];
   let clearedStage = false;
   let lastPoseTime = 0;
   let lastBumpTime = -10;
   let boostSoundTick = 0;
+  let trailSampleTick = 0;
+  let floatTexts = [];
+  let burst2D = [];
 
-  // 舞い散る桜の花びら（背景の桜並木と世界観を統一）
-  function initPetals() {
-    petals = Array.from({ length: 18 }, () => ({
-      x: Math.random() * 500,
-      y: Math.random() * 900,
-      vx: -14 - Math.random() * 24,
-      vy: 18 + Math.random() * 28,
-      r: 2.6 + Math.random() * 2.8,
-      ang: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 3.5
-    }));
-  }
-  initPetals();
+  const poseMap = {
+    lookAhead: 'sealLookAhead',
+    smileFwd: 'sealSmileFwd',
+    sparkleFwd: 'sealSparkleFwd',
+    wavePaw: 'sealWavePaw',
+    waveWink: 'sealWaveWink',
+    braceGrit: 'sealBraceGrit',
+    bracePanic: 'sealBracePanic',
+    banzai: 'sealBanzai'
+  };
 
-  function seededRand(seed) {
-    const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
-    return x - Math.floor(x);
-  }
-
-  function buildCourse() {
-    stageGoalSeg = Math.round(140 + (save.stage - 1) * 36);
-    const totalSegs = stageGoalSeg + DRAW_DIST + 20;
-    const c = COURSES[save.courseIdx];
-    const seedBase = save.stage * 17 + save.courseIdx * 97;
-    segments = [];
-
-    for (let i = 0; i < totalSegs; i++) {
-      const curve = i < 8 ? 0 : (
-        Math.sin(i * 0.055 + seedBase * 0.03) * 0.85 +
-        Math.sin(i * 0.022 + 1.2 + seedBase * 0.01) * 0.65
-      ) * c.curveAmp;
-
-      // ゆるやかな下り坂＋うねり
-      const y = -i * 0.014 + (
-        Math.sin(i * 0.075) * c.hillAmp +
-        Math.cos(i * 0.031) * (c.hillAmp * 0.55)
-      );
-
-      const props = [];
-      if (i >= 4 && i % 7 === 0) {
-        [-1, 1].forEach((side) => {
-          const r = seededRand(seedBase + i * 3 + side);
-          let key = 'apartment';
-          if (r < 0.16) key = 'konbini';
-          else if (r < 0.16 + c.shopWeight) key = 'shop';
-          else if (r > 0.72) key = 'mansion';
-          else key = 'apartment';
-
-          const widthMap = { konbini: 1.78, shop: 1.44, apartment: 1.54, mansion: 1.46 };
-          const offMap = { konbini: 2.22, shop: 1.98, apartment: 2.02, mansion: 2.04 };
-          props.push({ key, side, offset: offMap[key], w: widthMap[key] });
-        });
-      }
-
-      // 桜の街路樹
-      if (i >= 6 && i % 11 === 4) {
-        props.push({ key: 'sakura', side: (i % 22 === 4 ? -1 : 1), offset: 1.42, w: 0.92 });
-      }
-
-      if (i >= 3 && i % 6 === 0) {
-        props.push({ key: 'pole', side: (i % 12 === 0 ? -1 : 1), offset: 1.24, w: 0.68 });
-      }
-
-      if (i >= 11 && i % 16 === 3) {
-        props.push({ key: 'vending', side: (i % 32 === 3 ? -1 : 1), offset: 1.38, w: 0.54 });
-      }
-
-      // コイン・ダイヤのライン配置
-      const pickups = [];
-      if (i >= 8 && i < stageGoalSeg - 4 && i % 3 === 0) {
-        const wave = Math.sin(i * 0.12 + seedBase * 0.1);
-        const lane = wave > 0.38 ? 0.52 : (wave < -0.38 ? -0.52 : 0);
-        const isDia = (i % 27 === 0);
-        pickups.push({
-          key: isDia ? 'diamond' : 'coin',
-          x: lane,
-          y: isDia ? 0.55 : 0.25,
-          taken: false
-        });
-      }
-
-      // ジャンプ台
-      let ramp = null;
-      if (i >= 16 && i < stageGoalSeg - 12 && i % c.rampEvery === 0) {
-        ramp = { x: ((Math.floor(i / c.rampEvery) % 2 === 0) ? 0.34 : -0.34), used: false };
-      }
-
-      // 障害物パイロン（ジャンプ台と同セグメント重複を回避）
-      let cone = null;
-      if (!ramp && i >= 22 && i < stageGoalSeg - 14 && i % 19 === 7) {
-        cone = { x: (seededRand(seedBase + i) > 0.5 ? 0.45 : -0.45), hit: false };
-      }
-
-      const crosswalk = (i === stageGoalSeg - 5) || (i > 12 && i % 38 === 0);
-      segments.push({ z: i, curve, y, props, pickups, ramp, cone, crosswalk });
-    }
+  function getPlayerRank() {
+    let ahead = 0;
+    rivalEntities.forEach((r) => { if (r.dist > playerDist) ahead += 1; });
+    return ahead + 1;
   }
 
   function resetRun(keepStage = true) {
     if (!keepStage) save.stage += 1;
-    buildCourse();
-    playerZ = 0;
+    buildWorld();
     playerX = 0;
-    targetX = 0;
+    playerDist = 0;
     playerY = 0;
+    vx = 0;
+    vz = 0;
     vy = 0;
-    speed = 0;
     pullRatio = 0;
+    aimAngle = 0;
     boostFuel = 1;
     boosting = false;
+    fishBoostTimer = 0;
+    onSpeedStrip = false;
     reaction = 'wavePaw';
     reactionTimer = 0;
     emote = '';
     emoteTimer = 0;
     runCoins = 0;
     runDias = 0;
+    runFish = 0;
     coinCombo = 0;
     coinComboTimer = 0;
     runTime = 0;
     stallTime = 0;
-    particles = [];
-    floatTexts = [];
     clearedStage = false;
+    passedBestThisRun = false;
     state = 'idle';
-
-    // ライバル（将来のレースモード土台）
-    rivals = [
-      { name: 'しろまる', z: 1.8, x: -0.48, y: 0, vy: 0, baseSpeed: 18 + save.stage * 1.45, phase: 0.2, hue: 195 },
-      { name: 'ももたん', z: 1.2, x: 0.48, y: 0, vy: 0, baseSpeed: 20.5 + save.stage * 1.55, phase: 2.1, hue: 312 }
-    ];
+    trailHistory.length = 0;
+    flyingCones.length = 0;
+    floatTexts = [];
+    burst2D = [];
 
     launchHint.classList.remove('hidden');
     upgradeBar.classList.remove('hidden');
@@ -433,13 +1621,13 @@
     powerToast.classList.add('hidden');
     stallHint.classList.add('hidden');
     resultModal.classList.add('hidden');
+    // リセット直後にカメラを一瞬のズーム寄りなく即座に待機位置へ配置
+    const idleGroundY = getTerrainY(0, 0.2);
+    camera.position.set(0, idleGroundY + 5.6, 11.4);
+    camera.lookAt(0, idleGroundY + 0.5, -24);
+    camera.fov = 56;
+    camera.updateProjectionMatrix();
     updateHUD();
-  }
-
-  function getPlayerRank() {
-    let ahead = 0;
-    rivals.forEach((r) => { if (r.z > playerZ) ahead += 1; });
-    return ahead + 1;
   }
 
   function updateHUD() {
@@ -451,18 +1639,29 @@
     coinCountEl.textContent = save.coins.toLocaleString();
     diamondCountEl.textContent = save.diamonds.toLocaleString();
 
-    const distM = Math.max(0, Math.round(playerZ * SEG_TO_M));
-    const goalM = Math.round(stageGoalSeg * SEG_TO_M);
-    const pct = Math.min(100, (distM / Math.max(1, goalM)) * 100);
+    const distM = Math.max(0, Math.round(playerDist));
+    const pct = Math.min(100, (distM / Math.max(1, stageGoalM)) * 100);
     distTextEl.textContent = `${distM}m`;
-    goalTextEl.textContent = `${goalM}m`;
-    progressFillEl.style.width = `${pct}%`;
-    progressAvatarEl.style.left = `${pct}%`;
-    speedBadgeEl.textContent = `${Math.round(speed * 3.4)} km/h`;
+    goalTextEl.textContent = `${stageGoalM}m`;
+    progressFillEl.style.height = `${pct}%`;
+    progressKnobEl.style.bottom = `${pct}%`;
+    progressPctEl.textContent = `${Math.round(pct)}%`;
+
+    const bestM = save.bestByStage[save.stage] || 0;
+    if (bestM >= 10 && bestM < stageGoalM) {
+      const bestPct = Math.min(98, (bestM / stageGoalM) * 100);
+      bestMarkerEl.classList.remove('hidden');
+      bestMarkerEl.style.bottom = `${bestPct}%`;
+    } else {
+      bestMarkerEl.classList.add('hidden');
+    }
+
+    const totalSpd = Math.hypot(vz, vx);
+    speedBadgeEl.textContent = `${Math.round(totalSpd * 3.6)} km/h`;
 
     if (save.rivalMode && (state === 'playing' || state === 'idle')) {
       rankBadgeEl.classList.remove('hidden');
-      rankBadgeEl.textContent = `${getPlayerRank()}位 / ${rivals.length + 1}`;
+      rankBadgeEl.textContent = `${getPlayerRank()}位 / ${rivalEntities.length + 1}`;
     } else {
       rankBadgeEl.classList.add('hidden');
     }
@@ -476,7 +1675,7 @@
 
     const dashOffset = 276.46 * (1 - boostFuel);
     boostRing.style.strokeDashoffset = `${dashOffset}`;
-    boostBtn.classList.toggle('ready', boostFuel > 0.2 && !boosting);
+    boostBtn.classList.toggle('ready', boostFuel > 0.15 && !boosting);
 
     ['slingshot', 'sled', 'income', 'rocket'].forEach((t) => {
       const lv = save.upgrades[t];
@@ -494,6 +1693,30 @@
     });
   }
 
+  function addFloat(x, y, text, color = '#fff') {
+    floatTexts.push({ x, y, text, color, vy: -56, life: 0.95, maxLife: 0.95 });
+  }
+  function spawnBurst2D(x, y, color, count = 16) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 55 + Math.random() * 190;
+      burst2D.push({
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 45,
+        r: 2.6 + Math.random() * 4.2,
+        life: 0.34 + Math.random() * 0.34,
+        maxLife: 0.68,
+        color
+      });
+    }
+  }
+  function showEmote(txt, dur = 0.7) {
+    emote = txt;
+    emoteTimer = dur;
+  }
+
+  // --- コースモーダル ---
   function renderCourseModal() {
     courseList.innerHTML = '';
     COURSES.forEach((c, idx) => {
@@ -505,7 +1728,7 @@
         unlockAudio();
         save.courseIdx = idx;
         persist();
-        if (state === 'idle' || state === 'result') buildCourse();
+        if (state === 'idle' || state === 'result') buildWorld();
         renderCourseModal();
         updateHUD();
         tone(560, 0.08, 'triangle', 0.07, 140);
@@ -514,7 +1737,7 @@
     });
   }
 
-  // --- ボタンイベント ---
+  // --- 強化ボタン（即時3D見た目進化！） ---
   document.querySelectorAll('.upg-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       unlockAudio();
@@ -523,25 +1746,27 @@
       const c = costOf(t);
       if (t === 'rocket') {
         if (save.diamonds < c) {
-          addFloat(W * 0.5, H * 0.78, 'ダイヤが足りないよ', '#7ce7ff');
+          addFloat(W * 0.5, H * 0.72, 'ダイヤが足りないよ', '#7ce7ff');
           return tone(200, 0.1, 'sawtooth', 0.05);
         }
         save.diamonds -= c;
       } else {
         if (save.coins < c) {
-          addFloat(W * 0.5, H * 0.78, 'コインが足りないよ', '#ffd85a');
+          addFloat(W * 0.5, H * 0.72, 'コインが足りないよ', '#ffd85a');
           return tone(200, 0.1, 'sawtooth', 0.05);
         }
         save.coins -= c;
       }
       save.upgrades[t] += 1;
       const newTier = tierOf(save.upgrades[t]);
+      rebuildSlingshotVisual();
+      rebuildPlayerUpgrades();
       bouncePop = 1.0;
       reaction = 'banzai';
       reactionTimer = 0.95;
       showEmote('✨', 0.9);
-      spawnBurst(W * 0.5, H * 0.65, newTier >= 4 ? '#ffe852' : '#7ae8ff', 22);
-      addFloat(W * 0.5, H * 0.56, `${TIER_NAMES[t][newTier - 1]} Lv.${save.upgrades[t]}!`, '#fff49c');
+      spawnBurst2D(W * 0.5, H * 0.58, newTier >= 4 ? '#ffe852' : '#7ae8ff', 24);
+      addFloat(W * 0.5, H * 0.48, `${TIER_NAMES[t][newTier - 1]} Lv.${save.upgrades[t]}!`, '#fff49c');
       playFanfare('upgrade');
       persist();
       updateHUD();
@@ -566,6 +1791,7 @@
   rivalBtn.addEventListener('click', () => {
     unlockAudio();
     save.rivalMode = !save.rivalMode;
+    rivalEntities.forEach((r) => { r.group.visible = save.rivalMode; });
     persist();
     tone(save.rivalMode ? 620 : 380, 0.08, 'triangle', 0.07);
     updateHUD();
@@ -578,36 +1804,32 @@
     updateHUD();
   });
 
-  function showEmote(txt, dur = 0.7) {
-    emote = txt;
-    emoteTimer = dur;
-  }
-
-  function addFloat(x, y, text, color = '#fff') {
-    floatTexts.push({ x, y, text, color, vy: -52, life: 0.9, maxLife: 0.9 });
-  }
-
-  function doLaunch(power = 0.88) {
+  // --- 発射 ---
+  function doLaunch(power = 0.92, angle = 0) {
     unlockAudio();
     const s = stats();
     const ratio = Math.max(0.45, Math.min(1, power));
-    speed = s.launchSpeed * (0.68 + ratio * 0.55);
-    playerY = 0.06;
-    vy = 2.0 + ratio * 1.5;
+    const launchV = s.launchSpeed * (0.62 + ratio * 0.38);
+    vz = Math.cos(angle) * launchV;
+    vx = Math.sin(angle) * launchV * 0.9;
+    playerY = 0.25;
+    vy = 2.6 + ratio * 1.8;
     state = 'playing';
     runTime = 0;
     stallTime = 0;
     pullRatio = 0;
+    aimAngle = 0;
     reaction = 'banzai';
-    reactionTimer = 1.15;
+    reactionTimer = 1.05;
     showEmote('🎉', 0.9);
-    squash = 0.36;
-    shake = 7;
+    squash = 0.38;
+    shake = 6;
+
     const tier = tierOf(save.upgrades.slingshot);
-    const sparkColor = tier >= 4 ? '#ffe95c' : tier >= 3 ? '#5ce6ff' : '#fff5b0';
-    spawnBurst(W * 0.5, H * 0.72, sparkColor, 26);
-    tone(220, 0.14, 'sawtooth', 0.08, 280);
-    tone(320, 0.28, 'triangle', 0.08, 480, 0.05);
+    spawnBurst2D(W * 0.5, H * 0.62, tier >= 4 ? '#ffe95c' : tier >= 3 ? '#5ce6ff' : '#fff5b0', 26);
+    tone(210, 0.14, 'sawtooth', 0.08, 260);
+    tone(310, 0.26, 'triangle', 0.08, 440, 0.05);
+
     launchHint.classList.add('hidden');
     upgradeBar.classList.add('hidden');
     powerToast.classList.add('hidden');
@@ -616,10 +1838,10 @@
   }
 
   quickLaunchBtn.addEventListener('click', () => {
-    if (state === 'idle') doLaunch(0.95);
+    if (state === 'idle') doLaunch(0.95, 0);
   });
 
-  // ブースト
+  // --- ブースト（独立マルチタッチ boostPointerId） ---
   const setBoost = (on) => {
     if (state !== 'playing') return;
     unlockAudio();
@@ -634,6 +1856,7 @@
     boostBtn.classList.toggle('active', boosting);
     if (boosting) stallHint.classList.add('hidden');
   };
+
   let boostPointerId = null;
   boostBtn.addEventListener('pointerdown', (e) => {
     e.stopPropagation();
@@ -651,7 +1874,6 @@
   window.addEventListener('pointercancel', endBoostPointer);
   window.addEventListener('blur', endBoostPointer);
 
-  // リザルトボタン
   nextBtn.addEventListener('click', () => {
     unlockAudio();
     resetRun(!clearedStage);
@@ -661,48 +1883,52 @@
     resetRun(true);
   });
 
-  // --- タッチ／ドラッグ／左右タップ操作（iPhone対応） ---
+  // --- タッチ／ドラッグ／自由カーブ操舵（iPhone対応） ---
   let dragId = null;
   let dragStartY = 0;
   let dragStartX = 0;
-  let dragBaseX = 0;
+  let steerInput = 0; // -1 .. +1
+  let holdSteer = 0;
   let movedHoriz = false;
-  let holdSteer = 0; // -1 left | +1 right
 
-  canvas.addEventListener('pointerdown', (e) => {
+  gameCanvas.addEventListener('pointerdown', (e) => {
     unlockAudio();
     if (state === 'idle') {
       state = 'aiming';
       dragId = e.pointerId;
       dragStartY = e.clientY;
-      movedHoriz = false;
+      dragStartX = e.clientX;
+      aimAngle = 0;
+      pullRatio = 0;
       reaction = 'braceGrit';
       launchHint.classList.add('hidden');
       powerToast.classList.remove('hidden');
     } else if (state === 'playing' && dragId === null) {
       dragId = e.pointerId;
       dragStartX = e.clientX;
-      dragBaseX = targetX;
       movedHoriz = false;
       holdSteer = e.clientX < W * 0.5 ? -1 : 1;
+      steerInput = holdSteer * 0.72;
     }
   });
 
   window.addEventListener('pointermove', (e) => {
     if (e.pointerId !== dragId) return;
     if (state === 'aiming') {
-      pullRatio = Math.max(0, Math.min(1, (e.clientY - dragStartY) / 138));
+      pullRatio = Math.max(0, Math.min(1, (e.clientY - dragStartY) / 140));
+      // 左に引っ張ると右へ、右に引っ張ると左へ狙い撃ち（パチンコの直感操作）
+      aimAngle = Math.max(-0.46, Math.min(0.46, -(e.clientX - dragStartX) / 160));
       const pct = Math.round(pullRatio * 100);
-      powerLabel.textContent = pct >= 90 ? `MAXパワー! ${pct}%` : `引っ張り ${pct}%`;
+      const dirMark = aimAngle < -0.1 ? '↖' : aimAngle > 0.1 ? '↗' : '↑';
+      powerLabel.textContent = pct >= 90 ? `MAXパワー! ${pct}% ${dirMark}` : `引っ張り ${pct}% ${dirMark}`;
       powerBar.style.width = `${pct}%`;
       reaction = pullRatio > 0.72 ? 'bracePanic' : 'braceGrit';
     } else if (state === 'playing') {
       const distX = e.clientX - dragStartX;
-      if (Math.abs(distX) > 10) {
+      if (Math.abs(distX) > 8) {
         movedHoriz = true;
         holdSteer = 0;
-        const dx = distX / (W * 0.34);
-        targetX = Math.max(-1.05, Math.min(1.05, dragBaseX + dx));
+        steerInput = Math.max(-1, Math.min(1, distX / (W * 0.24)));
       }
     }
   });
@@ -712,12 +1938,14 @@
     if (dragId === null) return;
     dragId = null;
     holdSteer = 0;
+    steerInput = 0;
     if (state === 'aiming') {
       powerToast.classList.add('hidden');
-      if (pullRatio > 0.14) doLaunch(pullRatio);
+      if (pullRatio > 0.14) doLaunch(pullRatio, aimAngle);
       else {
         state = 'idle';
         pullRatio = 0;
+        aimAngle = 0;
         reaction = 'wavePaw';
         launchHint.classList.remove('hidden');
       }
@@ -731,29 +1959,13 @@
   const keys = {};
   window.addEventListener('keydown', (e) => {
     keys[e.code] = true;
-    if (e.code === 'Space' && state === 'idle') doLaunch(0.95);
+    if (e.code === 'Space' && state === 'idle') doLaunch(0.95, 0);
     if (e.code === 'Space' && state === 'playing') setBoost(true);
   });
   window.addEventListener('keyup', (e) => {
     keys[e.code] = false;
     if (e.code === 'Space') setBoost(false);
   });
-
-  function spawnBurst(x, y, color, count) {
-    for (let i = 0; i < count; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const sp = 55 + Math.random() * 210;
-      particles.push({
-        x, y,
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp - 45,
-        r: 2.8 + Math.random() * 4.5,
-        life: 0.32 + Math.random() * 0.38,
-        maxLife: 0.7,
-        color
-      });
-    }
-  }
 
   // --- フィニッシュ処理 ---
   function finishRun(cleared) {
@@ -762,28 +1974,37 @@
     boosting = false;
     boostPointerId = null;
     holdSteer = 0;
+    steerInput = 0;
     boostBtn.classList.remove('active');
     playControls.classList.add('hidden');
     stallHint.classList.add('hidden');
 
-    const distM = Math.max(0, Math.round(playerZ * SEG_TO_M));
-    const bonusCoins = cleared ? Math.round((45 + save.stage * 24) * stats().coinMult) : 0;
-    const bonusDia = cleared ? 2 : 0;
+    const distM = Math.max(0, Math.round(playerDist));
+    const prevBest = save.bestByStage[save.stage] || 0;
+    const isNewBest = distM > prevBest && distM >= 15;
+    if (distM > prevBest) save.bestByStage[save.stage] = distM;
 
-    save.coins += bonusCoins;
+    // 距離ボーナス＋クリアボーナス（序盤でも毎回しっかり強化できるテンポ感）
+    const distBonus = Math.round((distM * 0.18) * stats().coinMult);
+    const goalBonus = cleared ? Math.round((55 + save.stage * 28) * stats().coinMult) : 0;
+    const bonusDia = cleared ? 2 : (isNewBest && distM >= stageGoalM * 0.55 ? 1 : 0);
+
+    save.coins += distBonus + goalBonus;
     save.diamonds += bonusDia;
-    runCoins += bonusCoins;
+    runCoins += distBonus + goalBonus;
     runDias += bonusDia;
     persist();
 
     resultSealImg.src = cleared ? 'assets/seal_wave_wink.webp' : 'assets/seal_smile_fwd.webp';
-    resultTitle.textContent = cleared ? `STAGE ${save.stage} ゴール！` : 'フィニッシュ！';
+    newBestBadge.classList.toggle('hidden', !isNewBest || cleared);
+    resultTitle.textContent = cleared ? `STAGE ${save.stage} ゴール！` : `到達 ${distM}m / ${stageGoalM}m`;
     resultSub.textContent = cleared
-      ? 'コイン・ダイヤ・強化はすべて次のステージへ引き継がれます'
-      : '稼いだコインで強化して、さらに遠くへ飛ばそう！';
+      ? 'コイン・ダイヤ・強化はそのまま次の街へ引き継がれます！'
+      : 'パチンコやソリを強化したり、魚・つるつる坂・ジャンプ台を狙ってみよう！';
     resDist.textContent = `${distM}m`;
     resCoins.textContent = `+${runCoins.toLocaleString()}`;
     resDias.textContent = `+${runDias}`;
+    resFish.textContent = `${runFish}匹`;
 
     if (save.rivalMode) {
       resRankRow.classList.remove('hidden');
@@ -792,49 +2013,57 @@
       resRankRow.classList.add('hidden');
     }
 
-    nextBtn.textContent = cleared ? `STAGE ${save.stage + 1} へ` : '強化して戻る';
+    nextBtn.textContent = cleared ? `STAGE ${save.stage + 1} へ` : '強化してもう一回';
     retryBtn.classList.toggle('hidden', !cleared);
     resultModal.classList.remove('hidden');
     reaction = cleared ? 'waveWink' : 'smileFwd';
     if (cleared) playFanfare('goal');
+    else if (isNewBest) playFanfare('best');
     updateHUD();
   }
 
-  // --- 更新処理 ---
+  // --- 更新ループ ---
   function update(dt) {
     elapsed += dt;
     bouncePop = Math.max(0, bouncePop - dt * 2.8);
     squash = Math.max(0, squash - dt * 2.6);
-    shake = Math.max(0, shake - dt * 22);
+    shake = Math.max(0, shake - dt * 20);
     if (emoteTimer > 0) emoteTimer = Math.max(0, emoteTimer - dt);
+    if (fishBoostTimer > 0) fishBoostTimer = Math.max(0, fishBoostTimer - dt);
     if (coinComboTimer > 0) {
       coinComboTimer -= dt;
       if (coinComboTimer <= 0) coinCombo = 0;
     }
 
-    // 桜の花びら
-    petals.forEach((pt) => {
-      pt.x += (pt.vx - speed * 0.45) * dt;
-      pt.y += (pt.vy + speed * 0.28) * dt;
-      pt.ang += pt.spin * dt;
-      if (pt.x < -20) pt.x = W + 20;
-      if (pt.y > H + 20) {
-        pt.y = -18;
-        pt.x = Math.random() * (W + 40);
-      }
-    });
+    if (slingHaloRing) slingHaloRing.rotation.z += dt * 1.4;
+    if (crownHaloMesh) crownHaloMesh.rotation.y += dt * 2.4;
+    if (magnetRingMesh.visible) magnetRingMesh.rotation.z -= dt * 1.5;
 
-    // パーティクル
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
+    // 吹っ飛んだパイロンの3Dアニメ
+    for (let i = flyingCones.length - 1; i >= 0; i--) {
+      const fc = flyingCones[i];
+      fc.mesh.position.x += fc.vx * dt;
+      fc.mesh.position.y += fc.vy * dt;
+      fc.mesh.position.z += fc.vz * dt;
+      fc.vy -= 22 * dt;
+      fc.mesh.rotation.x += fc.rx * dt;
+      fc.mesh.rotation.z += fc.rz * dt;
+      fc.life -= dt;
+      if (fc.life <= 0) {
+        fc.mesh.visible = false;
+        flyingCones.splice(i, 1);
+      }
+    }
+
+    // 2D オーバーレイパーティクル・文字更新
+    for (let i = burst2D.length - 1; i >= 0; i--) {
+      const p = burst2D[i];
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.vy += 320 * dt;
       p.life -= dt;
-      if (p.life <= 0) particles.splice(i, 1);
+      if (p.life <= 0) burst2D.splice(i, 1);
     }
-
-    // フローティング文字
     for (let i = floatTexts.length - 1; i >= 0; i--) {
       const f = floatTexts[i];
       f.y += f.vy * dt;
@@ -842,204 +2071,283 @@
       if (f.life <= 0) floatTexts.splice(i, 1);
     }
 
+    // 3D 桜の花びら
+    const pp = petalGeo.attributes.position.array;
+    const basePz = -playerDist;
+    const basePy = getTerrainY(playerX, playerDist);
+    for (let i = 0; i < PETAL_COUNT; i++) {
+      pp[i * 3] += petalVel[i].vx * dt;
+      pp[i * 3 + 1] += petalVel[i].vy * dt;
+      if (pp[i * 3 + 1] < basePy - 2 || pp[i * 3 + 2] > basePz + 14) {
+        pp[i * 3] = playerX + (Math.random() - 0.5) * 58;
+        pp[i * 3 + 1] = basePy + 9 + Math.random() * 14;
+        pp[i * 3 + 2] = basePz - 4 - Math.random() * 75;
+      }
+    }
+    petalGeo.attributes.position.needsUpdate = true;
+
+    // 待機中のアイドル反応
     if (state === 'idle') {
-      if (reactionTimer > 0) {
-        reactionTimer -= dt;
-      } else if (elapsed - lastPoseTime > 2.3) {
+      if (reactionTimer > 0) reactionTimer -= dt;
+      else if (elapsed - lastPoseTime > 2.3) {
         lastPoseTime = elapsed;
         const cycle = ['wavePaw', 'lookAhead', 'smileFwd'];
-        const nextIdx = (cycle.indexOf(reaction) + 1) % cycle.length;
-        reaction = cycle[nextIdx];
+        reaction = cycle[(cycle.indexOf(reaction) + 1) % cycle.length];
         if (reaction === 'wavePaw') showEmote('♪', 0.8);
       }
       return;
     }
 
-    if (state === 'aiming') return;
-    if (state !== 'playing') return;
+    if (state === 'aiming' || state !== 'playing') return;
 
     runTime += dt;
     const s = stats();
 
-    // キーボード or 左/右タップ保持ステアリング
-    if (keys.ArrowLeft || keys.KeyA) targetX = Math.max(-1.05, targetX - 1.9 * dt);
-    if (keys.ArrowRight || keys.KeyD) targetX = Math.min(1.05, targetX + 1.9 * dt);
-    if (!movedHoriz && holdSteer !== 0) {
-      targetX = Math.max(-1.05, Math.min(1.05, targetX + holdSteer * 1.45 * dt));
-    }
+    // 自由フィールド左右操舵（スワイプ／タップ／キーボード）
+    let activeSteer = steerInput;
+    if (keys.ArrowLeft || keys.KeyA) activeSteer = -1;
+    if (keys.ArrowRight || keys.KeyD) activeSteer = 1;
+    if (!movedHoriz && holdSteer !== 0) activeSteer = holdSteer * 0.85;
 
-    playerX += (targetX - playerX) * Math.min(1, dt * 11.5);
+    const airFactor = playerY > 0.2 ? 0.55 : 1.0;
+    const desiredVx = activeSteer * Math.min(18, 8.5 + vz * 0.36);
+    vx += (desiredVx - vx) * Math.min(1, dt * (activeSteer !== 0 ? 7.5 : 4.2) * airFactor);
 
-    // 路肩・ガードレール接触判定
-    if (Math.abs(playerX) > 0.93 && playerY < 0.22) {
-      speed = Math.max(5.5, speed - 13 * dt);
-      reaction = 'bracePanic';
-      reactionTimer = 0.3;
-      if (elapsed - lastBumpTime > 0.35) {
-        lastBumpTime = elapsed;
-        showEmote('💦', 0.45);
-        tone(110, 0.08, 'triangle', 0.06, -30);
-      }
-      shake = Math.max(shake, 2.8);
-    }
+    // 坂道勾配＆つるつるタイル坂判定
+    const slopeDZ = getSlopeDZ(playerX, playerDist);
+    onSpeedStrip = playerY <= 0.22 && speedStrips.some(
+      (st) => playerDist >= st.dStart && playerDist <= st.dEnd && Math.abs(playerX - st.x) < st.halfW
+    );
 
-    // 坂道の勾配による自然な加速・減速
-    const segNow = segments[Math.min(segments.length - 1, Math.floor(playerZ))];
-    const segAhead = segments[Math.min(segments.length - 1, Math.floor(playerZ) + 2)];
-    const slopeAccel = segNow && segAhead ? (segNow.y - segAhead.y) * 9.5 : 0;
-
-    // ブースト
+    // 物理加速度：下り坂重力＋ロケット＋魚加速＋摩擦
+    const slopeAccel = slopeDZ * 9.8; // 下り坂(約+0.085)で約+0.83 m/s²
     if (boosting && boostFuel > 0) {
       boostFuel = Math.max(0, boostFuel - dt / s.boostDuration);
-      speed = Math.min(s.maxSpeed + s.boostPower, speed + 38 * dt);
+      vz = Math.min(s.maxSpeed + s.boostPower * 0.75, vz + (s.boostPower + 4.5) * dt);
       boostSoundTick += dt;
       if (boostSoundTick > 0.14) {
         boostSoundTick = 0;
-        tone(160 + (speed * 2), 0.09, 'sawtooth', 0.025, 45);
+        tone(170 + vz * 5, 0.08, 'sawtooth', 0.025, 45);
       }
       if (reactionTimer <= 0) reaction = 'waveWink';
       if (boostFuel <= 0) setBoost(false);
     } else {
-      const drag = playerY > 0.06 ? 1.05 : 2.15;
-      speed = Math.max(0, speed - drag * dt + slopeAccel * dt);
+      let drag = playerY > 0.15 ? s.airDrag : s.groundDrag;
+      if (onSpeedStrip) drag *= 0.35;
+      if (fishBoostTimer > 0) drag *= 0.45;
+      const stripPush = onSpeedStrip ? 1.85 : 0;
+      const fishPush = fishBoostTimer > 0 ? 2.4 : 0;
+      const steerDrag = Math.abs(activeSteer) * 0.25;
+      vz = Math.max(0, vz + (slopeAccel + stripPush + fishPush - drag - steerDrag) * dt);
     }
 
-    // 強化段階に応じたソリ軌跡パーティクル
-    const sledTier = tierOf(save.upgrades.sled);
-    if (speed > 8 && playerY <= 0.05 && Math.random() < (0.28 + sledTier * 0.1)) {
-      const trailColors = ['#e8e3d6', '#ffffff', '#63e2ff', '#ffe85c'];
-      particles.push({
-        x: W * 0.5 + (playerX - playerX * 0.84) * W * 0.18 + (Math.random() - 0.5) * 32 - 22,
-        y: H * 0.79,
-        vx: -40 - Math.random() * 45,
-        vy: -10 - Math.random() * 35,
-        r: 2.5 + Math.random() * 2.5,
-        life: 0.25 + Math.random() * 0.2,
-        maxLife: 0.45,
-        color: sledTier === 4 && Math.random() < 0.5 ? '#ff7ac6' : trailColors[sledTier - 1]
-      });
-    }
+    // 位置更新
+    playerX += vx * dt;
+    playerDist += vz * dt;
 
-    playerZ += speed * dt;
+    // 街の外周バンクによる自然な押し戻し（壁に閉じ込めない広い自由フィールド）
+    if (Math.abs(playerX) > FIELD_HALF_W + 2.5) {
+      const sign = Math.sign(playerX);
+      playerX = sign * (FIELD_HALF_W + 2.5);
+      vx = -sign * Math.abs(vx) * 0.45;
+    }
 
     // ジャンプ物理
     if (playerY > 0 || vy > 0) {
       playerY += vy * dt;
-      vy -= 11.4 * dt;
+      vy -= 15.5 * dt;
       if (playerY <= 0) {
         playerY = 0;
-        if (Math.abs(vy) > 2.0) {
+        if (Math.abs(vy) > 2.8) {
           squash = 0.34;
-          shake = Math.max(shake, 4.2);
-          spawnBurst(W * 0.5, H * 0.80, '#e8e2d5', 9);
+          shake = Math.max(shake, 4.0);
+          spawnBurst2D(W * 0.5, H * 0.68, '#f0eadc', 10);
           tone(130, 0.09, 'triangle', 0.07, -45);
         }
         vy = 0;
       }
     }
 
-    // セグメント当たり判定（ジャンプ台・コイン・ダイヤ・コーン）
-    const idx = Math.floor(playerZ);
-    for (let k = Math.max(0, idx - 1); k <= Math.min(segments.length - 1, idx + 1); k++) {
-      const seg = segments[k];
+    // 地面のソリ軌跡サンプリング
+    trailSampleTick += dt;
+    if (trailSampleTick >= 0.022 && vz > 2.5 && playerY <= 0.18) {
+      trailSampleTick = 0;
+      trailHistory.unshift({
+        x: playerX,
+        y: getTerrainY(playerX, playerDist) + 0.08,
+        z: -playerDist
+      });
+      if (trailHistory.length > TRAIL_POINTS) trailHistory.pop();
+    }
 
-      if (seg.ramp && !seg.ramp.used && Math.abs(playerZ - k) < 1.05 && Math.abs(playerX - seg.ramp.x) < 0.38 && playerY < 0.35) {
-        seg.ramp.used = true;
-        vy = s.jumpPower + speed * 0.065;
-        speed = Math.min(s.maxSpeed + 12, speed + 6.0);
+    // 建物当たり判定（側面に擦っても気持ちよく弾かれて滑走継続）
+    for (let i = 0; i < buildings.length; i++) {
+      const b = buildings[i];
+      if (Math.abs(playerDist - b.dist) < b.halfD + 0.95 && Math.abs(playerX - b.x) < b.halfW + 0.95 && playerY < 4.5) {
+        const pushSign = playerX >= b.x ? 1 : -1;
+        playerX = b.x + pushSign * (b.halfW + 1.05);
+        vx = pushSign * Math.max(6.5, Math.abs(vx) * 0.7);
+        vz = Math.max(3.2, vz * 0.72);
+        reaction = 'bracePanic';
+        reactionTimer = 0.45;
+        if (elapsed - lastBumpTime > 0.32) {
+          lastBumpTime = elapsed;
+          showEmote('💦', 0.55);
+          shake = Math.max(shake, 5.5);
+          spawnBurst2D(W * 0.5, H * 0.56, '#ffd88a', 10);
+          tone(125, 0.1, 'sawtooth', 0.06, -40);
+        }
+      }
+    }
+
+    // ジャンプ台当たり判定
+    for (let i = 0; i < ramps.length; i++) {
+      const rp = ramps[i];
+      if (!rp.used && Math.abs(playerDist - rp.dist) < 2.6 && Math.abs(playerX - rp.x) < rp.halfW && playerY < 1.2) {
+        rp.used = true;
+        vy = s.jumpPower + vz * 0.14;
+        vz = Math.min(s.maxSpeed + 8, vz + 2.8);
         reaction = 'banzai';
-        reactionTimer = 1.0;
-        showEmote('✨', 0.8);
-        addFloat(W * 0.5, H * 0.58, 'ジャンプ!', '#fff27a');
-        spawnBurst(W * 0.5, H * 0.76, '#fff29c', 16);
+        reactionTimer = 1.05;
+        showEmote('✨', 0.85);
+        addFloat(W * 0.5, H * 0.46, 'ジャンプ!', '#fff27a');
+        spawnBurst2D(W * 0.5, H * 0.62, '#fff29c', 18);
         tone(380, 0.16, 'triangle', 0.09, 340);
       }
+    }
 
-      if (seg.cone && !seg.cone.hit && Math.abs(playerZ - k) < 0.9 && Math.abs(playerX - seg.cone.x) < 0.25 && playerY < 0.28) {
-        seg.cone.hit = true;
+    // 障害物パイロン当たり判定（ソリLv.3以上で3D吹き飛ばし突破ボーナス！）
+    for (let i = 0; i < cones.length; i++) {
+      const cn = cones[i];
+      if (!cn.hit && Math.abs(playerDist - cn.dist) < 1.35 && Math.abs(playerX - cn.x) < 1.25 && playerY < 1.1) {
+        cn.hit = true;
         if (save.upgrades.sled >= 3) {
-          // 強化済みなら突き破ってボーナス！
-          const bonus = Math.round(12 * s.coinMult);
+          const bonus = Math.round(14 * s.coinMult);
           save.coins += bonus;
           runCoins += bonus;
-          shake = 5;
-          spawnBurst(W * 0.5, H * 0.72, '#ff8e52', 14);
-          addFloat(W * 0.5, H * 0.60, `突破 +${bonus}`, '#ffd85c');
-          tone(340, 0.08, 'square', 0.05, 160);
+          shake = 4.5;
+          spawnBurst2D(W * 0.5, H * 0.58, '#ff9a52', 14);
+          addFloat(W * 0.5, H * 0.46, `突破 +${bonus}`, '#ffd85c');
+          tone(360, 0.09, 'square', 0.05, 180);
+          flyingCones.push({
+            mesh: cn.mesh,
+            vx: (Math.random() - 0.5) * 14,
+            vy: 11 + Math.random() * 4,
+            vz: -vz * 1.1 - 6,
+            rx: 8 + Math.random() * 6,
+            rz: (Math.random() - 0.5) * 12,
+            life: 1.4
+          });
         } else {
-          speed = Math.max(4, speed * 0.65);
+          cn.mesh.visible = false;
+          vz = Math.max(2.5, vz * 0.58);
           reaction = 'bracePanic';
-          reactionTimer = 0.5;
+          reactionTimer = 0.55;
           showEmote('💦', 0.6);
-          shake = 6;
-          spawnBurst(W * 0.5, H * 0.74, '#ff6d45', 10);
+          shake = 6.5;
+          spawnBurst2D(W * 0.5, H * 0.60, '#ff6d45', 12);
           tone(140, 0.13, 'sawtooth', 0.07, -60);
         }
       }
+    }
 
-      seg.pickups.forEach((p) => {
-        if (p.taken) return;
-        if (Math.abs(playerZ - k) < 1.15 && Math.abs(playerX - p.x) < 0.36 && Math.abs(playerY - (p.y * 0.5)) < 1.35) {
-          p.taken = true;
-          if (p.key === 'coin') {
-            coinCombo = Math.min(8, coinCombo + 1);
-            coinComboTimer = 1.6;
-            const val = Math.round(6 * s.coinMult * (1 + (coinCombo - 1) * 0.1));
-            save.coins += val;
-            runCoins += val;
-            tone(760 + coinCombo * 48, 0.06, 'sine', 0.07, 220);
-            spawnBurst(W * 0.5, H * 0.70, '#ffd942', 7);
-            addFloat(W * 0.5 + (Math.random() - 0.5) * 40, H * 0.62, `+${val}`, '#ffe35c');
-          } else {
-            save.diamonds += 1;
-            runDias += 1;
-            playFanfare('diamond');
-            spawnBurst(W * 0.5, H * 0.68, '#62e1ff', 14);
-            addFloat(W * 0.5, H * 0.58, '💎 +1', '#7ef0ff');
-          }
+    // コイン・ダイヤ・魚ピックアップ
+    const magR = s.magnetRadius;
+    const pWorldY = getTerrainY(playerX, playerDist) + playerY + 1.1;
+    for (let i = 0; i < pickups.length; i++) {
+      const p = pickups[i];
+      if (p.taken) continue;
+      // 浮かぶアニメ
+      p.mesh.position.y = p.baseY + Math.sin(elapsed * 4.5 + p.phase) * 0.22;
+      if (p.halo) {
+        const sc = 0.92 + Math.sin(elapsed * 5 + p.phase) * 0.14;
+        p.halo.scale.set(sc, sc, 1);
+      }
+
+      const dx = playerX - p.x;
+      const dd = playerDist - p.dist;
+      const dy = pWorldY - p.mesh.position.y;
+      const dist3 = Math.hypot(dx, dd, dy * 0.65);
+
+      // ゆるやかマグネット引き寄せ
+      if (dist3 < magR + 1.4 && dist3 > 1.2) {
+        p.x += dx * dt * 6.5;
+        p.dist += dd * dt * 6.5;
+        p.mesh.position.set(p.x, p.mesh.position.y, -p.dist);
+      }
+
+      if (dist3 < magR) {
+        p.taken = true;
+        p.mesh.visible = false;
+        if (p.halo) p.halo.visible = false;
+
+        if (p.type === 'coin') {
+          coinCombo = Math.min(10, coinCombo + 1);
+          coinComboTimer = 1.9;
+          const val = Math.round(6 * s.coinMult * (1 + (coinCombo - 1) * 0.12));
+          save.coins += val;
+          runCoins += val;
+          tone(760 + coinCombo * 44, 0.06, 'sine', 0.07, 200);
+          spawnBurst2D(W * 0.5, H * 0.56, '#ffd942', 8);
+          addFloat(W * 0.5 + (Math.random() - 0.5) * 44, H * 0.48, `+${val}`, '#ffe35c');
+        } else if (p.type === 'diamond') {
+          save.diamonds += 1;
+          runDias += 1;
+          playFanfare('diamond');
+          spawnBurst2D(W * 0.5, H * 0.54, '#62e1ff', 16);
+          addFloat(W * 0.5, H * 0.44, '💎 +1', '#7ef0ff');
+        } else if (p.type === 'fish') {
+          // 魚ピックアップ：ミニ加速＋低摩擦バースト！
+          runFish += 1;
+          const boostAdd = 3.8 + save.upgrades.sled * 0.38;
+          vz = Math.min(s.maxSpeed + 7, vz + boostAdd);
+          fishBoostTimer = 1.35;
+          boostFuel = Math.min(1, boostFuel + 0.12);
+          reaction = 'sparkleFwd';
+          reactionTimer = 0.85;
+          showEmote('🐟', 0.85);
+          squash = 0.25;
+          playFanfare('fish');
+          spawnBurst2D(W * 0.5, H * 0.55, '#59f0ff', 18);
+          addFloat(W * 0.5, H * 0.44, '🐟 パクッ! 加速!', '#78f5ff');
         }
-      });
+      }
     }
 
-    // 自然なリアクション遷移（前向き・笑顔・ときどき振り返って手振り）
-    if (reactionTimer > 0) {
-      reactionTimer -= dt;
-    } else if (playerY > 0.32) {
-      reaction = 'banzai';
-    } else if (speed > 28) {
-      reaction = (Math.floor(runTime * 0.6) % 5 === 0) ? 'waveWink' : 'sparkleFwd';
-    } else {
-      reaction = (Math.floor(runTime * 0.5) % 6 === 0) ? 'wavePaw' : (speed > 16 ? 'smileFwd' : 'lookAhead');
+    // 自己ベスト更新の瞬間お祝い
+    if (bestFlagObj && !passedBestThisRun && playerDist >= bestFlagObj.dist) {
+      passedBestThisRun = true;
+      addFloat(W * 0.5, H * 0.38, '🏆 自己ベスト更新!', '#ffe659');
+      spawnBurst2D(W * 0.5, H * 0.45, '#ffe659', 22);
+      playFanfare('best');
     }
 
-    // ライバル更新（ランプもジャンプ＆適度な駆け引き）
+    // リアクション遷移
+    if (reactionTimer > 0) reactionTimer -= dt;
+    else if (playerY > 0.7) reaction = 'banzai';
+    else if (vz > 18 || fishBoostTimer > 0) reaction = (Math.floor(runTime * 0.65) % 5 === 0) ? 'waveWink' : 'sparkleFwd';
+    else reaction = (Math.floor(runTime * 0.5) % 6 === 0) ? 'wavePaw' : (vz > 9 ? 'smileFwd' : 'lookAhead');
+
+    // ライバル更新（3Dオープンフィールド）
     if (save.rivalMode) {
-      rivals.forEach((r) => {
-        r.phase += dt * 1.45;
-        const gap = playerZ - r.z;
-        const catchup = Math.max(-2.6, Math.min(3.8, gap * 0.12));
-        r.z += Math.max(8, r.baseSpeed + catchup + Math.sin(r.phase) * 2.2) * dt;
-        r.x = Math.sin(r.phase * 0.72) * 0.56;
-        const rSeg = segments[Math.floor(r.z)];
-        if (rSeg?.ramp && Math.abs(r.x - rSeg.ramp.x) < 0.36 && r.y <= 0.01) {
-          r.vy = 4.6;
-        }
-        if (r.y > 0 || r.vy > 0) {
-          r.y += r.vy * dt;
-          r.vy -= 11.4 * dt;
-          if (r.y <= 0) { r.y = 0; r.vy = 0; }
-        }
+      rivalEntities.forEach((r) => {
+        r.phase += dt * 1.25;
+        const gap = playerDist - r.dist;
+        const catchup = Math.max(-2.2, Math.min(3.5, gap * 0.08));
+        r.dist += Math.max(5.5, r.baseSpeed + catchup + Math.sin(r.phase) * 1.8) * dt;
+        r.x = Math.sin(r.phase * 0.65) * 10.5;
+        r.group.position.set(r.x, getTerrainY(r.x, r.dist) + r.y, -r.dist);
       });
     }
 
     // ゴール・停止判定
-    if (playerZ >= stageGoalSeg) {
+    if (playerDist >= stageGoalM) {
       finishRun(true);
-    } else if (runTime > 0.6 && speed <= 0.6 && playerY <= 0.01) {
+    } else if (runTime > 0.65 && vz <= 0.55 && playerY <= 0.05) {
       stallTime += dt;
-      if (boostFuel > 0.05) {
+      if (boostFuel > 0.08) {
         stallHint.classList.remove('hidden');
-        if (stallTime >= 2.2) finishRun(false);
+        if (stallTime >= 2.0) finishRun(false);
       } else if (stallTime >= 0.45) {
         finishRun(false);
       }
@@ -1051,561 +2359,178 @@
     updateHUD();
   }
 
-  // --- 描画ヘルパー ---
-  function drawSpriteAnchored(key, cx, bottomY, drawW, flip = false, extraScaleY = 1, alpha = 1) {
-    if (!loaded[key]) return;
-    const img = images[key];
-    const ratio = img.naturalHeight / img.naturalWidth;
-    const drawH = drawW * ratio * extraScaleY;
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.translate(cx, bottomY);
-    if (flip) ctx.scale(-1, 1);
-    ctx.drawImage(img, -drawW * 0.5, -drawH, drawW, drawH);
-    ctx.restore();
-  }
-
-  function poly(x1, y1, x2, y2, x3, y3, x4, y4, color) {
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
-    ctx.lineTo(x3, y3);
-    ctx.lineTo(x4, y4);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  function drawRocketPlume(localNozzleX, localNozzleY, sealW, intensity, tier) {
-    if (intensity <= 0.02) return;
-    const colors = [
-      ['#fff6a0', '#ff9924', 'rgba(255,90,20,0.6)'],
-      ['#ffffff', '#ffbe3b', 'rgba(255,80,30,0.68)'],
-      ['#e9ffff', '#44d6ff', 'rgba(28,120,255,0.68)'],
-      ['#ffffff', '#ffe45c', 'rgba(255,80,210,0.7)']
-    ][tier - 1];
-
-    const flicker = 0.85 + Math.sin(elapsed * 42) * 0.16;
-    const len = sealW * (0.16 + intensity * 0.24) * (0.85 + tier * 0.14) * flicker;
-    const halfH = sealW * (0.04 + intensity * 0.032) * (0.9 + tier * 0.08);
-
-    ctx.save();
-    ctx.translate(localNozzleX, localNozzleY);
-    ctx.rotate(2.73); // 測定済みのノズル方向（左下）
-    const g = ctx.createLinearGradient(0, 0, len, 0);
-    g.addColorStop(0, colors[0]);
-    g.addColorStop(0.45, colors[1]);
-    g.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.moveTo(0, -halfH);
-    ctx.quadraticCurveTo(len * 0.55, -halfH * 0.85, len, 0);
-    ctx.quadraticCurveTo(len * 0.55, halfH * 0.85, 0, halfH);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function drawIncomeAccessory(headX, headY, sealW, tier) {
-    if (tier <= 1) return;
-    ctx.save();
-    ctx.translate(headX, headY + sealW * 0.03);
-    if (tier === 2) {
-      // きらめき星ピン
-      ctx.fillStyle = '#ffe14a';
-      ctx.strokeStyle = '#c47f00';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      for (let i = 0; i < 10; i++) {
-        const a = (i * Math.PI) / 5 - Math.PI / 2;
-        const r = i % 2 === 0 ? sealW * 0.06 : sealW * 0.028;
-        if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    } else {
-      // 王冠（Lv.5〜ミニ、Lv.7〜黄金王冠＋星オーラ）
-      const cw = sealW * (tier === 4 ? 0.24 : 0.19);
-      const ch = cw * 0.62;
-      ctx.rotate(0.14);
-      if (tier === 4) {
-        ctx.strokeStyle = 'rgba(255, 232, 92, 0.78)';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.ellipse(0, -ch * 0.55, cw * 0.85, ch * 0.42, 0, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      ctx.fillStyle = tier === 4 ? '#ffd633' : '#ffbe33';
-      ctx.strokeStyle = '#9c6200';
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(-cw * 0.5, 0);
-      ctx.lineTo(-cw * 0.58, -ch * 0.85);
-      ctx.lineTo(-cw * 0.2, -ch * 0.38);
-      ctx.lineTo(0, -ch);
-      ctx.lineTo(cw * 0.2, -ch * 0.38);
-      ctx.lineTo(cw * 0.58, -ch * 0.85);
-      ctx.lineTo(cw * 0.5, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = tier === 4 ? '#55e6ff' : '#ff5b6e';
-      ctx.beginPath();
-      ctx.arc(0, -ch * 0.22, cw * 0.08, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  function render() {
-    const c = COURSES[save.courseIdx];
-    const sx = shake > 0 ? (Math.random() - 0.5) * shake : 0;
-    const sy = shake > 0 ? (Math.random() - 0.5) * shake * 0.65 : 0;
-    ctx.save();
-    ctx.translate(sx, sy);
-
-    const horizonY = Math.round(H * 0.41);
-
-    // 1. 晴れた空 & 東京スカイライン背景
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY + 28);
-    skyGrad.addColorStop(0, c.skyTop);
-    skyGrad.addColorStop(1, c.skyBot);
-    ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, W, horizonY + 34);
-
-    if (loaded.skyline) {
-      const img = images.skyline;
-      const drawH = horizonY + 20;
-      const drawW = Math.max(W * 1.24, drawH * (img.naturalWidth / img.naturalHeight));
-      const pan = -playerX * 22 - (segments[Math.floor(playerZ)]?.curve || 0) * 16;
-      const drawX = (W - drawW) * 0.5 + pan;
-      ctx.drawImage(img, drawX, 0, drawW, drawH);
-      ctx.fillStyle = c.skyTint;
-      ctx.fillRect(0, 0, W, drawH);
-    }
-
-    // 2. 地平線下の緑地ベース＋遠景スカイラインとのなじませグラデーション
-    ctx.fillStyle = c.grassShade[0];
-    ctx.fillRect(0, horizonY + 4, W, H - horizonY + 24);
-
-    const horizonBlend = ctx.createLinearGradient(0, horizonY - 18, 0, horizonY + 12);
-    horizonBlend.addColorStop(0, `${c.grassShade[0]}00`);
-    horizonBlend.addColorStop(0.75, c.grassShade[0]);
-    horizonBlend.addColorStop(1, c.grassShade[0]);
-    ctx.fillStyle = horizonBlend;
-    ctx.fillRect(0, horizonY - 18, W, 32);
-
-    const haze = ctx.createLinearGradient(0, horizonY - 34, 0, horizonY + 6);
-    haze.addColorStop(0, 'rgba(225,242,255,0)');
-    haze.addColorStop(1, 'rgba(225,242,255,0.28)');
-    ctx.fillStyle = haze;
-    ctx.fillRect(0, horizonY - 34, W, 40);
-
-    // 3. 2.5D道路の投影計算
-    const baseIdx = Math.floor(playerZ);
-    const camFrac = playerZ - baseIdx;
-    const camDepth = 0.86;
-    const camH = 1.15 + playerY * 0.52;
-    const camX = playerX * 0.82;
-
-    const proj = [];
-    let curveX = 0;
-    let curveDX = 0;
-    const baseY = segments[Math.min(segments.length - 1, baseIdx)]?.y || 0;
-
-    for (let n = 0; n <= DRAW_DIST; n++) {
-      const si = Math.min(segments.length - 1, baseIdx + n);
-      const seg = segments[si];
-      const dz = Math.max(0.18, n - camFrac + 0.50);
-      const scale = camDepth / dz;
-      const screenX = W * 0.5 + scale * (curveX - camX) * (W * 0.56);
-      const screenY = horizonY + scale * (camH - (seg.y - baseY)) * (H * 0.44);
-      const roadHalfW = scale * (W * 0.56);
-      proj.push({ seg, si, x: screenX, y: screenY, hw: roadHalfW, scale });
-
-      curveX += curveDX;
-      curveDX += seg.curve * 0.013;
-    }
-
-    // 4. 乾燥アスファルト道路＆歩道＆ガードレール描画
-    for (let n = DRAW_DIST; n >= 1; n--) {
-      const p1 = proj[n];
-      const p2 = proj[n - 1];
-      if (p2.y <= p1.y || p2.y < horizonY - 2) continue;
-
-      const alt = Math.floor(p1.si / 2) % 2 === 0;
-      const grassCol = alt ? c.grassShade[0] : c.grassShade[1];
-      const walkCol = alt ? c.walkShade[0] : c.walkShade[1];
-      const curbCol = alt ? '#f4f4f2' : '#9ca5af';
-      const roadCol = alt ? c.roadShade[0] : c.roadShade[1];
-
-      const y1 = p1.y;
-      const y2 = p2.y + 0.8;
-
-      // 緑地
-      ctx.fillStyle = grassCol;
-      ctx.fillRect(0, y1, W, y2 - y1 + 1);
-
-      // 歩道
-      poly(p1.x - p1.hw * 1.62, y1, p1.x + p1.hw * 1.62, y1, p2.x + p2.hw * 1.62, y2, p2.x - p2.hw * 1.62, y2, walkCol);
-      // 縁石
-      poly(p1.x - p1.hw * 1.075, y1, p1.x + p1.hw * 1.075, y1, p2.x + p2.hw * 1.075, y2, p2.x - p2.hw * 1.075, y2, curbCol);
-      // 乾燥アスファルト路面
-      poly(p1.x - p1.hw, y1, p1.x + p1.hw, y1, p2.x + p2.hw, y2, p2.x - p2.hw, y2, roadCol);
-
-      // さりげないタイヤ走行跡（路面リアル感）
-      poly(p1.x - p1.hw * 0.56, y1, p1.x - p1.hw * 0.36, y1, p2.x - p2.hw * 0.36, y2, p2.x - p2.hw * 0.56, y2, 'rgba(28,33,40,0.14)');
-      poly(p1.x + p1.hw * 0.36, y1, p1.x + p1.hw * 0.56, y1, p2.x + p2.hw * 0.56, y2, p2.x + p2.hw * 0.36, y2, 'rgba(28,33,40,0.14)');
-
-      // 路側白線
-      poly(p1.x - p1.hw * 0.945, y1, p1.x - p1.hw * 0.895, y1, p2.x - p2.hw * 0.895, y2, p2.x - p2.hw * 0.945, y2, 'rgba(255,255,255,0.82)');
-      poly(p1.x + p1.hw * 0.895, y1, p1.x + p1.hw * 0.945, y1, p2.x + p2.hw * 0.945, y2, p2.x + p2.hw * 0.895, y2, 'rgba(255,255,255,0.82)');
-
-      // 中央破線
-      if (alt) {
-        poly(p1.x - p1.hw * 0.032, y1, p1.x + p1.hw * 0.032, y1, p2.x + p2.hw * 0.032, y2, p2.x - p2.hw * 0.032, y2, 'rgba(255,255,255,0.92)');
-      }
-
-      // 横断歩道
-      if (p1.seg.crosswalk) {
-        for (let b = -3; b <= 3; b++) {
-          const r1 = b * 0.24 - 0.075;
-          const r2 = b * 0.24 + 0.075;
-          poly(p1.x + p1.hw * r1, y1, p1.x + p1.hw * r2, y1, p2.x + p2.hw * r2, y2, p2.x + p2.hw * r1, y2, 'rgba(255,255,255,0.88)');
-        }
-      }
-
-      // 日本の白いガードレール
-      if (p1.si % 2 === 0 && n < 44) {
-        [-1.08, 1.08].forEach((sideR) => {
-          const gx1 = p1.x + p1.hw * sideR;
-          const gx2 = p2.x + p2.hw * sideR;
-          const gh1 = p1.hw * 0.14;
-          const gh2 = p2.hw * 0.14;
-          // 支柱
-          ctx.fillStyle = '#aeb6bf';
-          const pw = Math.max(1.5, p2.hw * 0.025);
-          ctx.fillRect(gx2 - pw * 0.5, p2.y - gh2, pw, gh2);
-          // ガードレール横ビーム
-          poly(gx1, p1.y - gh1 * 0.9, gx1, p1.y - gh1 * 0.45, gx2, p2.y - gh2 * 0.45, gx2, p2.y - gh2 * 0.9, '#f2f5f7');
-        });
-      }
-
-      // ゴールライン（チェッカーフラッグ模様）
-      if (p1.si === stageGoalSeg) {
-        const tiles = 8;
-        for (let t = 0; t < tiles; t++) {
-          const r1 = -1 + (t / tiles) * 2;
-          const r2 = -1 + ((t + 1) / tiles) * 2;
-          poly(p1.x + p1.hw * r1, p1.y, p1.x + p1.hw * r2, p1.y, p2.x + p2.hw * r2, p2.y, p2.x + p2.hw * r1, p2.y, t % 2 === 0 ? '#ffffff' : '#1f252b');
-        }
-      }
-    }
-
-    // 5. スプライト描画（奥→手前）
-    for (let n = DRAW_DIST; n >= 1; n--) {
-      const p = proj[n];
-      if (p.y < horizonY - 14 || p.y > H + 150) continue;
-      const seg = p.seg;
-      const fogAlpha = n > DRAW_DIST - 12 ? Math.max(0.25, (DRAW_DIST - n) / 12) : 1;
-
-      // 建物・電柱・自販機・桜（道路向きに自然反転！）
-      seg.props.forEach((pr) => {
-        const px = p.x + pr.side * pr.offset * p.hw;
-        const drawW = pr.w * p.hw * 1.1;
-        let flip = false;
-        if (pr.key === 'shop') flip = (pr.side === 1); // 元画像は右向き→右側で反転
-        else if (pr.key === 'apartment' || pr.key === 'konbini' || pr.key === 'mansion' || pr.key === 'pole') {
-          flip = (pr.side === -1); // 元画像は左向き→左側で反転
-        }
-        // 建物の接地シャドウ
-        ctx.fillStyle = `rgba(24,32,42,${0.22 * fogAlpha})`;
-        ctx.beginPath();
-        ctx.ellipse(px, p.y + 2, drawW * 0.42, drawW * 0.08, 0, 0, Math.PI * 2);
-        ctx.fill();
-        drawSpriteAnchored(pr.key, px, p.y + 5, drawW, flip, 1, fogAlpha);
-      });
-
-      // 木製ジャンプ台
-      if (seg.ramp) {
-        const rx = p.x + seg.ramp.x * p.hw;
-        const rw = 0.58 * p.hw;
-        ctx.fillStyle = 'rgba(0,0,0,0.22)';
-        ctx.beginPath();
-        ctx.ellipse(rx, p.y + 3, rw * 0.44, rw * 0.1, 0, 0, Math.PI * 2);
-        ctx.fill();
-        drawSpriteAnchored('ramp', rx, p.y + 4, rw, seg.ramp.x > 0, 1, fogAlpha);
-      }
-
-      // 障害物パイロン
-      if (seg.cone && !seg.cone.hit) {
-        const cx = p.x + seg.cone.x * p.hw;
-        const cw = 0.24 * p.hw;
-        ctx.fillStyle = `rgba(0,0,0,${0.22 * fogAlpha})`;
-        ctx.beginPath();
-        ctx.ellipse(cx, p.y + 2, cw * 0.44, cw * 0.12, 0, 0, Math.PI * 2);
-        ctx.fill();
-        drawSpriteAnchored('cone', cx, p.y + 4, cw, false, 1, fogAlpha);
-      }
-
-      // コイン・ダイヤ
-      seg.pickups.forEach((item) => {
-        if (item.taken) return;
-        const ix = p.x + item.x * p.hw;
-        const bob = Math.sin(elapsed * 5.2 + p.si) * (p.hw * 0.05);
-        const size = (item.key === 'diamond' ? 0.30 : 0.24) * p.hw;
-        ctx.fillStyle = 'rgba(0,0,0,0.20)';
-        ctx.beginPath();
-        ctx.ellipse(ix, p.y + 2, size * 0.36, size * 0.12, 0, 0, Math.PI * 2);
-        ctx.fill();
-        drawSpriteAnchored(item.key, ix, p.y - item.y * p.hw * 0.28 + bob, size, false, 1, fogAlpha);
-      });
-
-      // ライバルアザラシ（将来のレースモード）
-      if (save.rivalMode) {
-        rivals.forEach((r) => {
-          if (Math.floor(r.z) === p.si) {
-            const rx = p.x + r.x * p.hw;
-            const ry = p.y - r.y * p.hw * 0.34;
-            const rw = 0.72 * p.hw;
-            ctx.fillStyle = 'rgba(0,0,0,0.22)';
-            ctx.beginPath();
-            ctx.ellipse(rx, p.y + 3, rw * 0.32, rw * 0.08, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.save();
-            if ('filter' in ctx) ctx.filter = `hue-rotate(${r.hue}deg) saturate(1.12)`;
-            drawSpriteAnchored('sealSmileFwd', rx, ry + 4, rw, false, 1, fogAlpha);
-            ctx.restore();
-            // ライバル名タグ
-            if (p.hw > 42) {
-              ctx.save();
-              ctx.font = `800 ${Math.max(10, Math.round(rw * 0.14))}px -apple-system, sans-serif`;
-              const tw = ctx.measureText(r.name).width;
-              const ty = ry - rw * 0.96;
-              ctx.fillStyle = r.hue > 250 ? '#ff6fa5' : '#2596ff';
-              ctx.beginPath();
-              ctx.roundRect(rx - tw * 0.5 - 6, ty - 14, tw + 12, 18, 9);
-              ctx.fill();
-              ctx.fillStyle = '#fff';
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'middle';
-              ctx.fillText(r.name, rx, ty - 5);
-              ctx.restore();
-            }
-          }
-        });
-      }
-    }
-
-    // 6. パチンコ発射台（待機・引っ張り時）
+  // --- 3D＆2Dオーバーレイ描画 ---
+  function renderScene() {
+    // プレイヤー位置＆姿勢
     const isLaunchView = (state === 'idle' || state === 'aiming');
-    const sealBaseX = W * 0.5 + (playerX - camX) * (W * 0.16);
-    const sealBaseY = isLaunchView
-      ? H * 0.716 + pullRatio * 76
-      : H * 0.79 - playerY * 54;
+    const pullBackZ = isLaunchView ? (pullRatio * 1.75) : 0;
+    const pullOffsetX = isLaunchView ? (-aimAngle * pullRatio * 2.4) : 0;
+    const curX = isLaunchView ? pullOffsetX : playerX;
+    const curZ = isLaunchView ? (-0.2 + pullBackZ) : -playerDist;
+    const groundY = getTerrainY(curX, -curZ);
+    const popY = Math.sin(bouncePop * Math.PI) * 0.75;
+    const tremble = state === 'aiming' ? Math.sin(elapsed * 58) * (0.04 + pullRatio * 0.09) : 0;
 
+    playerGroup.position.set(curX + tremble, groundY + playerY + popY, curZ);
+
+    // 坂道傾斜・カーブ傾き・ぷにぷに伸縮
+    const slopePitch = isLaunchView ? 0 : Math.atan(getSlopeDZ(playerX, playerDist)) * 0.65;
+    const bankRoll = isLaunchView ? (-aimAngle * 0.35) : Math.max(-0.34, Math.min(0.34, -vx * 0.025));
+    const yawTurn = isLaunchView ? (-aimAngle * 0.65) : Math.max(-0.35, Math.min(0.35, -vx / Math.max(8, vz) * 0.45));
+    playerGroup.rotation.set(-slopePitch, yawTurn, bankRoll);
+
+    const sx = 1 + squash * 0.22 + bouncePop * 0.12;
+    const sy = 1 - squash * 0.18 + Math.sin(bouncePop * Math.PI) * 0.14;
+    playerGroup.scale.set(sx, sy, 1);
+
+    // アザラシ表情切替
+    const texKey = poseMap[reaction] || 'sealLookAhead';
+    if (sealMat.map !== textures[texKey]) {
+      sealMat.map = textures[texKey];
+      sealMat.needsUpdate = true;
+    }
+
+    // 接地シャドウ
+    const shadowScale = Math.max(0.42, 1 - playerY * 0.12);
+    playerShadow.position.set(curX, groundY + 0.06, curZ);
+    playerShadow.scale.set(shadowScale, shadowScale, 1);
+
+    // 3D ロケット噴射炎アニメ（ブースト中・魚加速中・高速時）
+    const flameIntensity = boosting ? 1.15 : fishBoostTimer > 0 ? 0.78 : (state === 'playing' && vz > 16 ? 0.45 : 0);
+    flameCones.forEach((fc, idx) => {
+      if (flameIntensity > 0.02) {
+        fc.visible = true;
+        const flick = 0.85 + Math.sin(elapsed * 48 + idx * 2.1) * 0.22;
+        fc.scale.set(0.9 + flameIntensity * 0.3, 0.9 + flameIntensity * 0.3, flameIntensity * flick);
+      } else {
+        fc.visible = false;
+      }
+    });
+
+    // 3D パチンコゴム紐の伸縮更新
+    if (slingBandL && slingBandR) {
+      const showBands = isLaunchView || playerDist < 3.5;
+      slingBandL.visible = showBands;
+      slingBandR.visible = showBands;
+      if (showBands) {
+        const attachL = new THREE.Vector3(curX - 0.85, groundY + playerY + 0.85, curZ + 0.45);
+        const attachR = new THREE.Vector3(curX + 0.85, groundY + playerY + 0.85, curZ + 0.45);
+        positionCylinderBetween(slingBandL, SLING_FORK_L, attachL);
+        positionCylinderBetween(slingBandR, SLING_FORK_R, attachR);
+      }
+    }
+
+    // ソリ軌跡メッシュ更新
+    updateTrailMeshes();
+
+    // 3D 追従カメラ（Sled Surfers 風ローアングル＋ジャンプ時見下ろし＋スピードFOV）
+    const shakeX = shake > 0 ? (Math.random() - 0.5) * shake * 0.06 : 0;
+    const shakeY = shake > 0 ? (Math.random() - 0.5) * shake * 0.04 : 0;
     if (isLaunchView) {
-      const slingTier = tierOf(save.upgrades.slingshot);
-      const slingBottomY = H * 0.738;
-      const slingW = Math.min(226, W * 0.56);
-      const slingImg = images.slingshotFront;
-      const slingH = slingImg?.naturalWidth ? slingW * (slingImg.naturalHeight / slingImg.naturalWidth) : slingW * (640 / 568);
-
-      // 正面Y字パチンコの左右金具リング座標（prop_slingshot_front.webp 実測値）
-      const drawCX = W * 0.5;
-      const forkL = {
-        x: drawCX - slingW * 0.324,
-        y: slingBottomY - slingH * 0.725
-      };
-      const forkR = {
-        x: drawCX + slingW * 0.324,
-        y: slingBottomY - slingH * 0.725
-      };
-
-      // パチンコ本体の設置影
-      ctx.fillStyle = 'rgba(0,0,0,0.22)';
-      ctx.beginPath();
-      ctx.ellipse(drawCX, slingBottomY - 4, slingW * 0.45, 14, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // パチンコ描画（ティアでほのかにオーラ演出）
-      ctx.save();
-      if (slingTier >= 3) {
-        ctx.shadowColor = slingTier === 4 ? '#ffd43b' : '#2ed8ff';
-        ctx.shadowBlur = slingTier === 4 ? 18 : 12;
-      }
-      drawSpriteAnchored('slingshotFront', drawCX, slingBottomY, slingW, false, 1, 0.98);
-      ctx.restore();
-
-      // 動的ゴム紐（左右リングからアザラシのソリ側へ接続）
-      const bandColors = ['#693e1e', '#46586e', '#00d2ff', '#ffc400'];
-      const bandCol = bandColors[slingTier - 1];
-      ctx.save();
-      ctx.strokeStyle = bandCol;
-      ctx.lineWidth = 5 + slingTier * 1.1;
-      ctx.lineCap = 'round';
-      if (slingTier >= 3) {
-        ctx.shadowColor = bandCol;
-        ctx.shadowBlur = 10;
-      }
-      const attachY = sealBaseY - 42;
-      const slack = (1 - pullRatio) * 10;
-      ctx.beginPath();
-      ctx.moveTo(forkL.x, forkL.y);
-      ctx.quadraticCurveTo((forkL.x + sealBaseX - 30) * 0.5, (forkL.y + attachY) * 0.5 + slack, sealBaseX - 30, attachY);
-      ctx.moveTo(forkR.x, forkR.y);
-      ctx.quadraticCurveTo((forkR.x + sealBaseX + 34) * 0.5, (forkR.y + attachY) * 0.5 + slack, sealBaseX + 34, attachY);
-      ctx.stroke();
-
-      // 左右金具リングの結び目アクセント
-      ctx.fillStyle = bandCol;
-      ctx.beginPath();
-      ctx.arc(forkL.x, forkL.y, 4.2, 0, Math.PI * 2);
-      ctx.arc(forkR.x, forkR.y, 4.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // 7. プレイヤーのアザラシ（全8ポーズ反応＋ぷにぷに＋ティア進化装飾）
-    const poseMap = {
-      lookAhead: 'sealLookAhead',
-      smileFwd: 'sealSmileFwd',
-      sparkleFwd: 'sealSparkleFwd',
-      wavePaw: 'sealWavePaw',
-      waveWink: 'sealWaveWink',
-      braceGrit: 'sealBraceGrit',
-      bracePanic: 'sealBracePanic',
-      banzai: 'sealBanzai'
-    };
-    const sealKey = poseMap[reaction] || 'sealLookAhead';
-    const sealW = Math.min(226, W * 0.56);
-
-    // 接地シャドウ（ソリの足元に実測オフセット）
-    const shadowScale = Math.max(0.42, 1 - playerY * 0.28);
-    const shadowY = isLaunchView ? (H * 0.724 + pullRatio * 70) : (H * 0.80);
-    ctx.fillStyle = 'rgba(0,0,0,0.28)';
-    ctx.beginPath();
-    ctx.ellipse(
-      sealBaseX + sealW * SEAL_ANCHOR.shadowOffsetX,
-      shadowY,
-      sealW * 0.30 * shadowScale,
-      14 * shadowScale,
-      0, 0, Math.PI * 2
-    );
-    ctx.fill();
-
-    // 引っ張り中のぷるぷる震え＋カーブ傾き＋ぷにぷに伸縮
-    const tremble = state === 'aiming' ? Math.sin(elapsed * 58) * (1.5 + pullRatio * 4.2) : 0;
-    const tilt = (targetX - playerX) * 0.20 + (state === 'playing' ? Math.sin(elapsed * 7) * 0.012 : 0);
-    const scaleX = 1 + squash * 0.22 + bouncePop * 0.12;
-    const scaleY = 1 - squash * 0.18 + Math.sin(bouncePop * Math.PI) * 0.16;
-
-    ctx.save();
-    ctx.translate(sealBaseX + tremble, sealBaseY - Math.sin(bouncePop * Math.PI) * 26);
-    ctx.rotate(tilt);
-    ctx.scale(scaleX, scaleY);
-
-    if (loaded[sealKey]) {
-      const img = images[sealKey];
-      const sh = sealW * (img.naturalHeight / img.naturalWidth);
-      const leftX = -sealW * 0.5;
-      const topY = -sh;
-
-      // アザラシ本体
-      ctx.drawImage(img, leftX, topY, sealW, sh);
-
-      // ロケット噴射の動的ジェット炎（ソリ側面ノズル前面から自然に噴射）
-      const rocketTier = tierOf(save.upgrades.rocket);
-      const flamePower = boosting ? 1.0 : (state === 'playing' && speed > 22 ? Math.min(0.65, (speed - 22) / 30) : 0);
-      drawRocketPlume(
-        leftX + sealW * SEAL_ANCHOR.nozzleX,
-        topY + sh * SEAL_ANCHOR.nozzleY,
-        sealW,
-        flamePower,
-        rocketTier
+      const targetCamX = curX * 0.35 + shakeX;
+      const targetCamY = groundY + 5.6 + pullRatio * 0.95 + shakeY;
+      const targetCamZ = curZ + 11.4 + pullRatio * 1.1;
+      camera.position.lerp(new THREE.Vector3(targetCamX, targetCamY, targetCamZ), 0.18);
+      camera.lookAt(curX * 0.25 + Math.sin(aimAngle) * 14, groundY + 0.5 - pullRatio * 0.25, curZ - 24);
+      camera.fov += (56 - camera.fov) * 0.12;
+    } else {
+      const spdRatio = Math.min(1, vz / 30);
+      const camBack = 7.6 + spdRatio * 2.2 + playerY * 0.42;
+      const camHigh = 3.65 + playerY * 0.52 + spdRatio * 0.55;
+      camera.position.set(
+        playerX - vx * 0.06 + shakeX,
+        groundY + camHigh + shakeY,
+        -playerDist + camBack
       );
-
-      // コインUP強化の頭上アクセサリー
-      drawIncomeAccessory(
-        leftX + sealW * SEAL_ANCHOR.headX,
-        topY + sh * SEAL_ANCHOR.headY,
-        sealW,
-        tierOf(save.upgrades.income)
+      camera.lookAt(
+        playerX + vx * 0.18,
+        groundY + 1.15 + playerY * 0.25,
+        -playerDist - 18
       );
-
-      // 感情マーク（♪ / ✨ / 💦 / 🎉 / 🔥）
-      if (emote && emoteTimer > 0) {
-        const pop = Math.min(1, emoteTimer * 3.5);
-        ctx.save();
-        ctx.font = `900 ${Math.round(sealW * 0.13)}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.globalAlpha = pop;
-        ctx.fillText(emote, leftX + sealW * 0.78, topY + sh * 0.08 - (1 - pop) * 14);
-        ctx.restore();
-      }
+      const targetFov = 58 + spdRatio * 14 + (boosting ? 6 : 0);
+      camera.fov += (targetFov - camera.fov) * 0.12;
     }
-    ctx.restore();
+    camera.updateProjectionMatrix();
 
-    // 8. 高速スピードライン（ブースト or 超高速）
-    if (state === 'playing' && (boosting || speed > 36)) {
-      const lineAlpha = boosting ? 0.34 : Math.min(0.22, (speed - 36) / 60);
-      ctx.save();
-      ctx.strokeStyle = `rgba(255,255,255,${lineAlpha})`;
-      ctx.lineWidth = 2.5;
-      for (let i = 0; i < 10; i++) {
-        const side = i % 2 === 0 ? 1 : -1;
-        const offset = ((elapsed * 700 + i * 190) % (H * 0.9));
-        const x1 = W * 0.5 + side * (W * 0.28 + offset * 0.38);
-        const y1 = horizonY + offset * 0.6;
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x1 + side * 28, y1 + 44);
-        ctx.stroke();
+    // スカイドームと遠景スカイラインをカメラ位置に追従（無限遠の空）
+    backdropGroup.position.set(camera.position.x, camera.position.y - 16, camera.position.z);
+
+    renderer.render(scene, camera);
+
+    // --- 2D FX オーバーレイ描画（集中線・絵文字・パーティクル・フローティング文字） ---
+    fxCtx.clearRect(0, 0, W, H);
+
+    // 高速・ブースト・魚加速時の集中線（Sled Surfers スクショ風！）
+    const speedLinePower = boosting ? 0.45 : fishBoostTimer > 0 ? 0.34 : (state === 'playing' && vz > 19 ? Math.min(0.28, (vz - 19) / 28) : 0);
+    if (speedLinePower > 0.02) {
+      fxCtx.save();
+      fxCtx.strokeStyle = `rgba(255,255,255,${speedLinePower})`;
+      fxCtx.lineWidth = 2.6;
+      const cx = W * 0.5;
+      const cy = H * 0.46;
+      for (let i = 0; i < 16; i++) {
+        const ang = (i / 16) * Math.PI * 2 + Math.sin(elapsed * 2 + i) * 0.04;
+        const r1 = Math.min(W, H) * (0.34 + ((elapsed * 2.8 + i * 0.31) % 0.25));
+        const r2 = r1 + 68 + speedLinePower * 90;
+        fxCtx.beginPath();
+        fxCtx.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+        fxCtx.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2);
+        fxCtx.stroke();
       }
-      ctx.restore();
+      fxCtx.restore();
     }
 
-    // 9. 桜の花びら（晴れの日の春風）
-    ctx.save();
-    petals.forEach((pt) => {
-      ctx.save();
-      ctx.translate(pt.x, pt.y);
-      ctx.rotate(pt.ang);
-      ctx.fillStyle = 'rgba(255,198,214,0.82)';
-      ctx.beginPath();
-      ctx.ellipse(0, 0, pt.r, pt.r * 0.55, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    });
-    ctx.restore();
+    // つるつるタイル坂インジケータ
+    if (state === 'playing' && onSpeedStrip) {
+      fxCtx.save();
+      fxCtx.font = '900 13px -apple-system, sans-serif';
+      fxCtx.textAlign = 'center';
+      fxCtx.fillStyle = '#d8fbff';
+      fxCtx.strokeStyle = 'rgba(0,70,120,0.75)';
+      fxCtx.lineWidth = 3.5;
+      fxCtx.strokeText('✨ つるつる加速！', W * 0.5, H * 0.24);
+      fxCtx.fillText('✨ つるつる加速！', W * 0.5, H * 0.24);
+      fxCtx.restore();
+    }
 
-    // 10. パーティクル
-    particles.forEach((p) => {
-      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    ctx.globalAlpha = 1;
+    // 感情マーク（♪ / ✨ / 💦 / 🎉 / 🔥 / 🐟）
+    if (emote && emoteTimer > 0) {
+      const pop = Math.min(1, emoteTimer * 3.5);
+      fxCtx.save();
+      fxCtx.font = '900 28px sans-serif';
+      fxCtx.textAlign = 'center';
+      fxCtx.globalAlpha = pop;
+      fxCtx.fillText(emote, W * 0.62, H * 0.45 - (1 - pop) * 16);
+      fxCtx.restore();
+    }
 
-    // 11. フローティングテキスト
+    // 2D バーストパーティクル
+    burst2D.forEach((p) => {
+      fxCtx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      fxCtx.fillStyle = p.color;
+      fxCtx.beginPath();
+      fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      fxCtx.fill();
+    });
+    fxCtx.globalAlpha = 1;
+
+    // フローティング文字（青空でもくっきり読めるピル背景付き）
     floatTexts.forEach((f) => {
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
-      ctx.font = '900 18px -apple-system, BlinkMacSystemFont, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = 'rgba(20,32,48,0.72)';
-      ctx.strokeText(f.text, f.x, f.y);
-      ctx.fillStyle = f.color;
-      ctx.fillText(f.text, f.x, f.y);
-      ctx.restore();
+      fxCtx.save();
+      const alpha = Math.min(1, (f.life / f.maxLife) * 1.5);
+      fxCtx.globalAlpha = Math.max(0, alpha);
+      fxCtx.font = '900 17px -apple-system, BlinkMacSystemFont, sans-serif';
+      fxCtx.textAlign = 'center';
+      fxCtx.textBaseline = 'middle';
+      const tw = fxCtx.measureText(f.text).width;
+      fxCtx.fillStyle = 'rgba(16, 30, 48, 0.72)';
+      fxCtx.beginPath();
+      fxCtx.roundRect(f.x - tw * 0.5 - 10, f.y - 14, tw + 20, 28, 14);
+      fxCtx.fill();
+      fxCtx.fillStyle = f.color;
+      fxCtx.fillText(f.text, f.x, f.y);
+      fxCtx.restore();
     });
-
-    ctx.restore();
   }
 
   // --- メインループ ---
@@ -1614,7 +2539,7 @@
     const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
     lastT = now;
     update(dt);
-    render();
+    renderScene();
     requestAnimationFrame(loop);
   }
 

@@ -1,7 +1,7 @@
 :root {
   --safe-top: env(safe-area-inset-top, 10px);
   --safe-bottom: env(safe-area-inset-bottom, 12px);
-  --glass: rgba(255, 255, 255, 0.86);
+  --glass: rgba(255, 255, 255, 0.88);
   --ink: #1e2d3f;
   --accent: #ff5b5b;
   --blue: #1e8fff;
@@ -21,7 +21,7 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #61b7ff;
+  background: #5cb5ff;
   font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
   touch-action: none;
 }
@@ -38,6 +38,15 @@ html, body {
   width: 100%;
   height: 100%;
   touch-action: none;
+}
+
+#fxCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
 }
 
 /* 上部HUD */
@@ -57,11 +66,12 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 5px;
 }
 
-.hud-row-mid {
-  align-items: stretch;
+.hud-row-sub {
+  justify-content: space-between;
+  align-items: center;
 }
 
 .pill {
@@ -70,10 +80,10 @@ html, body {
   -webkit-appearance: none;
   background: var(--glass);
   color: var(--ink);
-  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  border: 1.5px solid rgba(255, 255, 255, 0.94);
   border-radius: 999px;
-  padding: 5px 10px;
-  font-size: 12px;
+  padding: 5px 9px;
+  font-size: 11.5px;
   font-weight: 800;
   font-family: inherit;
   box-shadow: 0 3px 10px rgba(24, 48, 80, 0.16);
@@ -85,18 +95,13 @@ html, body {
 button.pill:active { transform: scale(0.95); }
 
 .stage-pill {
-  background: rgba(25, 42, 62, 0.84);
+  background: rgba(25, 42, 62, 0.86);
   color: #fff;
   border-color: rgba(255, 255, 255, 0.28);
 }
 
-.course-pill {
-  cursor: pointer;
-}
-
-.rival-pill {
-  cursor: pointer;
-}
+.course-pill { cursor: pointer; }
+.rival-pill { cursor: pointer; }
 
 .rival-pill.active {
   background: linear-gradient(135deg, #ff7452, #ff3e55);
@@ -105,98 +110,49 @@ button.pill:active { transform: scale(0.95); }
 }
 
 .icon-pill {
-  width: 38px;
+  width: 34px;
+  height: 30px;
   padding: 0;
-  font-size: 16px;
+  font-size: 15px;
   display: grid;
   place-items: center;
   cursor: pointer;
 }
 
-.currency-box {
+.currency-inline {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
+  align-items: center;
+  gap: 5px;
 }
 
 .money-pill {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   padding: 3px 9px;
   font-size: 13px;
   line-height: 1.2;
 }
 
 .hud-item-icon {
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
   object-fit: contain;
   display: block;
-}
-
-.progress-wrap {
-  flex: 1;
-  background: rgba(20, 38, 60, 0.68);
-  border: 1.5px solid rgba(255, 255, 255, 0.3);
-  border-radius: 14px;
-  padding: 6px 12px 9px;
-  color: #fff;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-
-.progress-meta {
-  display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-  font-weight: 800;
-  margin-bottom: 5px;
-}
-
-.progress-bar {
-  position: relative;
-  height: 8px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.28);
-}
-
-.progress-fill {
-  height: 100%;
-  width: 0%;
-  border-radius: 99px;
-  background: linear-gradient(90deg, #4be3ff, #ffd54a, #ff7070);
-  transition: width 0.08s linear;
-}
-
-.progress-avatar {
-  position: absolute;
-  top: 50%;
-  left: 0%;
-  width: 24px;
-  height: 24px;
-  transform: translate(-50%, -56%);
-  object-fit: contain;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
-  pointer-events: none;
 }
 
 .hud-badges {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .speed-badge {
-  background: rgba(18, 38, 56, 0.76);
+  background: rgba(18, 38, 56, 0.78);
   color: #84ffda;
   font-weight: 900;
-  font-size: 15px;
-  padding: 3px 12px;
+  font-size: 14px;
+  padding: 3px 11px;
   border-radius: 999px;
   border: 1.5px solid rgba(132, 255, 218, 0.65);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
@@ -206,8 +162,8 @@ button.pill:active { transform: scale(0.95); }
   background: linear-gradient(135deg, #ffe066, #ff9f1c);
   color: #462300;
   font-weight: 900;
-  font-size: 13px;
-  padding: 3px 10px;
+  font-size: 12px;
+  padding: 3px 9px;
   border-radius: 999px;
   border: 1.5px solid #fff7c2;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
@@ -218,25 +174,133 @@ button.pill:active { transform: scale(0.95); }
   color: #fff;
   font-weight: 900;
   font-size: 12px;
-  padding: 3px 9px;
+  padding: 3px 8px;
   border-radius: 999px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
+
+/* 右側 縦型プログレスバー（Sled Surfers 風） */
+.vprogress-wrap {
+  position: absolute;
+  right: 8px;
+  top: 38%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.vprogress-goal-flag {
+  font-size: 15px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
+.vprogress-track {
+  position: relative;
+  width: 12px;
+  height: 168px;
+  border-radius: 99px;
+  background: rgba(16, 36, 58, 0.56);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.26);
+  overflow: visible;
+}
+
+.vprogress-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0%;
+  border-radius: 99px;
+  background: linear-gradient(0deg, #3fdcff, #ffd447, #ff625c);
+  transition: height 0.08s linear;
+}
+
+.vprogress-best {
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: 0%;
+  height: 3px;
+  background: #ffe14d;
+  border-radius: 4px;
+  box-shadow: 0 0 6px rgba(255, 224, 72, 0.9);
+}
+
+.vprogress-best-tag {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(40, 28, 0, 0.82);
+  color: #ffe259;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 226, 89, 0.7);
+  white-space: nowrap;
+}
+
+.vprogress-knob {
+  position: absolute;
+  right: -4px;
+  bottom: 0%;
+  transform: translateY(50%);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #163656;
+  border: 1.5px solid #48b8ff;
+  border-radius: 999px;
+  padding: 2px 6px 2px 3px;
+  font-size: 10px;
+  font-weight: 900;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+  white-space: nowrap;
+  transition: bottom 0.08s linear;
+}
+
+.vprogress-avatar {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  display: block;
+}
+
+.vprogress-meta {
+  background: rgba(16, 36, 58, 0.74);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  white-space: nowrap;
+}
+
+.vprogress-sep { opacity: 0.65; margin: 0 1px; }
 
 /* 引っ張りパワー */
 .power-toast {
   position: absolute;
   left: 50%;
-  top: calc(var(--safe-top) + 126px);
+  top: calc(var(--safe-top) + 94px);
   transform: translateX(-50%);
-  background: rgba(18, 34, 52, 0.8);
+  background: rgba(18, 34, 52, 0.84);
   color: #fff;
   padding: 6px 14px 8px;
   border-radius: 14px;
   font-size: 13px;
   font-weight: 900;
   text-align: center;
-  min-width: 164px;
+  min-width: 174px;
   z-index: 15;
   pointer-events: none;
 }
@@ -259,7 +323,7 @@ button.pill:active { transform: scale(0.95); }
 .stall-hint {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--safe-bottom) + 112px);
+  bottom: calc(var(--safe-bottom) + 114px);
   transform: translateX(-50%);
   background: linear-gradient(135deg, #ff8b3d, #ff3e3e);
   color: #fff;
@@ -282,7 +346,7 @@ button.pill:active { transform: scale(0.95); }
 .launch-hint {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--safe-bottom) + 124px);
+  bottom: calc(var(--safe-bottom) + 122px);
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
@@ -293,7 +357,7 @@ button.pill:active { transform: scale(0.95); }
 }
 
 .hint-chip {
-  background: rgba(18, 34, 52, 0.68);
+  background: rgba(18, 34, 52, 0.72);
   color: #fff;
   font-weight: 800;
   font-size: 12px;
@@ -385,16 +449,8 @@ button.pill:active { transform: scale(0.95); }
 .upg-btn.tier-3 .upg-tier-tag { background: #0088cc; }
 .upg-btn.tier-4 .upg-tier-tag { background: #d67e00; }
 
-.upg-icon-svg {
-  width: 28px;
-  height: 28px;
-  display: block;
-}
-.upg-icon-svg svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
+.upg-icon-svg { width: 28px; height: 28px; display: block; }
+.upg-icon-svg svg { width: 100%; height: 100%; display: block; }
 
 .upg-name { font-size: 10px; font-weight: 800; line-height: 1.25; }
 .upg-lv { font-size: 10px; font-weight: 900; color: #1d6bb8; line-height: 1.15; }
@@ -521,7 +577,19 @@ button.pill:active { transform: scale(0.95); }
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.18));
 }
 
-.modal-card h2 { margin: 2px 0 6px; font-size: 23px; }
+.new-best-badge {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffe259, #ffa751);
+  color: #542800;
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 0 2px 8px rgba(255, 167, 81, 0.4);
+}
+
+.modal-card h2 { margin: 2px 0 6px; font-size: 22px; }
 .result-sub { margin: 0 0 12px; font-size: 12px; color: #54697e; font-weight: 700; }
 
 .result-stats {
@@ -534,7 +602,7 @@ button.pill:active { transform: scale(0.95); }
 .result-stats > div {
   background: #edf4fc;
   border-radius: 13px;
-  padding: 9px 8px;
+  padding: 8px 8px;
   font-size: 11px;
   font-weight: 700;
   color: #46607a;
@@ -543,7 +611,8 @@ button.pill:active { transform: scale(0.95); }
   gap: 2px;
 }
 
-.result-stats strong { font-size: 19px; color: #124c8c; }
+.result-stats > div.span-2 { grid-column: span 2; }
+.result-stats strong { font-size: 18px; color: #124c8c; }
 
 .course-list {
   display: flex;
