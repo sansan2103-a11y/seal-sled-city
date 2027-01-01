@@ -33,7 +33,7 @@ import kitchenStage from './stages/kitchen.mjs'
 import { makeUraCourse } from './engine/ura.mjs?v=14'
 import { loadGhost, createRecorder, saveBestGhost, sampleGhost } from './engine/ghost.mjs?v=11'
 import { makeGhostSeal } from './look/ghost.mjs?v=11'
-import {releaseHint} from './ui/release.mjs?v=16'
+import {releaseHint} from './ui/release.mjs?v=17'
 import { installCloudSync } from './ui/cloud.mjs?v=14';
 import { stage as loadNorthStage } from './stages/index.mjs?v=14';
 import { advice } from './engine/course.mjs?v=14';
@@ -1570,6 +1570,7 @@ async function initShiokazeV5() {
 
   function showResult(r) {
     if (qaRec && qaRec.active) qaRec.finish();
+    soundMixer?.stop();
     mode = 'result';
     showTraffic?.(null, false);
     ui.warning.textContent = '';
@@ -2203,7 +2204,8 @@ async function initShiokazeV5() {
       face.pose(v.seconds);
       rig.update(v, stretch, releaseAim, false);
       art.update(v, dt, { rider, idle: false, pull: stretch, aim: releaseAim });
-      soundMixer?.update(v);
+      if (mode === 'run' && v.status === 'run') soundMixer?.update(v);
+      else soundMixer?.stop();
 
       if (currentStageId >= 2 && showTraffic) {
         const text = advice(c, v);
