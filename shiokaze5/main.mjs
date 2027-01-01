@@ -1,18 +1,20 @@
+import {rollDiamond,withDiamond,earnedDiamond} from './engine/diamond.mjs?v=21'
+import {diamondMarker} from './look/diamond.mjs?v=21'
 import {masterThumbnail} from './look/masterthumbs.mjs?v=20'
 import {upgradeText} from './ui/upgrade-view.mjs';
-import {roll,withTreat} from './engine/treat.mjs?v=20'
+import {roll,withTreat} from './engine/treat.mjs?v=21'
 import {marker} from './look/treat.mjs'
 import {installCare,animateCare} from './ui/care.mjs?v=13'
-import {tune,level} from './engine/raise.mjs?v=20'
+import {tune,level} from './engine/raise.mjs?v=21'
 // 潮風坂 v5（北の雪旅：全15ステージ＋裏ステージ＋ゴーストアザラシ＋冒険の書3枠）
 
 import * as THREE from './vendor/three.module.min.mjs';
 import { GLTFLoader } from './vendor/GLTFLoader.mjs';
-import * as yokohamaPhysics from './core/ride.mjs?v=20';
-import { DT, stats, pace } from './core/ride.mjs?v=20';
+import * as yokohamaPhysics from './core/ride.mjs?v=21';
+import { DT, stats, pace } from './core/ride.mjs?v=21';
 import { smoothClock } from './core/smooth.mjs?v=10';
 import { pullInput, steerInput } from './core/controls.mjs';
-import { cost, prize, stageRewardSpec } from './core/rewards.mjs?v=20';
+import { cost, prize, stageRewardSpec } from './core/rewards.mjs?v=21';
 import { loadSling, rocketNames, slingNames, sledMasterNames, tierFor } from './core/visuals.mjs?v=20';
 import { masterSpec, baseModelTier } from './look/mastergear.mjs?v=20';
 import lunaStage from './stages/luna.mjs?v=20'
@@ -31,12 +33,12 @@ import schoolStage from './stages/school.mjs?v=19'
 import marketStage from './stages/market.mjs?v=19'
 import sentoStage from './stages/sento.mjs?v=18'
 import kitchenStage from './stages/kitchen.mjs?v=19'
-import { makeUraCourse } from './engine/ura.mjs?v=20'
+import { makeUraCourse } from './engine/ura.mjs?v=21'
 import { loadGhost, createRecorder, saveBestGhost, sampleGhost } from './engine/ghost.mjs?v=20'
 import { makeGhostSeal } from './look/ghost.mjs?v=11'
-import {releaseHint} from './ui/release.mjs?v=20'
+import {releaseHint} from './ui/release.mjs?v=21'
 import { installCloudSync } from './ui/cloud.mjs?v=14';
-import { stage as loadNorthStage } from './stages/index.mjs?v=20';
+import { stage as loadNorthStage } from './stages/index.mjs?v=21';
 import { advice } from './engine/course.mjs?v=20';
 import { winter } from './look/index.mjs?v=20';
 import { north } from './look/north.mjs?v=20';
@@ -56,7 +58,7 @@ import {
   cities, check, readBook, changeBook, unlocked,
   BOOK_SLOTS, createMemoryStorage, loadPrefs, savePrefs, inspectAllSlots,
   inspectLegacySources, detectLegacySources, adaptLegacyToBookData, parseBookBackup, exportBookJson
-} from './store.mjs?v=20';
+} from './store.mjs?v=21';
 
 const URL_PARAMS = new URLSearchParams(location.search);
 const IS_QA = URL_PARAMS.get('qa') === '1';
@@ -128,7 +130,7 @@ function mountDOM() {
           <div class="sk5-top-left">
             <div class="sk5-row">
               <div class="sk5-pill sk5-money"><img src="assets/item_fish.webp" alt="おさかな" /><span id="sk5Coins">0</span></div>
-              <div class="sk5-pill sk5-money"><img src="assets/item_diamond.webp" alt="" /><span id="sk5Dias">0</span></div>
+              <div class="sk5-pill sk5-money"><img src="assets/item_diamond.webp" alt="" /><span id="sk5Dias">0</span><span id="sk5GemRun" hidden style="color:#8ff5ff">＋1</span></div>
             </div>
             <div class="sk5-tag" id="sk5Tag">📘 冒険の書（v5）</div>
             <div class="sk5-row sk5-hidden" id="sk5PlayMetrics">
@@ -384,6 +386,7 @@ async function initShiokazeV5() {
   const ui = {
     coins: document.getElementById('sk5Coins'),
     dias: document.getElementById('sk5Dias'),
+    gemRun: document.getElementById('sk5GemRun'),
     tag: document.getElementById('sk5Tag'),
     playMetrics: document.getElementById('sk5PlayMetrics'),
     speed: document.getElementById('sk5Speed'),
@@ -598,6 +601,13 @@ async function initShiokazeV5() {
   // ===== 単一走行シーン＋単一ホームポートレートシーン =====
   const runScene = new THREE.Scene();
   const treatMarker = marker(runScene);
+  const gemMarker = diamondMarker(runScene);
+  let gemDrop = null;
+  function resetDiamond(){
+    gemDrop = null;
+    gemMarker.hide();
+    ui.gemRun.hidden = true;
+  }
   const ghostMesh = makeGhostSeal(THREE);
   runScene.add(ghostMesh.node);
   let activeGhost = null, ghostRec = null;
@@ -1291,7 +1301,7 @@ async function initShiokazeV5() {
   // ===== 画面遷移（ホーム / Aim / 走行 / 衝突 / リザルト） =====
   function enterHome() {
     mode = 'home'; pauseActive = false;
-    drop=null;treatMarker.hide();
+    drop=null;treatMarker.hide();resetDiamond();
     ghostMesh.hide(); activeGhost = null; ghostRec = null;
     soundMixer?.stop();
     ride = null; sim = null; lastView = null; pendingRetryCtx = null;
@@ -1321,7 +1331,7 @@ async function initShiokazeV5() {
       if (!ok) return;
     }
     mode = 'aim'; pauseActive = false;
-    drop=null;treatMarker.hide();
+    drop=null;treatMarker.hide();resetDiamond();
     ghostMesh.hide(); activeGhost = null; ghostRec = null;
     soundMixer?.stop();
     ride = null; sim = null; lastView = null; pendingRetryCtx = null;
@@ -1370,12 +1380,19 @@ async function initShiokazeV5() {
     ride._recordRun = recordRun;
     drop = !IS_QA && recordRun && !customUpgrades && !physicsDriver && activeBook?.care?.snacks<99 ? roll(currentStageId) : null;
     treatMarker.hide();
+    resetDiamond();
+    if(!IS_QA && recordRun && activeBook && !customUpgrades && !physicsDriver) gemDrop = rollDiamond(currentStageId);
     ghostMesh.hide(); activeGhost = null; ghostRec = null;
     const courseWithTreat=withTreat(physicsDriver || c,drop,()=>{
       showToast('おやつを拾ったよ！',1.4);
       playUiTone(990,.09);playUiTone(1320,.1,.07);
     });
-    sim = smoothClock(ride, courseWithTreat, onRideEvent);
+    const playCourse = withDiamond(courseWithTreat, gemDrop, () => {
+      ui.gemRun.hidden = false;
+      showToast('💎 ダイヤを拾ったよ！ リザルトで＋1', 1.6);
+      playUiTone(1175,.10);playUiTone(1568,.13,.08);
+    });
+    sim = smoothClock(ride, playCourse, onRideEvent);
     lastView = ride;
     activeGhost = (!IS_QA && recordRun && activeSlot && prefs.showGhost !== false)
       ? loadGhost(activeSlot, currentStageId, Boolean(ride.ura)) : null;
@@ -1571,6 +1588,7 @@ async function initShiokazeV5() {
   };
 
   function showResult(r) {
+    resetDiamond();
     if (qaRec && qaRec.active) qaRec.finish();
     soundMixer?.stop();
     mode = 'result';
@@ -1680,7 +1698,9 @@ async function initShiokazeV5() {
     if (r.ura) rew += `<span class="sk5-rchip">🌙 裏おさかな ×1.25</span>`;
     if (isGoal) rew += `<span class="sk5-rchip">🏆 クリア報酬 ＋${clearCoins.toLocaleString('ja-JP')}</span>`;
     if (ghostUpdated) rew += `<span class="sk5-rchip">👻 最高ゴースト更新</span>`;
-    if (earned.diamonds > 0) rew += `<span class="sk5-rchip"><img src="assets/item_diamond.webp" alt="" />${isGoal ? (prevBestTicks === 0 ? '初完走' : '再完走') : '初の風鈴3個'} ＋${earned.diamonds}</span>`;
+    const picked = Number(earnedDiamond(r)), bonus = earned.diamonds - picked;
+    if (bonus > 0) rew += `<span class="sk5-rchip"><img src="assets/item_diamond.webp" alt="" />${isGoal ? (prevBestTicks === 0 ? '初完走' : '再完走') : '初の風鈴3個'} ＋${bonus}</span>`;
+    if (picked) rew += `<span class="sk5-rchip"><img src="assets/item_diamond.webp" alt="ダイヤ" />拾った分 ＋1</span>`;
     if (r.bells > 0) rew += `<span class="sk5-rchip">🔔 ${r.bells}</span>`;
     if (r.fish > 0) rew += `<span class="sk5-rchip"><img src="assets/item_fish.webp" alt="" />拾った ${r.fish}匹（1匹×${spec.fishUnit}）</span>`;
     ui.resRew.innerHTML = rew;
@@ -2193,6 +2213,7 @@ async function initShiokazeV5() {
 
       const c = getCourse(currentStageId);
       treatMarker.update(drop,ride,c,isCalm());
+      gemMarker.update(gemDrop,ride,c,isCalm());
       ghostRec?.record(ride);
       if (activeGhost) {
         const gs = sampleGhost(activeGhost, v.tick);

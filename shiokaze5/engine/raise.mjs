@@ -1,4 +1,4 @@
-import {earnedTreat} from './treat.mjs?v=20'
+import {earnedTreat} from './treat.mjs?v=21'
 // All state belongs to a single adventure book. No wall clock or daily penalties.
 const buddy=()=>({xp:0,heart:0,pet:true,meal:true})
 export const fresh=()=>({pup:buddy(),smile:buddy(),snacks:0,runs:0,slingshot:0,sled:0,rocket:0,enabled:true})

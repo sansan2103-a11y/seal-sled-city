@@ -1,5 +1,6 @@
+import {earnedDiamond} from '../engine/diamond.mjs?v=21'
 // Trial economy for Shiokaze v5. LV is the level BEFORE a purchase.
-// Supports Lv.1–100 (Lv.1–50 unchanged; Lv.51–100 gentle prestige progression).
+// Supports Lv.1–100 (907 diamonds total for a rocket from Lv.1).
 const prices = Object.freeze([
   0,
   30,50,100,130,200,
@@ -19,8 +20,7 @@ export function cost(key,lv) {
     throw Error('invalid upgrade')
   if(lv>=MAX_EQUIP_LEVEL)return Infinity
   if(key==='rocket'){
-    if(lv<=49)return Math.ceil(lv/3)+Number(lv>=3)
-    return 18+Math.ceil((lv-49)/3)
+    return Math.ceil((lv+(lv<=49?2:3))/6)
   }
   if(key==='income'){
     if(lv<=49)return Math.round(28*(1+.34*(lv-1)+.036*(lv-1)**2))
@@ -54,5 +54,5 @@ export function prize(r,previous) {
   // Only a known, uncleared record qualifies. Winning never stacks the bell consolation.
   const crossed=Number.isSafeInteger(previous?.bestBells)&&previous.bestBells<3&&r.bells>=3
   const diamonds=goal?(previous?.finishes===0?firstGems:repeatGems):Number(crossed)
-  return {coins,diamonds}
+  return {coins,diamonds:diamonds+Number(earnedDiamond(r))}
 }

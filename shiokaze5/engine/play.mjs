@@ -3,18 +3,8 @@ import {forces,board,danger} from './voyage.mjs?v=19'
 import {contact,deltaDOncoming} from './course.mjs?v=20'
 import {clip} from '../core/map.mjs'
 export const DT=1/120
-const level=n=>clip(Math.floor(Number(n)||1),1,100)
-const gain=(n,k)=>1-Math.exp(-(Math.min(50,level(n))-1)/k)
-const extra=n=>{const e=Math.max(0,level(n)-50);return e/(e+55)}
-export function stats(u={}) {
-  return {
-    launch:20+14*gain(u.slingshot,10)+5.4*extra(u.slingshot),
-    drag:1.72-1.08*gain(u.sled,10)-.21*extra(u.sled),
-    boost:96+112*gain(u.rocket,6)+84*extra(u.rocket),
-    pay:1+1.85*gain(u.income,16)+1.65*extra(u.income)
-  }
-}
-
+import {stats} from '../core/equipment.mjs?v=21'
+export {stats}
 export function createRide(c){
  const {ground,GOAL,EDGE,features,obstacles,surface,terrain,traffic}=c
  const hasFloor=c.hasFloor??(()=>true)
