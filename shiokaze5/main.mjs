@@ -33,7 +33,7 @@ import kitchenStage from './stages/kitchen.mjs'
 import { makeUraCourse } from './engine/ura.mjs?v=14'
 import { loadGhost, createRecorder, saveBestGhost, sampleGhost } from './engine/ghost.mjs?v=11'
 import { makeGhostSeal } from './look/ghost.mjs?v=11'
-import {releaseHint} from './ui/release.mjs?v=15'
+import {releaseHint} from './ui/release.mjs?v=16'
 import { installCloudSync } from './ui/cloud.mjs?v=14';
 import { stage as loadNorthStage } from './stages/index.mjs?v=14';
 import { advice } from './engine/course.mjs?v=14';
@@ -111,7 +111,7 @@ function injectStyles() {
     const link = document.createElement('link');
     link.id = 'shiokaze5CssLink';
     link.rel = 'stylesheet';
-    link.href = 'shiokaze5/style.css?v=13';
+    link.href = 'shiokaze5/style.css?v=16';
     document.head.appendChild(link);
   }
 }
@@ -139,9 +139,9 @@ function mountDOM() {
             </div>
           </div>
           <div class="sk5-top-right" id="sk5HomeTopActions">
-            <button class="sk5-pill" id="sk5BooksBtn" type="button">📘 書</button>
+            <button class="sk5-pill" id="sk5BooksBtn" type="button">📘 冒険の書</button>
             <button class="sk5-pill" id="sk5CharBtn" type="button">🧣 冒険</button>
-            <button class="sk5-pill" id="sk5ZukanBtn" type="button">📖</button>
+            <button class="sk5-pill sk5-icon-btn" id="sk5ZukanBtn" type="button" aria-label="装備ずかん">📖</button>
             <button class="sk5-pill sk5-icon-btn" id="sk5SoundBtn" type="button" aria-label="音">🔊</button>
             <button class="sk5-pill sk5-icon-btn" id="sk5SettingsBtn" type="button" aria-label="設定">⚙</button>
           </div>
@@ -995,7 +995,7 @@ async function initShiokazeV5() {
       ui.uraBtn.textContent = !canUra ? '🔒 表クリアで裏解放' : isUraMode ? '🌙 裏（🐟増量中）' : '☀ 表 → 🌙 裏切替';
     }
     ui.tag.textContent = activeBook
-      ? `📘 書${activeSlot}・${activeBook.name}${isLite() ? '（軽量）' : ''}`
+      ? `📘 冒険の書${activeSlot}・${activeBook.name}${isLite() ? '（軽量）' : ''}`
       : '📘 冒険の書を選んでください';
     const avgLv = activeBook ? Math.round((activeBook.upgrades.slingshot + activeBook.upgrades.sled + activeBook.upgrades.rocket) / 3) : 1;
     const needLv = isUraMode ? Math.min(100, meta.recLv + 10) : meta.recLv;

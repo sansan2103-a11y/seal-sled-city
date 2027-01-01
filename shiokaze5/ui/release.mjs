@@ -1,5 +1,5 @@
 // This module and release.json are advanced together, once for each published build.
-export const build=15
+export const build=16
 export function releaseHint(hint,allowed,env=globalThis){
  const {location,document}=env
  if(!['https:','http:'].includes(location?.protocol)||!env.fetch)return ()=>{}
