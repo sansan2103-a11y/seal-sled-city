@@ -2,8 +2,8 @@
 import {disposeModel,loadRider} from '../core/visuals.mjs'
 import {portrait} from './portrait.mjs'
 export const partners = Object.freeze({
-  pup: {name:'ふわふわ', file:'seal'},
-  smile: {name:'にっこり', file:'Nikkori_Seal'}
+  smile: {name:'にっこり', file:'Nikkori_Seal'},
+  pup: {name:'ふわふわ', file:'seal'}
 })
 const partnerKey = slot => {
   if (![1,2,3].includes(slot)) throw Error('冒険の書を選び直してください。')
@@ -12,8 +12,8 @@ const partnerKey = slot => {
 export function partnerOf(slot, book, storage = globalThis.localStorage) {
   try {
     const saved = JSON.parse(storage.getItem(partnerKey(slot)))
-    return book?.generation && saved?.generation === book.generation && saved.id === 'smile' ? 'smile' : 'pup'
-  } catch { return 'pup' }
+    return book?.generation && saved?.generation === book.generation && saved.id === 'pup' ? 'pup' : 'smile'
+  } catch { return 'smile' }
 }
 export function savePartner(slot, book, id, current, storage = globalThis.localStorage) {
   if (!book?.generation || book.generation !== current?.generation || book.revision !== current?.revision ||

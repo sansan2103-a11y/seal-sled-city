@@ -101,8 +101,8 @@ export function eat(view,k,t,calm){
   snack.rotation.z=.1*active*Math.cos(4*t)
   chew=bite;lean=.14*bite;roll=.11*Math.sin(t*5)*dish;hug=.43*dish+.45*bite
  }
- mouth.visible=chew>.02
- mouth.scale.set(1,.1+.92*chew,1)
+ // Keep the seal's original closed smile/face during meals (no open-mouth overlay)
+ mouth.visible=false
  for(const name of ['Head','Goggles']){
   const n=get(name)
   n.rotation.x+=active*(lean-.17*after)

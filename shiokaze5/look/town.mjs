@@ -192,14 +192,32 @@ export function town(T,lite,course){
    box(light,t.x,y-.29,d-1.9,13,.42,.35)
    for(let k=-1;k<=1;k++)for(let e of [-1,1])box(light,t.x+k*3+e*.47,y-.95,d-1.94,1.3,.22,.24,0,0,e*.58)
   }
-  for(let k of [-1,1]){
-   box(navy,0,y+.075,d+k*.91,95,.08,.19)
-   if(a.type!=='tram')for(let m=-7;m<=7;m++)box(brass,m*6,y+.087,d+k*1.62,3,.08,.42)
-   const x=k*43
-   cyl(navy,x,y+3.85,d,.32,8,.32)
-   box(navy,x,y+6,d,2.6,1.19,.45)
-   for(let e of [-1,1])ball(e<0?0xff361f:brass,x+e*.61,y+6,d-.25,.88,.88,.58)
-   if(a.type==='tram')for(let e of [-1,1])box(cream,x,y+7.8,d,3.6,.36,.27,0,0,e*.78)
+  if(a.type==='tram'){
+   // 市電専用：2本のレール＋枕木＋踏切警報機（×印）
+   for(let k of [-1,1])box(navy,0,y+.075,d+k*.91,95,.08,.19)
+   for(let m=-22;m<=22;m++)box(brown,m*2.1,y+.045,d,.38,.05,2.45)
+   for(let k of [-1,1]){
+    const x=k*43
+    cyl(navy,x,y+3.85,d,.32,8,.32)
+    box(navy,x,y+6,d,2.6,1.19,.45)
+    for(let e of [-1,1])ball(e<0?0xff361f:brass,x+e*.61,y+6,d-.25,.88,.88,.58)
+    for(let e of [-1,1])box(cream,x,y+7.8,d,3.6,.36,.27,0,0,e*.78)
+   }
+  }else{
+   // タクシー・除雪車専用：アスファルト車道＋路側帯白線＋中央破線＋3灯式信号機
+   const roadW=2*a.l+1.4
+   box(0x334152,0,y+.045,d,95,.08,roadW)
+   for(let k of [-1,1])box(white,0,y+.09,d+k*(a.l+.42),95,.03,.24)
+   for(let m=-9;m<=9;m++)box(brass,m*4.8,y+.092,d,2.4,.03,.22)
+   for(let k of [-1,1]){
+    const x=k*43
+    cyl(navy,x,y+4.1,d,.3,8.5,.3)
+    box(navy,x-k*1.6,y+6.8,d,3.5,.28,.28)
+    box(navy,x-k*2.4,y+6.3,d,3.1,1.1,.45)
+    ball(0x22d198,x-k*2.4-.9,y+6.3,d-.24,.72,.72,.45)
+    ball(brass,x-k*2.4,y+6.3,d-.24,.72,.72,.45)
+    ball(0xff3b2f,x-k*2.4+.9,y+6.3,d-.24,.72,.72,.45)
+   }
   }
  }
  for(let side of [-1,1])for(let d=12;d<goal;d+=18){

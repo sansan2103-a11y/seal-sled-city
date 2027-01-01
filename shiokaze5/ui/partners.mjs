@@ -23,7 +23,7 @@ export function installPicker(home, allowed, apply) {
   const cards=[...dialog.querySelectorAll('[data-id]')]
   const close=dialog.querySelector('.sp-close'), ok=dialog.querySelector('.sp-confirm')
   const summary=dialog.querySelector('p')
-  let id='pup', choice=id, busy=false
+  let id='smile', choice=id, busy=false
   function refresh(){
     cards.forEach(c=>{
       const selected=c.dataset.id===choice
@@ -41,7 +41,7 @@ export function installPicker(home, allowed, apply) {
     open.setAttribute('aria-label','相棒を選ぶ（今は'+partners[id].name+'）')
     dialog.querySelector('small').textContent='冒険の書 '+slot
   }
-  set('pup',1)
+  set('smile',1)
   open.onclick=()=>{
     if(!allowed()||busy||dialog.open)return
     choice=id;refresh();dialog.showModal()

@@ -216,10 +216,10 @@ function mountDOM() {
         <div class="sk5-modal sk5-hidden" id="sk5BooksModal">
           <div class="sk5-card">
             <div class="sk5-book-banner">
-              <img src="shiokaze5/models/book-pup.png" alt="" />
+              <img src="assets/icon-180.png?v=2" alt="" />
               <div>
                 <h2 style="margin:0;font-size:16px;">📘 冒険の書（3枠）</h2>
-                <div style="font-size:11px;color:#3d5e73;font-weight:700;">横浜→函館→札幌｜育成・装備・財布は全都市共通</div>
+                <div style="font-size:11px;color:#3d5e73;font-weight:700;">横浜→函館→札幌→旭川｜育成・装備・財布は全都市共通</div>
               </div>
             </div>
             <div id="sk5BooksList"></div>
@@ -568,7 +568,7 @@ async function initShiokazeV5() {
     }
   }
 
-  let partner = 'pup', switching = false, portraitLoadSeq = 0;
+  let partner = 'smile', switching = false, portraitLoadSeq = 0;
   function buildPortrait(id) {
     const aspect = Math.max(.2, (stageEl.clientWidth || 390) / (stageEl.clientHeight || 844));
     return partnerPortrait(THREE, gltfLoader, id, { lite: isLite(), aspect });
@@ -734,7 +734,7 @@ async function initShiokazeV5() {
   let postGoalTimer = 0, pauseActive = false;
   let crashAnim = { elapsed: 0, x: 0, y: 0, d: 0 };
   let releasePull = 0, releaseAim = 0, landImpact = 0, toastTimer = 0;
-  let portraitAngle = -0.45, portraitDragId = null, portraitLastX = 0;
+  let portraitAngle = -0.16, portraitDragId = null, portraitLastX = 0;
 
   // セッション二重決済防止・購入連打ガード・未保存再試行コンテキスト
   const settledRuns = new WeakSet();

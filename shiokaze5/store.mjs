@@ -42,7 +42,7 @@ export function defaultPrefs() {
     leftHanded: false,
     liteMode: false, // 通常描画を初期設定とする
     calmMode: false,
-    charMode: 'adventure', // 'adventure' | 'bare'
+    charMode: 'bare', // 'adventure' | 'bare'
     cosmeticTier: { sled: null, rocket: null, slingshot: null },
     seenIntroTip: false,
     lastSlot: null
@@ -61,7 +61,7 @@ export function loadPrefs(storage = globalThis.localStorage) {
       leftHanded: Boolean(p.leftHanded),
       liteMode: Boolean(p.liteMode),
       calmMode: Boolean(p.calmMode),
-      charMode: p.charMode === 'bare' ? 'bare' : 'adventure',
+      charMode: p.charMode === 'adventure' ? 'adventure' : 'bare',
       cosmeticTier: {
         sled: Number.isInteger(p.cosmeticTier?.sled) ? p.cosmeticTier.sled : null,
         rocket: Number.isInteger(p.cosmeticTier?.rocket) ? p.cosmeticTier.rocket : null,
