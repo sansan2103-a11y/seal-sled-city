@@ -21,7 +21,7 @@ import clocktowerStage from './stages/clocktower.mjs'
 import mirrorpalaceStage from './stages/mirrorpalace.mjs'
 import ninjacastleStage from './stages/ninjacastle.mjs'
 import {releaseHint} from './ui/release.mjs'
-import { installCloudSync } from './ui/cloud.mjs';
+import { installCloudSync } from './ui/cloud.mjs?v=7';
 import { stage as loadNorthStage } from './stages/index.mjs';
 import { advice } from './engine/course.mjs';
 import { winter } from './look/index.mjs';
@@ -42,7 +42,7 @@ import {
   cities, check, readBook, changeBook, unlocked,
   BOOK_SLOTS, createMemoryStorage, loadPrefs, savePrefs, inspectAllSlots,
   inspectLegacySources, detectLegacySources, adaptLegacyToBookData, parseBookBackup, exportBookJson
-} from './store.mjs';
+} from './store.mjs?v=7';
 
 const URL_PARAMS = new URLSearchParams(location.search);
 const IS_QA = URL_PARAMS.get('qa') === '1';

@@ -2,7 +2,7 @@ import {fresh,validCare,interact,afterRun} from './raise.mjs'
 import {catalog} from '../stages/index.mjs'
 import {features} from '../core/map.mjs'
 import {cost,newRecord} from '../core/rewards.mjs'
-import {finish,unlocked,blank} from './progress.mjs'
+import {finish,unlocked,blank} from './progress.mjs?v=7'
 export {unlocked,cost}
 export const cities=[{id:1,title:'横浜',name:'潮風坂',goal:800,bells:features.filter(f=>f.kind==='bell'),fish:features.filter(f=>f.kind==='fish')},...catalog]
 export const equipment={slingshot:'パチンコ',sled:'ソリ',rocket:'ロケット',income:'おさかな'}
@@ -32,20 +32,24 @@ function upgradeRecords(b){
 export function check(raw){
  let b=upgradeRecords(raw)
  if(b?.version===1&&!Object.hasOwn(b,'care'))b={...b,version:2,care:fresh()}
- const bad=()=>fail('このデータの形式を確認できません。上書きは行いません。')
- if(!only(b,['version','name','generation','revision','updated','last','coins','diamonds','upgrades','records','care'])||b.version!==2||!validCare(b.care)||
-  typeof b.name!=='string'||!b.name.trim()||b.name.length>32||typeof b.generation!=='string'||!b.generation||
-  ![b.revision,b.updated,b.coins,b.diamonds].every(natural)||b.updated>8640000000000000||
-  !only(b.upgrades,Object.keys(equipment))||Object.values(b.upgrades).some(n=>!natural(n)||n<1||n>50)||
-  !only(b.records,cities.map(c=>c.id))||!cities.some(c=>c.id===b.last))bad()
+ const bad=code=>fail(`このデータの形式を確認できません（${code}）。上書きは行いません。`)
+ if(!only(b,['version','name','generation','revision','updated','last','coins','diamonds','upgrades','records','care']))bad('top-keys')
+ if(b.version!==2)bad('ver:'+b.version)
+ if(!validCare(b.care))bad('care')
+ if(typeof b.name!=='string'||!b.name.trim()||b.name.length>32||typeof b.generation!=='string'||!b.generation||
+  ![b.revision,b.updated,b.coins,b.diamonds].every(natural)||b.updated>8640000000000000)bad('meta')
+ if(!only(b.upgrades,Object.keys(equipment))||Object.values(b.upgrades).some(n=>!natural(n)||n<1||n>50))bad('upg')
+ if(!only(b.records,cities.map(c=>c.id))||!cities.some(c=>c.id===b.last))bad('rec-keys:'+Object.keys(b.records||{}).length+'/'+cities.length)
  for(const c of cities){
   const r=b.records[c.id]
   const maxBells=Math.max(c.bells.length,64)
-  if(!only(r,Object.keys(blank()))||!Object.values(r).every(natural)||r.best>c.goal||r.bestBells>maxBells||
-   Boolean(r.finishes)!==Boolean(r.bestTicks)||Boolean(r.finishes)!==(r.best===c.goal)||
-   (!unlocked(c.id,b.records)&&Object.values(r).some(n=>n)))bad()
+  if(!only(r,Object.keys(blank()))||!Object.values(r).every(natural))bad('rec-shape:'+c.id)
+  if(r.best>c.goal)bad('rec-best:'+c.id+':'+r.best+'>'+c.goal)
+  if(r.bestBells>maxBells)bad('rec-bells:'+c.id+':'+r.bestBells)
+  if(Boolean(r.finishes)!==Boolean(r.bestTicks)||Boolean(r.finishes)!==(r.best===c.goal))bad('rec-fin:'+c.id)
+  if(!unlocked(c.id,b.records)&&Object.values(r).some(n=>n))bad('rec-lock:'+c.id)
  }
- if(!unlocked(b.last,b.records))bad()
+ if(!unlocked(b.last,b.records))bad('last-lock:'+b.last)
  return b
 }
 export function makeBook(name){

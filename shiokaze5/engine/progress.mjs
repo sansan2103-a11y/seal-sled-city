@@ -9,7 +9,7 @@ export function finish(c,r,records){
  if(!unlocked(c.id,records))throw Error('stage locked')
  const old=records[c.id]??blank()
  if(![old.best,old.bestBells,old.finishes,old.bestTicks].every(natural)||old.best>c.goal||
-   old.bestBells>c.bells.length||(!old.finishes)!==(!old.bestTicks))throw Error('invalid record')
+   old.bestBells>Math.max(c.bells.length,64)||(!old.finishes)!==(!old.bestTicks))throw Error('invalid record')
  if(r.stageId!==c.id||!['goal','stop'].includes(r.status)||!(r.d>=0&&r.d<=c.goal)||
    (r.status==='goal')!==(r.d===c.goal)||!natural(r.bells)||r.bells>c.bells.length||
    !natural(r.fish)||r.fish>c.fish.length||!natural(r.tick)||!r.tick)throw Error('mismatched ride')
