@@ -1,3 +1,4 @@
+import {guide} from './voyage.mjs?v=19'
 import {clip,ellipse,terrain} from '../core/map.mjs'
 // [half-width, half-length, height] in metres. Gimmicks use the same shape in QA and play.
 export const solids={house:[4.4,4.8,6.7],pine:[.84,.85,6.2],crate:[1.9,1.12,1.98],bank:[2.4,1.46,.95],wall:[3,3,5.8]}
@@ -85,6 +86,7 @@ export function contact(a,x,y,tick){
 export function advice(c,r){
  const alert=c.kaiten?.notice(r)
  if(alert)return alert
+ if(c.voyage){const tip=guide(c,r),next=c.traffic[r.nextTraffic];if(tip&&(!next||next.d-r.d>60))return tip}
  if(c.onsen){const msg=c.onsen.notice(r);if(msg)return msg}
  if(c.oncoming?.length){
   let best=null,bestDist=145

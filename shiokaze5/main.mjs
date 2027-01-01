@@ -1,5 +1,5 @@
 import {upgradeText} from './ui/upgrade-view.mjs';
-import {roll,withTreat} from './engine/treat.mjs?v=18'
+import {roll,withTreat} from './engine/treat.mjs?v=19'
 import {marker} from './look/treat.mjs'
 import {installCare,animateCare} from './ui/care.mjs?v=13'
 import {tune,level} from './engine/raise.mjs'
@@ -22,23 +22,23 @@ import abyssStage from './stages/abyss.mjs'
 import skycastleStage from './stages/skycastle.mjs'
 import skybridgeStage from './stages/skybridge.mjs'
 import sushiStage from './stages/sushi.mjs?v=18'
-import magmaStage from './stages/magma.mjs'
-import cyberStage from './stages/cyber.mjs'
-import galaxyStage from './stages/galaxy.mjs'
-import highwayStage from './stages/highway.mjs'
-import schoolStage from './stages/school.mjs'
-import marketStage from './stages/market.mjs'
+import magmaStage from './stages/magma.mjs?v=19'
+import cyberStage from './stages/cyber.mjs?v=19'
+import galaxyStage from './stages/galaxy.mjs?v=19'
+import highwayStage from './stages/highway.mjs?v=19'
+import schoolStage from './stages/school.mjs?v=19'
+import marketStage from './stages/market.mjs?v=19'
 import sentoStage from './stages/sento.mjs?v=18'
-import kitchenStage from './stages/kitchen.mjs'
-import { makeUraCourse } from './engine/ura.mjs?v=18'
-import { loadGhost, createRecorder, saveBestGhost, sampleGhost } from './engine/ghost.mjs?v=18'
+import kitchenStage from './stages/kitchen.mjs?v=19'
+import { makeUraCourse } from './engine/ura.mjs?v=19'
+import { loadGhost, createRecorder, saveBestGhost, sampleGhost } from './engine/ghost.mjs?v=19'
 import { makeGhostSeal } from './look/ghost.mjs?v=11'
-import {releaseHint} from './ui/release.mjs?v=18'
+import {releaseHint} from './ui/release.mjs?v=19'
 import { installCloudSync } from './ui/cloud.mjs?v=14';
-import { stage as loadNorthStage } from './stages/index.mjs?v=18';
-import { advice } from './engine/course.mjs?v=18';
+import { stage as loadNorthStage } from './stages/index.mjs?v=19';
+import { advice } from './engine/course.mjs?v=19';
 import { winter } from './look/index.mjs?v=10';
-import { north } from './look/north.mjs?v=18';
+import { north } from './look/north.mjs?v=19';
 import { pup } from './look/pup.mjs';
 import { partnerOf, savePartner, partnerPortrait, partnerRider } from './look/companions.mjs?v=11';
 import { installPicker } from './ui/partners.mjs?v=13';
@@ -49,7 +49,7 @@ import { wallet } from './ui/wallet.mjs';
 import { makeProbe } from './qa/probe.mjs';
 import { plans as yokohamaPlans } from './qa/drive.mjs';
 import { showcase as yokohamaShowcase } from './qa/showcase.mjs';
-import { driver as northDriver, routes as northRoutes } from './test/routes.mjs?v=18';
+import { driver as northDriver, routes as northRoutes } from './test/routes.mjs?v=19';
 import { demos as northDemos } from './test/config.mjs';
 import {
   cities, check, readBook, changeBook, unlocked,
@@ -1584,6 +1584,7 @@ async function initShiokazeV5() {
     const isGoal = r.status === 'goal';
     const earned = prize(r, activeBook?.records?.[currentStageId]);
     const causeMap = {
+      polarity:'違う印のゲートに衝突！',register:'中央レジはまだ閉店中！',bellhammer:'大時計の振り子に衝突！',pastry:'めん棒に弾かれた！',merger:'合流車と衝突！',
       knife:'包丁に止められた！',order:'注文特急に衝突！',
       rollingpin:'巨大めん棒に轢かれた！',fryingpan:'目玉焼きフライパンに衝突！',giantplate:'巨大ディナー皿に衝突！',butterstick:'滑るバター棒に衝突！',toastcart:'トースター列に衝突！',
       cuttingWall:'巨大まな板バリケードに衝突！',souppotPillar:'煮込み大鍋に衝突！',kitchenGate:'キッチン門に衝突！',finishKitchen:'キッチンゴール門に衝突！',
@@ -1682,6 +1683,7 @@ async function initShiokazeV5() {
     ui.resRew.innerHTML = rew;
 
     const hints = {
+      polarity:'床の印と同じゲートへ。取り損ねたら中央の白線へ',register:'３種類そろわなければ外側のレジを通ろう',bellhammer:'大時計の真下は避けて大きく外へ',pastry:'めん棒の移動先を見て反対側に抜けよう',merger:'オレンジのウインカーが点滅した側を空けよう',
       knife:'黄は切り下ろす合図。包丁の横を抜けるか緑の間にくぐろう',order:'中央の特急線は加速するよ。前照灯が見えたら横に出よう',
       rollingpin:'正面から転がる巨大めん棒！早めに隣のテーブルレーンへ移ろう',
       fryingpan:'目玉焼きフライパンは幅が広いよ！オリーブオイルの上は早めに切ろう',
@@ -1748,7 +1750,7 @@ async function initShiokazeV5() {
       teacupPillar:'巨大な湯呑み！左右の回転レーンへ向かって早めに避けよう',
       soyBottle:'巨大な醤油さし！左右へかわして次のカウンターへ',
       finishSushi:'最後のお会計レーンを駆け抜けてゴールしよう！',
-      fall:currentStageId===12?'回収口の外側へ。船盛りの直前は左右の赤い台に合わせよう':'光る橋のフチ（シアン＆黄色）と、大渓谷の赤いジャンプ台をしっかり先読みして進路を合わせよう！',
+      fall:({13:'黒い足場の先を見よう。最後は赤い台で火口を越えよう',14:'ゲートを抜けたら、次の光る道へ早めに合わせよう',15:'金の屋根の中央から乗るか、外側の線路を使おう',16:'合流車のウインカーを見ながら、車線の先へ合わせよう',17:'振り子をよけたら、次の廊下の入口を探そう',18:'果物の先の通路を確認。３種類なければ外側のレジへ',20:'赤い縁のフライパンの中心へ。空中では着地点を見よう'})[currentStageId]|| (currentStageId===12?'回収口の外側へ。船盛りの直前は左右の赤い台に合わせよう':'光る橋のフチ（シアン＆黄色）と、大渓谷の赤いジャンプ台をしっかり先読みして進路を合わせよう！'),
       drone:'天空ドローンは橋を横切るよ。通り過ぎた背後へタイミングよく抜けよう',
       starbird:'星くず鳥の背後へ入ると次のカーブも落ちにくいよ',
       railbeam:'宙吊り列車は手前のジャンプ台で飛び越えるか、広い切れ目を狙おう',
