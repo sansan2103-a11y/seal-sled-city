@@ -20,8 +20,10 @@ import lunaStage from './stages/luna.mjs'
 import clocktowerStage from './stages/clocktower.mjs'
 import mirrorpalaceStage from './stages/mirrorpalace.mjs'
 import ninjacastleStage from './stages/ninjacastle.mjs'
+import abyssStage from './stages/abyss.mjs'
+import skycastleStage from './stages/skycastle.mjs'
 import {releaseHint} from './ui/release.mjs'
-import { installCloudSync } from './ui/cloud.mjs?v=7';
+import { installCloudSync } from './ui/cloud.mjs?v=8';
 import { stage as loadNorthStage } from './stages/index.mjs';
 import { advice } from './engine/course.mjs';
 import { winter } from './look/index.mjs';
@@ -42,7 +44,7 @@ import {
   cities, check, readBook, changeBook, unlocked,
   BOOK_SLOTS, createMemoryStorage, loadPrefs, savePrefs, inspectAllSlots,
   inspectLegacySources, detectLegacySources, adaptLegacyToBookData, parseBookBackup, exportBookJson
-} from './store.mjs?v=7';
+} from './store.mjs?v=8';
 
 const URL_PARAMS = new URLSearchParams(location.search);
 const IS_QA = URL_PARAMS.get('qa') === '1';
@@ -64,6 +66,8 @@ const SURFACE_LABELS = {
   slush: { text: '💧 濡れ雪', cls: 'surf-slush' }
 };
 const STAGE_META = {
+  10: {id:10,title:skycastleStage.title,name:skycastleStage.name,goal:skycastleStage.goal,brief:skycastleStage.brief,ticks:skycastleStage.traffic.map(a=>a[1])},
+  9: {id:9,title:abyssStage.title,name:abyssStage.name,goal:abyssStage.goal,brief:abyssStage.brief,ticks:abyssStage.traffic.map(a=>a[1])},
   8: {id:8,title:ninjacastleStage.title,name:ninjacastleStage.name,goal:ninjacastleStage.goal,brief:ninjacastleStage.brief,ticks:ninjacastleStage.traffic.map(a=>a[1])},
   7: {id:7,title:mirrorpalaceStage.title,name:mirrorpalaceStage.name,goal:mirrorpalaceStage.goal,brief:mirrorpalaceStage.brief,ticks:mirrorpalaceStage.traffic.map(a=>a[1])},
   6: {id:6,title:clocktowerStage.title,name:clocktowerStage.name,goal:clocktowerStage.goal,brief:clocktowerStage.brief,ticks:clocktowerStage.traffic.map(a=>a[1])},
@@ -107,6 +111,7 @@ function mountDOM() {
             <div class="sk5-tag" id="sk5Tag">📘 冒険の書（v5）</div>
             <div class="sk5-row sk5-hidden" id="sk5PlayMetrics">
               <div class="sk5-metric" id="sk5Speed">0 km/h</div>
+              <div class="sk5-metric fish" id="sk5RunFish"><img src="assets/item_fish.webp" alt="" /><span id="sk5RunFishVal">+0</span></div>
               <div class="sk5-metric bell" id="sk5Bells">🔔 0</div>
               <div class="sk5-metric" id="sk5Surface">❄ 圧雪</div>
             </div>
@@ -229,7 +234,7 @@ function mountDOM() {
               <img src="assets/icon-180.png?v=2" alt="" />
               <div>
                 <h2 style="margin:0;font-size:16px;">📘 冒険の書（3枠）</h2>
-                <div style="font-size:11px;color:#3d5e73;font-weight:700;">横浜→函館→札幌→旭川→遊園地→時計塔→鏡宮→忍城｜育成・装備・財布は全都市共通</div>
+                <div style="font-size:11px;color:#3d5e73;font-weight:700;">全10都市（横浜→…→海底→天空）｜育成・装備・財布は全都市共通</div>
               </div>
             </div>
             <div id="sk5BooksCloudHost"></div>
@@ -351,6 +356,7 @@ async function initShiokazeV5() {
     tag: document.getElementById('sk5Tag'),
     playMetrics: document.getElementById('sk5PlayMetrics'),
     speed: document.getElementById('sk5Speed'),
+    runFishVal: document.getElementById('sk5RunFishVal'),
     bells: document.getElementById('sk5Bells'),
     surface: document.getElementById('sk5Surface'),
     homeTopActions: document.getElementById('sk5HomeTopActions'),
@@ -749,7 +755,7 @@ async function initShiokazeV5() {
   let prevBest = 0, prevBestTicks = 0, passedBest = false, warnedCrossing = -1;
   let postGoalTimer = 0, pauseActive = false;
   let crashAnim = { elapsed: 0, x: 0, y: 0, d: 0 };
-  let releasePull = 0, releaseAim = 0, landImpact = 0, toastTimer = 0;
+  let releasePull = 0, releaseAim = 0, landImpact = 0, toastTimer = 0, lastRunCoins = -1;
   let portraitAngle = -0.16, portraitDragId = null, portraitLastX = 0;
 
   // セッション二重決済防止・購入連打ガード・未保存再試行コンテキスト
@@ -814,7 +820,7 @@ async function initShiokazeV5() {
           : rec.best > 0
             ? `${rec.best}m`
             : `${m.goal}m`;
-      const numLabel = id === 8 ? '💀 地獄' : id === 7 ? '👹 鬼いじわる' : id === 6 ? '😈 いじわる' : id === 5 ? '超激ムズ' : id === 4 ? '🔥 激ムズ' : `STAGE ${id}`;
+      const numLabel = id === 10 ? '👑 極限' : id === 9 ? '🌊 策士' : id === 8 ? '💀 地獄' : id === 7 ? '👹 鬼いじわる' : id === 6 ? '😈 いじわる' : id === 5 ? '超激ムズ' : id === 4 ? '🔥 激ムズ' : `STAGE ${id}`;
       return `<button class="sk5-stage-tab${id === currentStageId ? ' active' : ''}${id >= 4 ? ' hard-stage' : ''}${isOpen ? '' : ' locked'}" data-stage="${id}" type="button">
         <span class="sk5-stage-num">${numLabel}</span>
         <span class="sk5-stage-city">${m.title}</span>
@@ -1306,6 +1312,8 @@ async function initShiokazeV5() {
     ui.rocketBtn.classList.remove('spent');
     ui.rocketHint.classList.add('sk5-hidden');
     ui.bells.textContent = '🔔 0';
+    lastRunCoins = -1;
+    if (ui.runFishVal) ui.runFishVal.textContent = '+0';
     ui.warning.textContent = '';
     showTraffic?.(null, false);
 
@@ -1481,6 +1489,12 @@ async function initShiokazeV5() {
     const isGoal = r.status === 'goal';
     const earned = prize(r, activeBook?.records?.[currentStageId]);
     const causeMap = {
+      cloud:'雷雲に打たれた！',griffin:'風見鳥に弾かれた！',balloon:'飛行船玉に衝突！',airship:'天空戦艦に衝突！',
+      skyArch:'天空門に衝突！',skyPillar:'待ち伏せ雷柱に衝突！',cloudWall:'雲海壁に衝突！',templeGate:'神殿門に衝突！',
+      stormGate:'雷雲神殿門に衝突！',stormMaze:'神殿の仕切りに衝突！',stormWall:'神殿の壁に衝突！',finishSky:'天空城ゴール門に衝突！',
+      jelly:'大クラゲに捕まった！',shark:'メカザメに衝突！',diver:'潜水艇に衝突！',whale:'クジラ特急に衝突！',
+      glassArch:'ガラス門に衝突！',coralPillar:'サンゴ柱に衝突！',reefWall:'海底岩礁に衝突！',airlockGate:'水密門に衝突！',
+      trenchGate:'海溝門に衝突！',trenchMaze:'海溝の仕切りに衝突！',trenchWall:'海溝の壁に衝突！',finishAbyss:'海底神殿ゴール門に衝突！',
       shuriken:'大手裏剣に斬られた！',scroll:'巻物台車に衝突！',kagemusha:'影武者に阻まれた！',palanquin:'大名籠に衝突！',
       toriiArch:'鳥居大門に衝突！',ninjaPillar:'待ち伏せ柱に衝突！',castleWall:'城壁に衝突！',shojiGate:'障子門に衝突！',
       keepGate:'本丸門に衝突！',keepMaze:'本丸の仕切りに衝突！',keepWall:'本丸の壁に衝突！',finishKeep:'天守閣の門に衝突！',
@@ -1526,6 +1540,30 @@ async function initShiokazeV5() {
     ui.resRew.innerHTML = rew;
 
     const hints = {
+      cloud:'雷雲は速いよ！レーダーで隙間のタイミングを合わせて切り抜けよう',
+      griffin:'風見鳥の背後へ滑り込むと次の狭い雲門へ合わせやすいよ',
+      balloon:'飛行船玉は幅が広いよ。逆側へ早めに避けよう',
+      airship:'天空戦艦は赤いジャンプ台で飛び越えるのが最も安全！',
+      skyPillar:'門のすぐ奥に待ち伏せ雷柱！くぐる前から左右へ切る準備をしておこう',
+      skyArch:'シアン矢印の間だけが通り道。おとりの中央ルートに注意！',
+      cloudWall:'氷の上は大回りになるよ。雲海壁の手前で早めに曲がろう',
+      templeGate:'極狭の神殿門！姿勢を整えてまっすぐ飛び込もう',
+      stormGate:r.d<1600?'雷雲神殿の入口は左右2つ。中央の壁を避けよう':'雷雲神殿の出口は中央！最後の雷雲を抜けて中央へ戻そう',
+      stormMaze:'雷雲神殿ではシアン矢印の先読みが命。ひとつ奥の門を見て曲がろう',
+      stormWall:'神殿の内側へ早めに戻ろう',
+      finishSky:'最後の風見鳥を抜けたら天空城の中央ゴールへ一直線！',
+      jelly:'大クラゲは上下に揺れながら横断するよ。通り過ぎた背後を狙おう',
+      shark:'メカザメは横幅が広いよ。早めに逆側へコースを取ろう',
+      diver:'潜水艇の後ろへ切れ込むと次の門へ入りやすいよ',
+      whale:'クジラ特急はジャンプ台で飛び越えるか、広い隙間を狙おう',
+      coralPillar:'中央のおとり氷と門奥のサンゴ柱に注意！早めに左右へ避けよう',
+      glassArch:'アクア矢印の間だけが通り道。ガラス越しに奥の罠も見ておこう',
+      reefWall:'左右への大振りが続くよ。氷の上は早めに切り返そう',
+      airlockGate:'狭い水密門！手前でしっかり進路を合わせよう',
+      trenchGate:r.d<1400?'海溝回廊の入口は左右2つ。中央を避けよう':'海溝回廊の出口は中央！最後の潜水艇を抜けて中央へ戻そう',
+      trenchMaze:'暗い海溝ではアクア矢印を頼りにひとつ奥の門を先読みしよう',
+      trenchWall:'海溝の内側へ早めに戻ろう',
+      finishAbyss:'最後の大クラゲを抜けたら海底神殿の中央ゴールへ飛び込もう！',
       shuriken:'大手裏剣は超高速！レーダーで通過の瞬間を読んで背後へ切れ込もう',
       scroll:'巻物台車は横幅が広いよ。逆側へ早めに避けよう',
       kagemusha:'影武者の後ろをかすめて次の狭門へラインを合わせよう',
@@ -1908,6 +1946,11 @@ async function initShiokazeV5() {
       }
 
       ui.speed.textContent = `${Math.round(3.6 * pace(v.v))} km/h`;
+      const runCoins = prize({ ...v, status: v.d >= c.goal ? 'goal' : 'stop' }, activeBook?.records?.[currentStageId]).coins;
+      if (runCoins !== lastRunCoins) {
+        lastRunCoins = runCoins;
+        if (ui.runFishVal) ui.runFishVal.textContent = `+${runCoins.toLocaleString('ja-JP')}`;
+      }
       const sl = v.air ? { text: '☁ 空中', cls: '' } : (SURFACE_LABELS[v.surface] || SURFACE_LABELS.snow);
       ui.surface.textContent = sl.text;
       ui.surface.className = `sk5-metric ${sl.cls}`;

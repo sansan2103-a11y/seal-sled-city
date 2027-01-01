@@ -2,7 +2,7 @@
 // 冒険の書3枠は engine/books.mjs（seal_sled_city_north5_book_1〜3）をそのまま使用。
 // 既存の通常版・v2・v3・v4セーブは一切書き換えず、ユーザーが明示選択した場合のみ厳密検証付きで空き枠へコピーする。
 
-import { cities, check, readBook, changeBook, unlocked, cost, equipment } from './engine/books.mjs?v=7';
+import { cities, check, readBook, changeBook, unlocked, cost, equipment } from './engine/books.mjs?v=8';
 import { blank } from './engine/progress.mjs';
 
 export { cities, check, readBook, changeBook, unlocked, cost, equipment };

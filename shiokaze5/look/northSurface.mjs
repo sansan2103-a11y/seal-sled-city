@@ -63,7 +63,7 @@ varying vec3 P,N;
 uniform sampler2D atlas,grain;
 uniform vec3 sled;
 uniform vec3 haze;
-uniform float farFog,lengthM,night,amusement,clocktower,mirrorpalace,ninjacastle;
+uniform float farFog,lengthM,night,amusement,clocktower,mirrorpalace,ninjacastle,abysszone,skyzone;
 void main(){
  vec2 p=vec2(P.x,-P.z);
  float dst=distance(P,cameraPosition);
@@ -141,13 +141,31 @@ void main(){
  floorTone=mix(floorTone,col,ice*.76);
  col=mix(col,floorTone*(1.-.65*sh),inside);
  }
+ if(abysszone>.5){
+ float inside=abysszone*smoothstep(1144.,1164.,p.y)*(1.-smoothstep(1692.,1712.,p.y));
+ vec3 floorTone=mix(vec3(.04,.13,.24),vec3(.03,.20,.28),banks);
+ float aquaLine=1.-smoothstep(.08,.24,abs(abs(p.x)-23.0));
+ float glow=pow(max(0.,cos(p.y*.29)),4.)*exp(-abs(p.x)*.13);
+ floorTone+=vec3(.02,.08,.14)*banks+.30*vec3(.30,.96,.94)*glow+vec3(.28,.88,.95)*aquaLine;
+ floorTone=mix(floorTone,col,ice*.76);
+ col=mix(col,floorTone*(1.-.65*sh),inside);
+ }
+ if(skyzone>.5){
+ float inside=skyzone*smoothstep(1276.,1296.,p.y)*(1.-smoothstep(1872.,1892.,p.y));
+ vec3 floorTone=mix(vec3(.16,.13,.26),vec3(.22,.16,.32),banks);
+ float goldLine=1.-smoothstep(.08,.24,abs(abs(p.x)-23.0));
+ float glow=pow(max(0.,cos(p.y*.27)),4.)*exp(-abs(p.x)*.13);
+ floorTone+=vec3(.06,.05,.10)*banks+.30*vec3(1.,.86,.35)*glow+vec3(.98,.78,.24)*goldLine;
+ floorTone=mix(floorTone,col,ice*.76);
+ col=mix(col,floorTone*(1.-.65*sh),inside);
+ }
  gl_FragColor=vec4(col,1.);
  #include <colorspace_fragment>
 }`
 export function groundArt(T,lite,course,fog){
  const {ground,goal}=course
  const grain=frost(T,lite?256:512),mask=atlas(T,lite?2:Math.min(4,Math.floor(4096/(goal+56))),course)
- const uniforms={amusement:{value:course.id===5?1:0},clocktower:{value:course.id===6?1:0},mirrorpalace:{value:course.id===7?1:0},ninjacastle:{value:course.id===8?1:0},lengthM:{value:goal+56},night:{value:course.theme==="night"?1:0},atlas:{value:mask},grain:{value:grain},sled:{value:new T.Vector3()},haze:{value:new T.Color(fog)},farFog:{value:lite?255:302}}
+ const uniforms={amusement:{value:course.id===5?1:0},clocktower:{value:course.id===6?1:0},mirrorpalace:{value:course.id===7?1:0},ninjacastle:{value:course.id===8?1:0},abysszone:{value:course.id===9?1:0},skyzone:{value:course.id===10?1:0},lengthM:{value:goal+56},night:{value:course.theme==="night"?1:0},atlas:{value:mask},grain:{value:grain},sled:{value:new T.Vector3()},haze:{value:new T.Color(fog)},farFog:{value:lite?255:302}}
  const material=new T.ShaderMaterial({uniforms,vertexShader:vert,fragmentShader:frag})
  const group=new T.Group()
  for(let d=-20;d<(goal+36);d+=48){
