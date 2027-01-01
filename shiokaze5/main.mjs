@@ -1,7 +1,7 @@
 import {upgradeText} from './ui/upgrade-view.mjs';
-import {roll,withTreat} from './engine/treat.mjs?v=12'
+import {roll,withTreat} from './engine/treat.mjs?v=13'
 import {marker} from './look/treat.mjs'
-import {installCare,animateCare} from './ui/care.mjs'
+import {installCare,animateCare} from './ui/care.mjs?v=13'
 import {tune,level} from './engine/raise.mjs'
 // 潮風坂 v5（北の雪旅：全15ステージ＋裏ステージ＋ゴーストアザラシ＋冒険の書3枠）
 
@@ -26,18 +26,20 @@ import magmaStage from './stages/magma.mjs'
 import cyberStage from './stages/cyber.mjs'
 import galaxyStage from './stages/galaxy.mjs'
 import highwayStage from './stages/highway.mjs'
-import { makeUraCourse } from './engine/ura.mjs?v=12'
+import schoolStage from './stages/school.mjs'
+import marketStage from './stages/market.mjs'
+import { makeUraCourse } from './engine/ura.mjs?v=13'
 import { loadGhost, createRecorder, saveBestGhost, sampleGhost } from './engine/ghost.mjs?v=11'
 import { makeGhostSeal } from './look/ghost.mjs?v=11'
-import {releaseHint} from './ui/release.mjs?v=12'
-import { installCloudSync } from './ui/cloud.mjs?v=12';
-import { stage as loadNorthStage } from './stages/index.mjs?v=12';
-import { advice } from './engine/course.mjs?v=12';
+import {releaseHint} from './ui/release.mjs?v=13'
+import { installCloudSync } from './ui/cloud.mjs?v=13';
+import { stage as loadNorthStage } from './stages/index.mjs?v=13';
+import { advice } from './engine/course.mjs?v=13';
 import { winter } from './look/index.mjs?v=10';
-import { north } from './look/north.mjs?v=12';
+import { north } from './look/north.mjs?v=13';
 import { pup } from './look/pup.mjs';
 import { partnerOf, savePartner, partnerPortrait, partnerRider } from './look/companions.mjs?v=11';
-import { installPicker } from './ui/partners.mjs';
+import { installPicker } from './ui/partners.mjs?v=13';
 import { mount } from './look/gear.mjs?v=9';
 import { radar } from './look/radar.mjs';
 import { mixer } from './look/sound.mjs?v=10';
@@ -51,7 +53,7 @@ import {
   cities, check, readBook, changeBook, unlocked,
   BOOK_SLOTS, createMemoryStorage, loadPrefs, savePrefs, inspectAllSlots,
   inspectLegacySources, detectLegacySources, adaptLegacyToBookData, parseBookBackup, exportBookJson
-} from './store.mjs?v=12';
+} from './store.mjs?v=13';
 
 const URL_PARAMS = new URLSearchParams(location.search);
 const IS_QA = URL_PARAMS.get('qa') === '1';
@@ -73,6 +75,8 @@ const SURFACE_LABELS = {
   slush: { text: '💧 濡れ雪', cls: 'surf-slush' }
 };
 const STAGE_META = {
+  18: {id:18,recLv:56,badge:'🛒 特売',title:marketStage.title,name:marketStage.name,goal:marketStage.goal,brief:marketStage.brief,ticks:marketStage.traffic.map(a=>a[1])},
+  17: {id:17,recLv:54,badge:'🏫 学校',title:schoolStage.title,name:schoolStage.name,goal:schoolStage.goal,brief:schoolStage.brief,ticks:schoolStage.traffic.map(a=>a[1])},
   16: {id:16,recLv:52,badge:'🚗 逆走',title:highwayStage.title,name:highwayStage.name,goal:highwayStage.goal,brief:highwayStage.brief,ticks:highwayStage.traffic.map(a=>a[1])},
   15: {id:15,recLv:50,badge:'🌌 究極',title:galaxyStage.title,name:galaxyStage.name,goal:galaxyStage.goal,brief:galaxyStage.brief,ticks:galaxyStage.traffic.map(a=>a[1])},
   14: {id:14,recLv:48,badge:'⚡ 電脳',title:cyberStage.title,name:cyberStage.name,goal:cyberStage.goal,brief:cyberStage.brief,ticks:cyberStage.traffic.map(a=>a[1])},
@@ -103,7 +107,7 @@ function injectStyles() {
     const link = document.createElement('link');
     link.id = 'shiokaze5CssLink';
     link.rel = 'stylesheet';
-    link.href = 'shiokaze5/style.css?v=11';
+    link.href = 'shiokaze5/style.css?v=13';
     document.head.appendChild(link);
   }
 }
@@ -151,9 +155,12 @@ function mountDOM() {
           </div>
           <div class="sk5-home-tools">
             <button class="sk5-pill" id="sk5LiteQuickBtn" type="button">✨ 通常描画</button>
-            <button class="sk5-pill ura-locked" id="sk5UraBtn" type="button">🔒 表クリアで裏解放</button>
           </div>
           <div class="sk5-stagebar" id="sk5StageBar"></div>
+          <div class="sk5-modebar" id="sk5ModeBar">
+            <button class="sk5-pill sk5-mode-pill ura-locked" id="sk5UraBtn" type="button">🔒 表クリアで裏解放</button>
+            <button class="sk5-pill sk5-mode-pill ghost-on" id="sk5GhostQuickBtn" type="button">👻 ゴースト ON</button>
+          </div>
           <div class="sk5-home-cta">
             <div class="sk5-subhint" id="sk5StageBrief">左右にドラッグで360°確認 ・ 下引きで出発も可</div>
             <button class="sk5-go-btn" id="sk5GoBtn" type="button">横浜へ出発</button>
@@ -168,7 +175,7 @@ function mountDOM() {
             <div class="sk5-aim-pill" id="sk5AimStatus">下に引いて発射（左右で進路を選ぶ）</div>
             <div class="sk5-aim-meter sk5-hidden" id="sk5AimMeter"><div class="sk5-aim-fill" id="sk5AimFill"></div></div>
           </div>
-          <button class="sk5-pill sk5-aim-back" id="sk5AimBackBtn" type="button">← 街を選ぶ</button>
+          <button class="sk5-pill sk5-aim-back" id="sk5AimBackBtn" type="button">← ホームに戻る</button>
         </div>
 
         <!-- 滑走中HUD + 交差点レーダー（函館・札幌） -->
@@ -236,8 +243,8 @@ function mountDOM() {
             <div class="sk5-res-upg" id="sk5ResDock"></div>
             <div class="sk5-actions">
               <button class="sk5-btn sk5-btn-pri" id="sk5ResRetryBtn" type="button">もう一度</button>
-              <button class="sk5-btn sk5-btn-sea sk5-hidden" id="sk5ResNextBtn" type="button">次の街へ</button>
-              <button class="sk5-btn sk5-btn-sec" id="sk5ResHomeBtn" type="button">街を選ぶ</button>
+              <button class="sk5-btn sk5-btn-sea sk5-hidden" id="sk5ResNextBtn" type="button">次のステージへ</button>
+              <button class="sk5-btn sk5-btn-sec" id="sk5ResHomeBtn" type="button">ホームに戻る</button>
             </div>
           </div>
         </div>
@@ -249,7 +256,7 @@ function mountDOM() {
               <img src="assets/icon-180.png?v=2" alt="" />
               <div>
                 <h2 style="margin:0;font-size:16px;">📘 冒険の書（3枠）</h2>
-                <div style="font-size:11px;color:#3d5e73;font-weight:700;">全16都市（横浜→…→回転寿司→銀河→逆走）｜表クリアで裏解放</div>
+                <div style="font-size:11px;color:#3d5e73;font-weight:700;">全18都市（横浜→…→逆走→学校→スーパー）｜表クリアで裏解放</div>
               </div>
             </div>
             <div id="sk5BooksCloudHost"></div>
@@ -393,6 +400,7 @@ async function initShiokazeV5() {
     title: document.getElementById('sk5Title'),
     liteQuickBtn: document.getElementById('sk5LiteQuickBtn'),
     uraBtn: document.getElementById('sk5UraBtn'),
+    ghostQuickBtn: document.getElementById('sk5GhostQuickBtn'),
     stageBar: document.getElementById('sk5StageBar'),
     stageBrief: document.getElementById('sk5StageBrief'),
     goBtn: document.getElementById('sk5GoBtn'),
@@ -967,13 +975,20 @@ async function initShiokazeV5() {
     ui.liteToggle.checked = isLite();
     ui.calmToggle.checked = isCalm();
     ui.leftToggle.checked = Boolean(prefs.leftHanded);
-    if (ui.ghostToggle) ui.ghostToggle.checked = prefs.showGhost !== false;
+    const ghostOn = prefs.showGhost !== false;
+    if (ui.ghostToggle) ui.ghostToggle.checked = ghostOn;
+    if (ui.ghostQuickBtn) {
+      ui.ghostQuickBtn.classList.toggle('ghost-on', ghostOn);
+      ui.ghostQuickBtn.classList.toggle('ghost-off', !ghostOn);
+      ui.ghostQuickBtn.textContent = ghostOn ? '👻 ゴースト ON' : '👻 ゴースト OFF';
+      ui.ghostQuickBtn.setAttribute('aria-pressed', String(ghostOn));
+    }
     const canUra = Boolean(activeBook && activeBook.records[currentStageId]?.finishes > 0);
     if (!canUra) isUraMode = false;
     if (ui.uraBtn) {
       ui.uraBtn.classList.toggle('ura-on', canUra && isUraMode);
       ui.uraBtn.classList.toggle('ura-locked', !canUra);
-      ui.uraBtn.textContent = !canUra ? '🔒 表クリアで裏解放' : isUraMode ? '🌙 裏（風鈴0・🐟増量）' : '☀ 表 → 🌙 裏へ切替';
+      ui.uraBtn.textContent = !canUra ? '🔒 表クリアで裏解放' : isUraMode ? '🌙 裏（🐟増量中）' : '☀ 表 → 🌙 裏切替';
     }
     ui.tag.textContent = activeBook
       ? `📘 書${activeSlot}・${activeBook.name}${isLite() ? '（軽量）' : ''}`
@@ -1564,6 +1579,10 @@ async function initShiokazeV5() {
     const isGoal = r.status === 'goal';
     const earned = prize(r, activeBook?.records?.[currentStageId]);
     const causeMap = {
+      shopcart:'暴走買い物カートに衝突！',palletjack:'特売パレットに衝突！',basketcar:'かご台車に衝突！',carttrain:'連結回収カート列に衝突！',
+      shelfWall:'商品陳列棚に衝突！',producePillar:'青果ワゴンに衝突！',checkoutArch:'レジゲートに衝突！',finishMarket:'スーパーゴール門に衝突！',
+      bookcart:'暴走図書ワゴンに衝突！',vaultbox:'巨大跳び箱に衝突！',chalkboard:'移動黒板に衝突！',basketball:'巨大バスケ球に弾かれた！',
+      deskBarricade:'机と椅子のバリケードに衝突！',schoolArch:'教室引き戸ゲートに衝突！',finishSchool:'講堂ゴール門に衝突！',
       sedan:'対向セダンに正面衝突！',truck:'対向トラックに正面衝突！',sportscar:'爆走スポーツカーに衝突！',highwaybus:'高速バスに正面衝突！',
       etcGate:'ETC料金所ゲートに衝突！',finishHighway:'首都高ゴール門に衝突！',
       comet:'ほうき星に弾かれた！',ufodisc:'円盤UFOに衝突！',startrain:'銀河鉄道に衝突！',
@@ -1653,6 +1672,21 @@ async function initShiokazeV5() {
     ui.resRew.innerHTML = rew;
 
     const hints = {
+      shopcart:'正面から突っ込んでくる買い物カートを早めに隣レーンへ避けよう！',
+      palletjack:'段ボール山積みの特売パレットは長いよ！早めに隣の通路へ移ろう',
+      basketcar:'かご台車の後ろへ抜けると商品棚の間も通りやすいよ',
+      carttrain:'連結回収カート列は長いよ！手前のジャンプ台で飛び越えるのが安全',
+      shelfWall:'カラフルな商品棚の左右どちらの通路へ入るか手前から決めよう',
+      producePillar:'青果ワゴンのあいだをまっすぐ駆け抜けよう！',
+      checkoutArch:'シアン矢印のレジレーンを通過しよう',
+      finishMarket:'最後のレジゴールゲートへ飛び込もう！',
+      bookcart:'正面から暴走してくる図書ワゴンに注意！左右へ早めに避けよう',
+      vaultbox:'巨大跳び箱は通り過ぎた後ろへ滑り込むと安定するよ',
+      chalkboard:'移動黒板は横幅が広いよ。逆側の廊下へ早めに避けよう',
+      basketball:'弾む巨大バスケ球！動きを読んで背後へ抜けよう',
+      deskBarricade:'積み上がった机と椅子のバリケード！左右の空き廊下へ切ろう',
+      schoolArch:'シアン矢印の教室引き戸をくぐり抜けよう！',
+      finishSchool:'講堂のゴール門まであと少し！まっすぐ飛び込もう',
       sedan:'対向セダンの白いヘッドライトを遠くから見つけて、早めに隣の車線へ避けよう！',
       truck:'対向トラックは背が高いよ！左右の車線へ避けるか、ジャンプ台で一気に飛び越えよう',
       sportscar:'爆走スポーツカーは速い！正面警告が出たらすぐ車線変更しよう',
@@ -1962,6 +1996,18 @@ async function initShiokazeV5() {
       isUraMode = !isUraMode;
       await prepareStage(currentStageId);
       showToast(isUraMode ? '🌙 裏ステージに切替（風鈴0・おさかな増量・報酬×1.25）' : '☀ 表ステージに戻しました', 1.8);
+    };
+  }
+
+  if (ui.ghostQuickBtn) {
+    ui.ghostQuickBtn.onclick = (e) => {
+      e.stopPropagation();
+      unlockAudio();
+      const next = !(prefs.showGhost !== false);
+      updatePrefs({ showGhost: next });
+      playUiTone(next ? 740 : 480, 0.06);
+      syncHud();
+      showToast(next ? '👻 ゴーストアザラシ ON（自己ベストと勝負！）' : '👻 ゴーストアザラシ OFF', 1.6);
     };
   }
 

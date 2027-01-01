@@ -1,7 +1,7 @@
 import {partners} from '../look/companions.mjs'
 export function installPicker(home, allowed, apply) {
   const style=document.createElement('link')
-  style.href=new URL('./partners.css',import.meta.url).href
+  style.href=new URL('./partners.css?v=13',import.meta.url).href
   style.rel='stylesheet';document.head.append(style)
   const card=id=>new URL('../models/'+partners[id].file+'-card.webp',import.meta.url).href
   const open=document.createElement('button')

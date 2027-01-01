@@ -22,7 +22,7 @@ export function showResult({saved,ride,previous,detail,message,buy,replay,href})
  let busy=false,stale=false
  const again=add(actions,'button','もう一度')
  again.onclick=()=>{if(!busy&&!stale){modal.remove();replay()}}
- const back=add(actions,'a','街を選ぶ');back.href=href
+ const back=add(actions,'a','ホームに戻る');back.href=href
  back.onclick=e=>{if(busy)e.preventDefault()}
  function update(){
   balance.render(saved)

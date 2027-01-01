@@ -1,5 +1,6 @@
 #cr-open,#cr-room button{font:inherit;cursor:pointer;font-weight:800;border:0;touch-action:manipulation;color:inherit;letter-spacing:.01em}
-#cr-open{position:absolute;left:10px;top:calc(max(8px,env(safe-area-inset-top)) + 174px);pointer-events:auto;background:#fffaf3;color:#664038;border:1px solid white;border-radius:30px;padding:0 14px;height:40px;font-size:13px;box-shadow:0 4px 14px #1b466522}
+#cr-open{position:absolute;left:10px;top:calc(max(8px,env(safe-area-inset-top)) + 201px);pointer-events:auto;background:#fffaf3;color:#664038;border:1px solid white;border-radius:30px;padding:0 14px;height:38px;font-size:13px;box-shadow:0 4px 14px #1b466522}
+@media(max-height:680px){#cr-open{height:34px;top:calc(max(8px,env(safe-area-inset-top)) + 193px)}}
 #cr-open b,#cr-room .cr-info span,#cr-room strong{color:#ed5967}
 #sk5Stage:has(#cr-room[open]) .sk5-topbar,#sk5Home:has(#cr-room[open])>:not(#cr-room){visibility:hidden}
 #cr-room{position:fixed;inset:0;margin:auto;width:min(456px,100vw);height:100%;height:100dvh;max-height:100%;max-width:100%;border:0;padding:0;box-sizing:border-box;pointer-events:auto;background:transparent;color:#17435a;font:700 13px/1.4 system-ui,sans-serif;text-align:center;overflow:hidden;user-select:none;-webkit-user-select:none}

@@ -224,7 +224,7 @@ void main(){
   col=mix(starDeck*(1.-.52*sh),haze,smoothstep(42.,farFog,dst)*.95);
   float stripe=step(.5,fract((p.y+p.x)*.22));
   col=mix(col,mix(vec3(1.,.84,.30),vec3(.45,.94,1.),stripe),cliffEdge*.95);
- }else if(stageStyle>15.5){
+ }else if(stageStyle>15.5&&stageStyle<16.5){
   // Stage 16 首都高あべこべ逆走ハイウェイ: 夜の高速アスファルト＋5車線白破線＋黄色路側帯＋加速レーン
   vec3 asphalt=mix(vec3(.11,.13,.17),vec3(.17,.19,.24),banks)+.04*(a.r-.5);
   float dash=step(.42,fract(p.y*.065));
@@ -241,6 +241,33 @@ void main(){
   col=mix(asphalt*(1.-.55*sh),haze,smoothstep(44.,farFog,dst)*.94);
   float stripe=step(.5,fract((p.y+p.x)*.25));
   col=mix(col,mix(vec3(1.,.78,.12),vec3(.15,.15,.18),stripe),cliffEdge*.94);
+ }else if(stageStyle>16.5&&stageStyle<17.5){
+  // Stage 17 放課後のワックス校舎: 夕陽が差し込む木製フローリング廊下＋ピカピカワックス帯＋体操マット
+  float plank=smoothstep(.88,.98,abs(sin(p.x*4.2)));
+  float joint=smoothstep(.94,.99,abs(sin(p.y*.65+floor(p.x*1.34)*1.7)));
+  vec3 woodFloor=mix(vec3(.76,.53,.30),vec3(.88,.66,.40),banks)-.08*plank-.06*joint;
+  // 窓から斜めに差し込む放課後の夕陽ビーム！
+  float sunBar=smoothstep(.25,.85,sin(p.y*.16+p.x*.05))*smoothstep(-10.,28.,p.x);
+  woodFloor+=vec3(.24,.15,.04)*sunBar;
+  vec3 waxShine=mix(vec3(.98,.86,.52),vec3(1.,.98,.86),banks+.35*fres);
+  vec3 deck=mix(woodFloor,waxShine,ice*.80);
+  deck=mix(deck,vec3(.20,.52,.36),deep*.78); // 体育館の緑マット減速帯
+  col=mix(deck*(1.-.50*sh),haze,smoothstep(48.,farFog,dst)*.92);
+  float stripe=step(.5,fract((p.y+p.x)*.25));
+  col=mix(col,mix(vec3(.96,.72,.14),vec3(.32,.18,.08),stripe),cliffEdge*.92);
+ }else if(stageStyle>17.5){
+  // Stage 18 どきどき巨大スーパーマーケット: 明るいチェッカータイル床＋特売赤黄ライン＋冷蔵ワックス帯
+  vec2 tile=floor(p*.38);
+  float checker=mod(tile.x+tile.y,2.);
+  vec3 tileCol=mix(vec3(.94,.95,.92),vec3(.84,.90,.88),checker);
+  float aisleGuide=1.-smoothstep(.16,.32,abs(abs(p.x)-11.0));
+  tileCol=mix(tileCol,vec3(.94,.24,.22),aisleGuide*.68);
+  vec3 freezerIce=mix(vec3(.42,.90,1.),vec3(.88,.99,1.),banks+.3*fres);
+  vec3 deck=mix(tileCol,freezerIce,ice*.78);
+  deck=mix(deck,vec3(.92,.64,.24),deep*.72); // 段ボール＆特売カーペット
+  col=mix(deck*(1.-.46*sh),haze,smoothstep(48.,farFog,dst)*.90);
+  float stripe=step(.5,fract((p.y+p.x)*.28));
+  col=mix(col,mix(vec3(.96,.22,.20),vec3(1.,.86,.16),stripe),cliffEdge*.94);
  }
  if(uraMode>.5){
   col=mix(col,col*vec3(.78,.72,1.12)+vec3(.04,.01,.09),.32);

@@ -12,7 +12,7 @@ const pct=v=>Number((100*v).toFixed(2))+'%'
 const bar=v=>'<i class="cr-track"><i style="width:'+Math.min(100,Math.max(0,100*v))+'%"></i></i>'
 export function installCare(home,hooks){
  const link=document.createElement('link')
- link.href=new URL('./care.css',import.meta.url).href;link.rel='stylesheet';document.head.append(link)
+ link.href=new URL('./care.css?v=13',import.meta.url).href;link.rel='stylesheet';document.head.append(link)
  const btn=document.createElement('button')
  btn.id='cr-open';btn.type='button';btn.innerHTML='<b>♥</b> おせわ';home.append(btn)
  const d=document.createElement('dialog')
