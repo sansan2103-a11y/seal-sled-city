@@ -216,7 +216,7 @@ void main(){
   col=mix(gridDeck*(1.-.52*sh),haze,smoothstep(42.,farFog,dst)*.95);
   float stripe=step(.5,fract((p.y-p.x)*.28));
   col=mix(col,mix(vec3(1.,.16,.78),vec3(.16,.98,1.),stripe),cliffEdge*.95);
- }else if(stageStyle>14.5){
+ }else if(stageStyle>14.5&&stageStyle<15.5){
   // Stage 15 銀河鉄道: 星屑クリスタル軌道＋黄金レール＋星光エッジ
   float railLine=1.-smoothstep(.04,.13,abs(fract(p.x*.22)-.5));
   vec3 starDeck=mix(vec3(.08,.09,.24),vec3(.18,.12,.34),banks)+vec3(1.,.84,.36)*railLine*.52+spark*.8;
@@ -224,6 +224,23 @@ void main(){
   col=mix(starDeck*(1.-.52*sh),haze,smoothstep(42.,farFog,dst)*.95);
   float stripe=step(.5,fract((p.y+p.x)*.22));
   col=mix(col,mix(vec3(1.,.84,.30),vec3(.45,.94,1.),stripe),cliffEdge*.95);
+ }else if(stageStyle>15.5){
+  // Stage 16 首都高あべこべ逆走ハイウェイ: 夜の高速アスファルト＋5車線白破線＋黄色路側帯＋加速レーン
+  vec3 asphalt=mix(vec3(.11,.13,.17),vec3(.17,.19,.24),banks)+.04*(a.r-.5);
+  float dash=step(.42,fract(p.y*.065));
+  float laneSep=max(
+   max(1.-smoothstep(.16,.30,abs(abs(p.x)-5.5)),1.-smoothstep(.16,.30,abs(abs(p.x)-16.5))),
+   1.-smoothstep(.18,.32,abs(abs(p.x)-27.5))
+  );
+  float yellowSide=1.-smoothstep(.22,.40,abs(abs(p.x)-29.5));
+  asphalt=mix(asphalt,vec3(.92,.95,1.),laneSep*dash*.82);
+  asphalt=mix(asphalt,vec3(1.,.78,.16),yellowSide*.92);
+  vec3 boostLane=mix(vec3(.08,.56,.88),vec3(.45,.95,1.),banks);
+  asphalt=mix(asphalt,boostLane,ice*.72);
+  asphalt=mix(asphalt,vec3(.24,.18,.14),deep*.65);
+  col=mix(asphalt*(1.-.55*sh),haze,smoothstep(44.,farFog,dst)*.94);
+  float stripe=step(.5,fract((p.y+p.x)*.25));
+  col=mix(col,mix(vec3(1.,.78,.12),vec3(.15,.15,.18),stripe),cliffEdge*.94);
  }
  if(uraMode>.5){
   col=mix(col,col*vec3(.78,.72,1.12)+vec3(.04,.01,.09),.32);

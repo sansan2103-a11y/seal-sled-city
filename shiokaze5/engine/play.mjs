@@ -1,4 +1,4 @@
-import {contact} from './course.mjs?v=11'
+import {contact,deltaDOncoming} from './course.mjs?v=12'
 import {clip} from '../core/map.mjs'
 export const DT=1/120
 const level=n=>clip(Math.floor(Number(n)||1),1,100)
@@ -16,6 +16,7 @@ export function stats(u={}) {
 export function createRide(c){
  const {ground,GOAL,EDGE,features,obstacles,surface,terrain,traffic}=c
  const hasFloor=c.hasFloor??(()=>true)
+ const oncoming=c.oncoming??[]
 const reach=obstacles.reduce((v,o)=>Math.max(v,o.l+1.05),6)
 function start(u={},pull=1,aim=0){
   const s=stats(u)
@@ -75,6 +76,14 @@ function step(r, steer=0, fire=false, emit=()=>{}) {
     r.hit.add(ob)
     if(ob.type==='bank'){r.v*=.55;emit('bump',r,ob)}
     else {stop(ob.type,'crash',ob);return}
+  }
+  // Oncoming highway vehicles approaching straight toward the sled along lanes.
+  for(const lane of oncoming){
+    if(r.d<lane.d0||r.d>lane.d1)continue
+    if(Math.abs(r.x-lane.x)>lane.w+.73)continue
+    if(Math.abs(deltaDOncoming(lane,r.d,r.tick+1))>lane.l+1.05)continue
+    if(r.y-z>lane.h||r.y<z-1.5)continue
+    stop(lane.type,'trainHit',lane);return
   }
   // Test the whole crossing, including the train tail. The fastest relative
   // step is <0.4m. No "success" until the sled clears the rear edge.

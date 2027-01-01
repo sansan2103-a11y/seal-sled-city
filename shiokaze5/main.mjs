@@ -1,5 +1,5 @@
 import {upgradeText} from './ui/upgrade-view.mjs';
-import {roll,withTreat} from './engine/treat.mjs?v=11'
+import {roll,withTreat} from './engine/treat.mjs?v=12'
 import {marker} from './look/treat.mjs'
 import {installCare,animateCare} from './ui/care.mjs'
 import {tune,level} from './engine/raise.mjs'
@@ -25,15 +25,16 @@ import sushiStage from './stages/sushi.mjs'
 import magmaStage from './stages/magma.mjs'
 import cyberStage from './stages/cyber.mjs'
 import galaxyStage from './stages/galaxy.mjs'
-import { makeUraCourse } from './engine/ura.mjs?v=11'
+import highwayStage from './stages/highway.mjs'
+import { makeUraCourse } from './engine/ura.mjs?v=12'
 import { loadGhost, createRecorder, saveBestGhost, sampleGhost } from './engine/ghost.mjs?v=11'
 import { makeGhostSeal } from './look/ghost.mjs?v=11'
-import {releaseHint} from './ui/release.mjs?v=11'
-import { installCloudSync } from './ui/cloud.mjs?v=11';
-import { stage as loadNorthStage } from './stages/index.mjs?v=11';
-import { advice } from './engine/course.mjs?v=11';
+import {releaseHint} from './ui/release.mjs?v=12'
+import { installCloudSync } from './ui/cloud.mjs?v=12';
+import { stage as loadNorthStage } from './stages/index.mjs?v=12';
+import { advice } from './engine/course.mjs?v=12';
 import { winter } from './look/index.mjs?v=10';
-import { north } from './look/north.mjs?v=11';
+import { north } from './look/north.mjs?v=12';
 import { pup } from './look/pup.mjs';
 import { partnerOf, savePartner, partnerPortrait, partnerRider } from './look/companions.mjs?v=11';
 import { installPicker } from './ui/partners.mjs';
@@ -50,7 +51,7 @@ import {
   cities, check, readBook, changeBook, unlocked,
   BOOK_SLOTS, createMemoryStorage, loadPrefs, savePrefs, inspectAllSlots,
   inspectLegacySources, detectLegacySources, adaptLegacyToBookData, parseBookBackup, exportBookJson
-} from './store.mjs?v=11';
+} from './store.mjs?v=12';
 
 const URL_PARAMS = new URLSearchParams(location.search);
 const IS_QA = URL_PARAMS.get('qa') === '1';
@@ -72,21 +73,22 @@ const SURFACE_LABELS = {
   slush: { text: '💧 濡れ雪', cls: 'surf-slush' }
 };
 const STAGE_META = {
-  15: {id:15,title:galaxyStage.title,name:galaxyStage.name,goal:galaxyStage.goal,brief:galaxyStage.brief,ticks:galaxyStage.traffic.map(a=>a[1])},
-  14: {id:14,title:cyberStage.title,name:cyberStage.name,goal:cyberStage.goal,brief:cyberStage.brief,ticks:cyberStage.traffic.map(a=>a[1])},
-  13: {id:13,title:magmaStage.title,name:magmaStage.name,goal:magmaStage.goal,brief:magmaStage.brief,ticks:magmaStage.traffic.map(a=>a[1])},
-  12: {id:12,title:sushiStage.title,name:sushiStage.name,goal:sushiStage.goal,brief:sushiStage.brief,ticks:sushiStage.traffic.map(a=>a[1])},
-  11: {id:11,title:skybridgeStage.title,name:skybridgeStage.name,goal:skybridgeStage.goal,brief:skybridgeStage.brief,ticks:skybridgeStage.traffic.map(a=>a[1])},
-  10: {id:10,title:skycastleStage.title,name:skycastleStage.name,goal:skycastleStage.goal,brief:skycastleStage.brief,ticks:skycastleStage.traffic.map(a=>a[1])},
-  9: {id:9,title:abyssStage.title,name:abyssStage.name,goal:abyssStage.goal,brief:abyssStage.brief,ticks:abyssStage.traffic.map(a=>a[1])},
-  8: {id:8,title:ninjacastleStage.title,name:ninjacastleStage.name,goal:ninjacastleStage.goal,brief:ninjacastleStage.brief,ticks:ninjacastleStage.traffic.map(a=>a[1])},
-  7: {id:7,title:mirrorpalaceStage.title,name:mirrorpalaceStage.name,goal:mirrorpalaceStage.goal,brief:mirrorpalaceStage.brief,ticks:mirrorpalaceStage.traffic.map(a=>a[1])},
-  6: {id:6,title:clocktowerStage.title,name:clocktowerStage.name,goal:clocktowerStage.goal,brief:clocktowerStage.brief,ticks:clocktowerStage.traffic.map(a=>a[1])},
-  5: {id:5,title:lunaStage.title,name:lunaStage.name,goal:lunaStage.goal,brief:lunaStage.brief,ticks:lunaStage.traffic.map(a=>a[1])},
-  1: { id: 1, title: '横浜', name: '潮風坂', goal: 800, brief: '晴れた冬の港町。左の氷＋風鈴・右の魚・木箱を避けて進路を選ぼう', ticks: [225, 466] },
-  2: { id: 2, title: '函館', name: '雪灯り坂', goal: 1100, brief: '夕暮れの1,100m。市電と除雪車のすき間か、赤いジャンプ台を狙おう', ticks: [330, 667, 912] },
-  3: { id: 3, title: '札幌', name: '白銀大通り', goal: 1400, brief: '夜の1,400m。414m左・922m右の地下道やジャンプ台で連続車両を抜けよう', ticks: [414, 656, 689, 922, 1147, 1183] },
-  4: { id: 4, title: '旭川', name: '極寒スカイライン', goal: 1700, brief: '【激ムズ】3本の地下道と9つの交差点。氷と風鈴と点火のタイミングを極めろ', ticks: [240, 410, 665, 702, 950, 1150, 1186, 1340, 1540] }
+  16: {id:16,recLv:52,badge:'🚗 逆走',title:highwayStage.title,name:highwayStage.name,goal:highwayStage.goal,brief:highwayStage.brief,ticks:highwayStage.traffic.map(a=>a[1])},
+  15: {id:15,recLv:50,badge:'🌌 究極',title:galaxyStage.title,name:galaxyStage.name,goal:galaxyStage.goal,brief:galaxyStage.brief,ticks:galaxyStage.traffic.map(a=>a[1])},
+  14: {id:14,recLv:48,badge:'⚡ 電脳',title:cyberStage.title,name:cyberStage.name,goal:cyberStage.goal,brief:cyberStage.brief,ticks:cyberStage.traffic.map(a=>a[1])},
+  13: {id:13,recLv:46,badge:'🌋 灼熱',title:magmaStage.title,name:magmaStage.name,goal:magmaStage.goal,brief:magmaStage.brief,ticks:magmaStage.traffic.map(a=>a[1])},
+  12: {id:12,recLv:44,badge:'🍣 寿司',title:sushiStage.title,name:sushiStage.name,goal:sushiStage.goal,brief:sushiStage.brief,ticks:sushiStage.traffic.map(a=>a[1])},
+  11: {id:11,recLv:42,badge:'🕳 落下',title:skybridgeStage.title,name:skybridgeStage.name,goal:skybridgeStage.goal,brief:skybridgeStage.brief,ticks:skybridgeStage.traffic.map(a=>a[1])},
+  10: {id:10,recLv:40,badge:'👑 極限',title:skycastleStage.title,name:skycastleStage.name,goal:skycastleStage.goal,brief:skycastleStage.brief,ticks:skycastleStage.traffic.map(a=>a[1])},
+  9: {id:9,recLv:38,badge:'🌊 策士',title:abyssStage.title,name:abyssStage.name,goal:abyssStage.goal,brief:abyssStage.brief,ticks:abyssStage.traffic.map(a=>a[1])},
+  8: {id:8,recLv:35,badge:'💀 地獄',title:ninjacastleStage.title,name:ninjacastleStage.name,goal:ninjacastleStage.goal,brief:ninjacastleStage.brief,ticks:ninjacastleStage.traffic.map(a=>a[1])},
+  7: {id:7,recLv:32,badge:'👹 鬼',title:mirrorpalaceStage.title,name:mirrorpalaceStage.name,goal:mirrorpalaceStage.goal,brief:mirrorpalaceStage.brief,ticks:mirrorpalaceStage.traffic.map(a=>a[1])},
+  6: {id:6,recLv:30,badge:'😈 罠',title:clocktowerStage.title,name:clocktowerStage.name,goal:clocktowerStage.goal,brief:clocktowerStage.brief,ticks:clocktowerStage.traffic.map(a=>a[1])},
+  5: {id:5,recLv:25,badge:'🎡 激ムズ',title:lunaStage.title,name:lunaStage.name,goal:lunaStage.goal,brief:lunaStage.brief,ticks:lunaStage.traffic.map(a=>a[1])},
+  1: { id: 1, recLv: 1, badge: 'STAGE 1', title: '横浜', name: '潮風坂', goal: 800, brief: '晴れた冬の港町。左の氷＋風鈴・右の魚・木箱を避けて進路を選ぼう', ticks: [225, 466] },
+  2: { id: 2, recLv: 8, badge: 'STAGE 2', title: '函館', name: '雪灯り坂', goal: 1100, brief: '夕暮れの1,100m。市電と除雪車のすき間か、赤いジャンプ台を狙おう', ticks: [330, 667, 912] },
+  3: { id: 3, recLv: 15, badge: 'STAGE 3', title: '札幌', name: '白銀大通り', goal: 1400, brief: '夜の1,400m。414m左・922m右の地下道やジャンプ台で連続車両を抜けよう', ticks: [414, 656, 689, 922, 1147, 1183] },
+  4: { id: 4, recLv: 22, badge: '🔥 激ムズ', title: '旭川', name: '極寒スカイライン', goal: 1700, brief: '【激ムズ】3本の地下道と9つの交差点。氷と風鈴と点火のタイミングを極めろ', ticks: [240, 410, 665, 702, 950, 1150, 1186, 1340, 1540] }
 };
 
 const pipCountOf = (lv) => (lv >= 100 ? 5 : ((Math.max(1, lv) - 1) % 5) + 1);
@@ -247,7 +249,7 @@ function mountDOM() {
               <img src="assets/icon-180.png?v=2" alt="" />
               <div>
                 <h2 style="margin:0;font-size:16px;">📘 冒険の書（3枠）</h2>
-                <div style="font-size:11px;color:#3d5e73;font-weight:700;">全15都市（横浜→…→回転寿司→銀河）｜表クリアで裏ステージ解放</div>
+                <div style="font-size:11px;color:#3d5e73;font-weight:700;">全16都市（横浜→…→回転寿司→銀河→逆走）｜表クリアで裏解放</div>
               </div>
             </div>
             <div id="sk5BooksCloudHost"></div>
@@ -852,13 +854,13 @@ async function initShiokazeV5() {
       const rec = activeBook.records[id];
       const uraMark = prefs.uraClears?.[String(id)] ? '🌙' : '';
       const meta = !isOpen
-        ? `🔒 ${STAGE_META[id - 1].title}`
+        ? `🔒 推奨Lv.${m.recLv}`
         : rec.finishes > 0
           ? `${uraMark}👑 ${(rec.bestTicks / 120).toFixed(1)}s`
           : rec.best > 0
-            ? `${rec.best}m`
-            : `${m.goal}m`;
-      const numLabel = id === 15 ? '🌌 究極' : id === 14 ? '⚡ 電脳' : id === 13 ? '🌋 灼熱' : id === 12 ? '🍣 寿司' : id === 11 ? '🕳 落下' : id === 10 ? '👑 極限' : id === 9 ? '🌊 策士' : id === 8 ? '💀 地獄' : id === 7 ? '👹 鬼いじわる' : id === 6 ? '😈 いじわる' : id === 5 ? '超激ムズ' : id === 4 ? '🔥 激ムズ' : `STAGE ${id}`;
+            ? `${rec.best}m・Lv.${m.recLv}`
+            : `推奨Lv.${m.recLv}`;
+      const numLabel = id <= 3 ? `ST.${id}` : `${id}.${m.badge}`;
       return `<button class="sk5-stage-tab${id === currentStageId ? ' active' : ''}${id >= 4 ? ' hard-stage' : ''}${isOpen ? '' : ' locked'}" data-stage="${id}" type="button">
         <span class="sk5-stage-num">${numLabel}</span>
         <span class="sk5-stage-city">${m.title}</span>
@@ -976,10 +978,13 @@ async function initShiokazeV5() {
     ui.tag.textContent = activeBook
       ? `📘 書${activeSlot}・${activeBook.name}${isLite() ? '（軽量）' : ''}`
       : '📘 冒険の書を選んでください';
-    ui.title.textContent = `${isUraMode ? '🌙【裏】' : ''}${meta.title}・${meta.name}`;
+    const avgLv = activeBook ? Math.round((activeBook.upgrades.slingshot + activeBook.upgrades.sled + activeBook.upgrades.rocket) / 3) : 1;
+    const needLv = isUraMode ? Math.min(100, meta.recLv + 10) : meta.recLv;
+    const lvTag = avgLv >= needLv ? `推奨Lv.${needLv} ✅` : `推奨Lv.${needLv}（現在平均Lv.${avgLv}）`;
+    ui.title.textContent = `${isUraMode ? '🌙【裏】' : `ST.${currentStageId} `}${meta.title}・${meta.name}`;
     ui.stageBrief.textContent = isUraMode
-      ? `【🌙 裏ステージ】風鈴0・代わりにおさかな大量配置！横断速度UP・報酬×1.25`
-      : meta.brief;
+      ? `【${lvTag}】風鈴0・代わりにおさかな大量配置！横断＆対向速度UP・報酬×1.25`
+      : `【${lvTag}】${meta.brief}`;
     ui.goBtn.textContent = isUraMode ? `🌙 ${meta.title}・裏へ出発` : `${meta.title}へ出発`;
     ui.goBtn.classList.toggle('ura-mode', isUraMode);
     renderStageBar();
@@ -1317,7 +1322,7 @@ async function initShiokazeV5() {
     ui.play.classList.add('sk5-hidden');
     ui.resModal.classList.add('sk5-hidden');
     ui.pauseModal.classList.add('sk5-hidden');
-    ui.aimTip.textContent = `${STAGE_META[currentStageId].title}・${STAGE_META[currentStageId].name}（${STAGE_META[currentStageId].goal}m）｜${STAGE_META[currentStageId].brief}`;
+    ui.aimTip.textContent = `ST.${currentStageId} ${STAGE_META[currentStageId].title}（推奨Lv.${isUraMode ? Math.min(100, STAGE_META[currentStageId].recLv + 10) : STAGE_META[currentStageId].recLv}・${STAGE_META[currentStageId].goal}m）｜${STAGE_META[currentStageId].brief}`;
     ui.aimStatus.textContent = '下に引いて発射（左右で進路を選ぶ）';
     ui.aimMeter.classList.add('sk5-hidden');
   }
@@ -1559,6 +1564,8 @@ async function initShiokazeV5() {
     const isGoal = r.status === 'goal';
     const earned = prize(r, activeBook?.records?.[currentStageId]);
     const causeMap = {
+      sedan:'対向セダンに正面衝突！',truck:'対向トラックに正面衝突！',sportscar:'爆走スポーツカーに衝突！',highwaybus:'高速バスに正面衝突！',
+      etcGate:'ETC料金所ゲートに衝突！',finishHighway:'首都高ゴール門に衝突！',
       comet:'ほうき星に弾かれた！',ufodisc:'円盤UFOに衝突！',startrain:'銀河鉄道に衝突！',
       galaxyArch:'銀河門に衝突！',starPillar:'星屑の柱に衝突！',finishGalaxy:'終着駅ゲートに衝突！',
       cyberbike:'電脳バイクに衝突！',laserdrone:'レーザードローンに衝突！',holotrain:'ホログラム特急に衝突！',
@@ -1646,6 +1653,12 @@ async function initShiokazeV5() {
     ui.resRew.innerHTML = rew;
 
     const hints = {
+      sedan:'対向セダンの白いヘッドライトを遠くから見つけて、早めに隣の車線へ避けよう！',
+      truck:'対向トラックは背が高いよ！左右の車線へ避けるか、ジャンプ台で一気に飛び越えよう',
+      sportscar:'爆走スポーツカーは速い！正面警告が出たらすぐ車線変更しよう',
+      highwaybus:'高速バスは車体が長いよ。早めに別車線へ移ってやり過ごそう',
+      etcGate:'ETCのシアン矢印がある3つのレーンを通過しよう！',
+      finishHighway:'最後は中央の首都高ゴールゲートへ飛び込もう！',
       comet:'ほうき星は速いよ！通り過ぎた背後を狙って星屑レールを走ろう',
       ufodisc:'円盤UFOは横幅が広いよ。早めに逆側へ進路を切ろう',
       startrain:'銀河鉄道はジャンプ台で飛び越えるか、広い切れ目を狙おう',

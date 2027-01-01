@@ -1,5 +1,5 @@
 import {fresh,validCare,interact,afterRun} from './raise.mjs'
-import {catalog} from '../stages/index.mjs?v=11'
+import {catalog} from '../stages/index.mjs?v=12'
 import {features} from '../core/map.mjs'
 import {cost,newRecord} from '../core/rewards.mjs?v=11'
 import {finish,unlocked,blank} from './progress.mjs?v=11'
@@ -74,7 +74,7 @@ export function changeBook(slot,expected,op,storage=globalThis.localStorage){
    switch(op.type){
     case 'erase':
      if(op.typed!==b.name)fail('名前が一致しません。')
-     storage.removeItem(k+'_beforeS15');storage.removeItem(k+'_beforeBridge');storage.removeItem(k+'_beforeSky');storage.removeItem(k+'_beforeAbyss');storage.removeItem(k+'_beforeNinja');storage.removeItem(k+'_beforeMirror');storage.removeItem(k+'_beforeClock');storage.removeItem(k+'_beforeLuna');storage.removeItem(k+'_beforeCare');storage.removeItem(k)
+     storage.removeItem(k+'_beforeS16');storage.removeItem(k+'_beforeS15');storage.removeItem(k+'_beforeBridge');storage.removeItem(k+'_beforeSky');storage.removeItem(k+'_beforeAbyss');storage.removeItem(k+'_beforeNinja');storage.removeItem(k+'_beforeMirror');storage.removeItem(k+'_beforeClock');storage.removeItem(k+'_beforeLuna');storage.removeItem(k+'_beforeCare');storage.removeItem(k)
      return null
     case 'care':Object.assign(n,interact(b,op));break
     case 'buy':{
@@ -105,6 +105,7 @@ export function changeBook(slot,expected,op,storage=globalThis.localStorage){
   if(raw&&!Object.hasOwn(JSON.parse(raw).records,10)&&storage.getItem(k+'_beforeSky')===null)storage.setItem(k+'_beforeSky',raw)
   if(raw&&!Object.hasOwn(JSON.parse(raw).records,11)&&storage.getItem(k+'_beforeBridge')===null)storage.setItem(k+'_beforeBridge',raw)
   if(raw&&!Object.hasOwn(JSON.parse(raw).records,15)&&storage.getItem(k+'_beforeS15')===null)storage.setItem(k+'_beforeS15',raw)
+  if(raw&&!Object.hasOwn(JSON.parse(raw).records,16)&&storage.getItem(k+'_beforeS16')===null)storage.setItem(k+'_beforeS16',raw)
   storage.setItem(k,serialized)
   return n
  }
