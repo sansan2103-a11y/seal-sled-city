@@ -1,0 +1,49 @@
+#cr-open,#cr-room button{font:inherit;cursor:pointer;font-weight:800;border:0;touch-action:manipulation;color:inherit;letter-spacing:.01em}
+#cr-open{position:absolute;left:10px;top:calc(max(8px,env(safe-area-inset-top)) + 174px);pointer-events:auto;background:#fffaf3;color:#664038;border:1px solid white;border-radius:30px;padding:0 14px;height:40px;font-size:13px;box-shadow:0 4px 14px #1b466522}
+#cr-open b,#cr-room .cr-info span,#cr-room strong{color:#ed5967}
+#sk5Stage:has(#cr-room[open]) .sk5-topbar,#sk5Home:has(#cr-room[open])>:not(#cr-room){visibility:hidden}
+#cr-room{position:fixed;inset:0;margin:auto;width:min(456px,100vw);height:100%;height:100dvh;max-height:100%;max-width:100%;border:0;padding:0;box-sizing:border-box;pointer-events:auto;background:transparent;color:#17435a;font:700 13px/1.4 system-ui,sans-serif;text-align:center;overflow:hidden;user-select:none;-webkit-user-select:none}
+#cr-room::backdrop{background:linear-gradient(180deg,#063b651c,transparent 39%,#bce8f133)}
+#cr-room *{box-sizing:border-box}
+#cr-room button:active:not(:disabled){transform:scale(.97)}
+#cr-room .cr-info,#cr-room .cr-close,#cr-room .cr-sheet{position:absolute;background:#fffcf6f7;border:1px solid white;box-shadow:0 7px 23px #0036541a}
+#cr-room .cr-info,#cr-room .cr-close{top:max(12px,env(safe-area-inset-top))}
+#cr-room .cr-info{left:12px;right:63px;border-radius:20px;text-align:left;padding:11px 15px}
+#cr-room .cr-info>div,#cr-room .cr-line,#cr-room .cr-gear>div{display:flex;align-items:center;gap:6px}
+#cr-room .cr-info b{font-size:17px;white-space:nowrap}
+#cr-room em{font-style:normal;font-size:11px;border-radius:14px;background:#dbf3ef;padding:2px 7px;color:#087a75}
+#cr-room .cr-info span,#cr-room .cr-line span,#cr-room .cr-gear span{margin-left:auto}
+#cr-room .cr-close{right:12px;width:42px;height:42px;border-radius:50%;font-size:24px}
+#cr-room .cr-pet{position:absolute;left:12%;width:76%;top:19%;height:39%;background:transparent;touch-action:none;border-radius:47%;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+#cr-room .cr-fx{position:absolute;left:50%;top:40%;width:60px;margin-left:-30px;pointer-events:none;font-size:39px;line-height:1}
+#cr-room .cr-fx[data-kind=pet]{top:33%;left:68%}
+#cr-room .cr-track,#cr-room .cr-track i{height:7px;border-radius:10px;display:block;background:#dcecee;overflow:hidden}
+#cr-room .cr-track{margin:5px 0}
+#cr-room .cr-track i{background:linear-gradient(90deg,#1d9fb5,#35c2a7)}
+#cr-room .cr-sheet{bottom:max(9px,env(safe-area-inset-bottom));max-height:42%;left:10px;right:10px;padding:12px 14px 9px;border-radius:25px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#cr-room .cr-note{min-height:21px;margin-bottom:6px;font-size:13px;color:#145573}
+#cr-room .cr-tabs{padding:3px;display:flex;background:#e0eeee;border-radius:22px;gap:4px}
+#cr-room .cr-tabs button{width:50%;min-height:35px;background:none;border-radius:21px;color:#527383}
+#cr-room .cr-tabs [aria-pressed=true],#cr-room .cr-line button{background:#0e7881;color:white;border-radius:22px}
+#cr-room .cr-food{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 9px}
+#cr-room .cr-food button{background:#fff;border:1px solid #dbebed;padding:7px 1px;border-radius:17px;position:relative;min-height:90px;box-shadow:0 3px 0 #dcebed}
+#cr-room .cr-food button:disabled{opacity:.52}
+#cr-room .cr-food svg{display:block;margin:auto;width:50px;height:38px}
+#cr-room small{display:block;color:#567383;font-size:11px;font-weight:650}
+#cr-room .cr-food em{position:absolute;top:-6px;right:-2px;background:#ffe5df;color:#ba443a;font-size:10px}
+#cr-room .cr-line button{min-height:39px;padding:5px 18px}
+#cr-room .cr-line{font-size:12px}
+#cr-room .cr-gear{margin:8px 0;text-align:left;font-size:12px}
+#cr-room .cr-gear .cr-track{height:4px;margin:3px 0}
+#cr-room .cr-gear span{color:#087a75}
+#cr-room p{font-size:11px;color:#527383;margin:6px 0 0}
+@media(max-height:745px){
+ #cr-room .cr-sheet{max-height:46%;padding:7px 10px}
+ #cr-room .cr-food button{min-height:70px;padding:3px 0}
+ #cr-room .cr-food svg{height:30px}
+ #cr-room .cr-note{margin-bottom:1px}
+ #cr-room .cr-info{padding:6px 10px}
+ #cr-room .cr-gear{margin:4px 0}
+ #cr-room .cr-pet{height:35%}
+}
+@media(max-width:350px){#cr-room .cr-info b{font-size:13px}#cr-room .cr-info span{font-size:11px}}

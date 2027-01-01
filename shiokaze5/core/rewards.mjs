@@ -1,18 +1,8 @@
 // Pure reference rules for the side course. Storage and migration are UI concerns.
 // Use the saved upgrade levels unchanged. The trial must never write the live v1 key.
 const kinds=['slingshot','sled','income','rocket']
-export function cost(key,lv) {
-  if(!kinds.includes(key)||!Number.isSafeInteger(lv)||lv<1)throw Error('invalid upgrade')
-  if(lv>=50)return Infinity
-  if(key==='rocket')return 1+Math.floor((lv-1)/3)
-  return Math.round((key==='income'?28:30)*(1+.34*(lv-1)+.036*(lv-1)**2))
-}
-export function prize(r) {
-  if(!['goal','stop'].includes(r.status))throw Error('unfinished')
-  const goal=r.status==='goal'
-  return {coins:Math.round((18+Math.floor(r.d*.085)+r.fish*7+r.bells*2+(goal?32:0))*r.s.pay),
-    diamonds:Number(r.bells>=3)+Number(goal)}
-}
+import {cost,prize} from './balance.mjs'
+export {cost,prize}
 // Input is the trial record, never a live-save object. Revisions are optimistic checks,
 // not cross-tab locking. Store the entire next record in a single serialized write.
 export function newRecord() {
@@ -28,7 +18,7 @@ export function change(s,expected,op){
   if(!valid(s)||expected!==s.revision)throw Error('stale or damaged')
   const n={...s,upgrades:{...s.upgrades},revision:s.revision+1}
   if(op.type==='finish'){
-    const r=op.ride, p=prize(r)
+    const r=op.ride, p=prize(r,s)
     n.coins+=p.coins;n.diamonds+=p.diamonds
     n.best=Math.max(s.best,Math.round(r.d));n.bestBells=Math.max(s.bestBells,r.bells)
     if(r.status==='goal'){

@@ -19,5 +19,5 @@ export function finish(c,r,records){
   bestBells:Math.max(old.bestBells,r.bells),finishes:old.finishes+Number(win),
   bestTicks:win?Math.min(old.bestTicks||Infinity,r.tick):old.bestTicks
  }
- return {records:{...records,[c.id]:updated},payout:prize(r),first:win&&!old.finishes}
+ return {records:{...records,[c.id]:updated},payout:prize(r,old),first:win&&!old.finishes}
 }

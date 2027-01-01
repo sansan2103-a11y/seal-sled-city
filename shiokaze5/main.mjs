@@ -1,3 +1,6 @@
+import {upgradeText} from './ui/upgrade-view.mjs';
+import {installCare,animateCare} from './ui/care.mjs'
+import {tune,level} from './engine/raise.mjs'
 // 潮風坂 v5（北の雪旅：横浜・函館・札幌＋冒険の書3枠）統合試作版 (?shiokaze=5)
 // ・横浜のv4 P0/P1修正（全100装備対応追従カメラ・登坂震えゼロ・軽量遠景LOD・案内看板6基）を維持
 // ・ステージ1 横浜 / ステージ2 函館 / ステージ3 札幌を単一WebGLRenderer・単一RAF・単一AudioContextで統合
@@ -573,6 +576,7 @@ async function initShiokazeV5() {
       if (seq !== portraitLoadSeq) { next.dispose(); return false; }
       homePortrait?.dispose();
       homePortrait = next;
+      homePortrait.resize(Math.max(0.2, (stageEl.clientWidth || 390) / Math.max(1, stageEl.clientHeight || 844)));
       return true;
     } catch (err) {
       console.error('Portrait GLB load failed:', err);
@@ -745,6 +749,19 @@ async function initShiokazeV5() {
   let lastTs = 0, lastW = 0, lastH = 0;
   let zukanCat = 'sled', lastDockKey = '';
 
+  const care=installCare(ui.home,{
+    current:()=>({book:activeBook,id:partner}),
+    allowed:()=>activeBook && mode==='home'&&!anyModalOpen()&&!isBuying&&!isSettling&&portraitDragId===null,
+    commit:async (action)=>{
+      const book=activeBook, slot=activeSlot
+      const next=await changeBook(slot,book,{type:'care',action,id:partner})
+      if(activeSlot!==slot||activeBook!==book)throw Error('冒険の書を開き直してください')
+      activeBook=next;syncHud()
+    },
+    calm:()=>isCalm()||matchMedia('(prefers-reduced-motion: reduce)').matches,
+    grumble:()=>{unlockAudio();playUiTone(320,.08);playUiTone(215,.13,.085)},
+    sound:()=>{unlockAudio();playUiTone(740,.09);playUiTone(988,.12,.075)}
+  })
   function showAlert(msg, btnText = '閉じる', onClick = null) {
     ui.alertText.textContent = msg;
     ui.alertBtn.textContent = btnText;
@@ -761,10 +778,7 @@ async function initShiokazeV5() {
   function formatDelta(key, lv) {
     if (lv >= 50) return 'MAX';
     const c = stats({ [key]: lv }), n = stats({ [key]: lv + 1 });
-    if (key === 'slingshot') return `${Math.round(3.6 * c.launch)}→${Math.round(3.6 * n.launch)}km/h`;
-    if (key === 'sled') return `抵抗-${((1 - n.drag / c.drag) * 100).toFixed(1)}%`;
-    if (key === 'rocket') return `推進+${Math.round(((n.boost / c.boost) - 1) * 100)}%`;
-    return `x${c.pay.toFixed(2)}→${n.pay.toFixed(2)}`;
+    return upgradeText(key,c,n);
   }
 
   function renderStageBar() {
@@ -891,7 +905,10 @@ async function initShiokazeV5() {
 
   function syncCanvasSize(force = false) {
     const w = Math.max(1, stageEl.clientWidth), h = Math.max(1, stageEl.clientHeight);
-    if (!force && w === lastW && h === lastH) return;
+    if (!force && w === lastW && h === lastH) {
+      if (homePortrait && Math.abs(homePortrait.camera.aspect - w / h) > 0.001) homePortrait.resize(w / h);
+      return;
+    }
     lastW = w; lastH = h;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isLite() ? 1.0 : 1.65));
     renderer.setSize(w, h, false);
@@ -1183,7 +1200,7 @@ async function initShiokazeV5() {
 
   async function enterAim() {
     if (!activeBook) { openBooksModal(false); return; }
-    if (picker.open || switching) return;
+    if (care.open || picker.open || switching) return;
     if (!art || artStageId !== currentStageId || !rider || !sling || !rig || !loadedSig.startsWith(partner + '|' + currentStageId + '|')) {
       const ok = await prepareStage(currentStageId);
       if (!ok) return;
@@ -1232,6 +1249,7 @@ async function initShiokazeV5() {
 
     const upgrades = customUpgrades || (activeBook ? activeBook.upgrades : { slingshot: 1, sled: 1, income: 1, rocket: 1 });
     ride = c.start(upgrades, power, aim);
+    if(recordRun && activeBook && !customUpgrades && !physicsDriver)tune(activeBook,partner,ride,power);
     ride._recordRun = recordRun;
     sim = smoothClock(ride, physicsDriver || c, onRideEvent);
     lastView = ride;
@@ -1373,7 +1391,13 @@ async function initShiokazeV5() {
       });
       settledRuns.add(r);
       pendingRetryCtx = null;
+      const oldCare=activeBook.care;
       activeBook = committed;
+      if(r.buddy && committed.care.runs>oldCare.runs){
+        const p=committed.care[r.buddy],delta=p.xp-oldCare[r.buddy].xp
+        const snack=committed.care.snacks>oldCare.snacks?' ・ おやつ＋1':''
+        ui.resSub.textContent+=' ｜ Lv.'+level(p)+'  EXP＋'+delta+snack
+      }
       resWallet.render(activeBook);
       if (firstClear && nextCity) {
         ui.resUnlock.textContent = `🎉 STAGE ${nextCity.id}「${nextCity.title}・${nextCity.name}」が開放されたよ！`;
@@ -1415,7 +1439,7 @@ async function initShiokazeV5() {
 
     const meta = STAGE_META[currentStageId];
     const isGoal = r.status === 'goal';
-    const earned = prize(r);
+    const earned = prize(r, activeBook?.records?.[currentStageId]);
     const causeMap = {
       crate: '木箱に衝突！', house: '建物に衝突！', pine: '木に衝突！',
       train: '電車に衝突！', pier: '橋脚に衝突！', wall: '雪壁に衝突！',
@@ -1425,7 +1449,7 @@ async function initShiokazeV5() {
     const dispDist = formatDistance(r.d, meta.goal, isGoal);
     if (isGoal) {
       ui.resHead.textContent = `${meta.title} ゴール！`;
-      ui.resSub.textContent = `${(r.tick / 120).toFixed(2)} 秒 ・ 風鈴 🔔${r.bells} ・ 魚 ${r.fish}`;
+      ui.resSub.textContent = `${(r.tick / 120).toFixed(2)} 秒 ・ 風鈴 🔔${r.bells} ・ 拾った数 ${r.fish}`;
     } else {
       ui.resHead.textContent = `${dispDist} m / ${meta.goal} m`;
       ui.resSub.textContent = `${meta.title}：${causeMap[r.cause] || '停止'}`;
@@ -1444,9 +1468,9 @@ async function initShiokazeV5() {
 
     // 今回の獲得分（強化購入後も +XX のまま維持）
     let rew = `<span class="sk5-rchip"><img src="assets/item_fish.webp" alt="おさかな" />今回 ＋${earned.coins}</span>`;
-    if (earned.diamonds > 0) rew += `<span class="sk5-rchip"><img src="assets/item_diamond.webp" alt="" />今回 ＋${earned.diamonds}</span>`;
+    if (earned.diamonds > 0) rew += `<span class="sk5-rchip"><img src="assets/item_diamond.webp" alt="" />${isGoal ? '完走' : '初の風鈴3個'} ＋${earned.diamonds}</span>`;
     if (r.bells > 0) rew += `<span class="sk5-rchip">🔔 ${r.bells}</span>`;
-    if (r.fish > 0) rew += `<span class="sk5-rchip"><img src="assets/item_fish.webp" alt="" />魚 ${r.fish}</span>`;
+    if (r.fish > 0) rew += `<span class="sk5-rchip"><img src="assets/item_fish.webp" alt="" />拾った数 ${r.fish}</span>`;
     ui.resRew.innerHTML = rew;
 
     const hints = {
@@ -1485,7 +1509,7 @@ async function initShiokazeV5() {
   function cancelSteer() { steerPointerId = null; currentSteer = 0; }
 
   function anyModalOpen() {
-    return switching || picker.open || !ui.booksModal.classList.contains('sk5-hidden') ||
+    return care.open || switching || picker.open || !ui.booksModal.classList.contains('sk5-hidden') ||
       !ui.bookActModal.classList.contains('sk5-hidden') ||
       !ui.settingsModal.classList.contains('sk5-hidden') ||
       !ui.zukanModal.classList.contains('sk5-hidden') ||
@@ -1715,8 +1739,9 @@ async function initShiokazeV5() {
     if (mode === 'home') {
       if (homePortrait) {
         const outfit = prefs.charMode !== 'bare';
-        homePortrait.update(isCalm() ? 0 : tSec, { outfit, angle: portraitAngle, blink: !isCalm() });
-        renderer.render(homePortrait.scene, homePortrait.camera);
+        homePortrait.update(isCalm() ? 0 : tSec, { outfit, angle: care.open?-.08:portraitAngle, blink: !isCalm() });
+        const undo=care.open?animateCare(homePortrait,care.motion,isCalm()||matchMedia('(prefers-reduced-motion: reduce)').matches,now):null;
+        try{renderer.render(homePortrait.scene, homePortrait.camera)}finally{undo?.()}
       }
     } else if (mode === 'aim' && rider && sling && rig && face && art) {
       const stretch = currentPull.power, dir = currentPull.aim;

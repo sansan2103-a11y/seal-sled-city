@@ -72,6 +72,7 @@ html.shiokaze5-mode body {
   pointer-events: none;
 }
 .sk5-top-left { min-width: 0; flex: 1 1 auto; }
+.sk5-top-left > .sk5-row:first-child { flex-wrap: nowrap; gap: 4px; }
 .sk5-top-right { flex-direction: row; align-items: center; flex-wrap: nowrap; flex-shrink: 0; gap: 4px; justify-content: flex-end; }
 .sk5-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 
@@ -670,6 +671,7 @@ html.shiokaze5-mode body {
 .sk5-res-hint { margin: 5px 0 6px; padding: 6px 10px; border-radius: 11px; background: #f3f7fa; font-size: 11.5px; font-weight: 700; text-align: center; }
 .sk5-res-saveerr { margin: 6px 0; padding: 7px 10px; border-radius: 10px; background: #fff0ed; border: 1.5px solid #e54e35; color: #8c2112; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .sk5-res-upg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin: 6px 0 10px; }
+.sk5-res-upg .sk5-upg-delta { font-size: 8.5px; letter-spacing: -0.02em; }
 
 .sk5-actions { display: flex; gap: 7px; margin-top: 8px; }
 .sk5-btn {
@@ -767,6 +769,11 @@ html.shiokaze5-mode body {
   font-family: ui-monospace, monospace;
 }
 
+@media (max-width: 390px) {
+  .sk5-money { padding: 4px 6px; font-size: 10.5px; }
+  .sk5-top-right .sk5-pill { padding: 4px 6px; font-size: 11px; }
+  .sk5-icon-btn { width: 29px; height: 29px; font-size: 13px; }
+}
 @media (max-width: 360px) {
   .sk5-stage-city { font-size: 12px; }
   .sk5-upg-thumb { width: 26px; height: 26px; }

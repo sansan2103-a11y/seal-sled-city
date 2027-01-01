@@ -1,3 +1,4 @@
+import {fresh,validCare,interact,afterRun} from './raise.mjs'
 import {catalog} from '../stages/index.mjs'
 import {features} from '../core/map.mjs'
 import {cost,newRecord} from '../core/rewards.mjs'
@@ -29,9 +30,10 @@ function upgradeRecords(b){
  return b
 }
 export function check(raw){
- const b=upgradeRecords(raw)
+ let b=upgradeRecords(raw)
+ if(b?.version===1&&!Object.hasOwn(b,'care'))b={...b,version:2,care:fresh()}
  const bad=()=>fail('このデータの形式を確認できません。上書きは行いません。')
- if(!only(b,['version','name','generation','revision','updated','last','coins','diamonds','upgrades','records'])||b.version!==1||
+ if(!only(b,['version','name','generation','revision','updated','last','coins','diamonds','upgrades','records','care'])||b.version!==2||!validCare(b.care)||
   typeof b.name!=='string'||!b.name.trim()||b.name.length>32||typeof b.generation!=='string'||!b.generation||
   ![b.revision,b.updated,b.coins,b.diamonds].every(natural)||b.updated>8640000000000000||
   !only(b.upgrades,Object.keys(equipment))||Object.values(b.upgrades).some(n=>!natural(n)||n<1||n>50)||
@@ -67,8 +69,9 @@ export function changeBook(slot,expected,op,storage=globalThis.localStorage){
    switch(op.type){
     case 'erase':
      if(op.typed!==b.name)fail('名前が一致しません。')
-     storage.removeItem(k)
+     storage.removeItem(k+'_beforeCare');storage.removeItem(k)
      return null
+    case 'care':Object.assign(n,interact(b,op));break
     case 'buy':{
      const lv=b.upgrades[op.item],wallet=op.item==='rocket'?'diamonds':'coins',price=cost(op.item,lv)
      if(b[wallet]<price)fail('強化できません。')
@@ -78,14 +81,18 @@ export function changeBook(slot,expected,op,storage=globalThis.localStorage){
      const c=cities.find(t=>t.id===op.ride.stageId)
      if(!c||op.demo)fail('保存対象外です。')
      const result=finish(c,op.ride,b.records)
-     n.records=result.records;n.coins+=result.payout.coins;n.diamonds+=result.payout.diamonds
+     n.care=afterRun(b,op.ride);n.records=result.records;n.coins+=result.payout.coins;n.diamonds+=result.payout.diamonds
      n.last=result.first&&cities.some(t=>t.id===c.id+1)?c.id+1:c.id
      break
     }
     default:fail('この操作はできません。')
    }
   }
-  storage.setItem(k,JSON.stringify(check(n)))
+  const serialized=JSON.stringify(check(n))
+  // Before first conversion retain the untouched book until explicit deletion.
+  const raw=storage.getItem(k)
+  if(raw&&JSON.parse(raw).version===1&&storage.getItem(k+'_beforeCare')===null)storage.setItem(k+'_beforeCare',raw)
+  storage.setItem(k,serialized)
   return n
  }
  // Use Web Locks only on real browser storage; in-memory QA storage stays fully isolated.
