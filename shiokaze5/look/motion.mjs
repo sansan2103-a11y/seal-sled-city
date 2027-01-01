@@ -7,17 +7,18 @@ export function effects(T,lite,reduced,groundAt=ground){
  const attr=(n,s)=>new T.BufferAttribute(new Float32Array(n*s),s).setUsage(T.DynamicDrawUsage)
  const geo=new T.BufferGeometry(),pos=attr(max,3),data=attr(max,3)
  geo.setAttribute('position',pos);geo.setAttribute('puff',data)
- const pp=new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:`
+ const pp=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{jetCol:{value:new T.Color(0xff730d)}},vertexShader:`
   attribute vec3 puff;
   varying vec2 fx;
   void main(){vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;
    gl_PointSize=clamp(780.*puff.x/max(1.,-p.z),1.,84.);fx=puff.yz;
   }`,fragmentShader:`
+  uniform vec3 jetCol;
   varying vec2 fx;
   void main(){
    vec2 q=gl_PointCoord*2.-1.;float d=dot(q,q);
    if(d>=1.)discard;
-   vec3 c=mix(vec3(.87,.96,1.),vec3(1.,.45,.05),step(1.5,fx.y));
+   vec3 c=mix(vec3(.87,.96,1.),jetCol,step(1.5,fx.y));
    if(fx.y>2.5)c=vec3(1.,.9,.46);
    gl_FragColor=vec4(c,fx.x*(1.-smoothstep(.04,1.,d)));
    #include <colorspace_fragment>
@@ -25,7 +26,8 @@ export function effects(T,lite,reduced,groundAt=ground){
  const points=new T.Points(geo,pp);points.frustumCulled=false;points.renderOrder=5;group.add(points)
  const pool=Array.from({length:max},()=>({life:0}))
  let index=0,carry=0,burst=0,gold=0,jet=0,flash=0,spawn=0
- const jets=[]
+ const jets=[],defaultFlame=[0xff6724,0xffd440,0xfffcdb]
+ let lastFlameKey=''
  for(let j=0;j<4;j++){
    const flame=new T.Group()
    for(let i=0;i<3;i++){
@@ -134,6 +136,13 @@ export function effects(T,lite,reduced,groundAt=ground){
   gold=0
   for(const jet of jets)jet.visible=false
   if(running&&v.burn>0&&rider){
+    const pal=rider.flameColors||defaultFlame
+    const fkey=pal.join(',')
+    if(fkey!==lastFlameKey){
+      lastFlameKey=fkey
+      for(const fl of jets)for(let i=0;i<3;i++)fl.children[i].material.color.setHex(pal[i])
+      pp.uniforms.jetCol.value.setHex(pal[1])
+    }
     rider.node.updateMatrixWorld(true)
     for(let k=0;k<rider.nozzles.length;k++){
      const emitter=rider.nozzles[k],flame=jets[k]

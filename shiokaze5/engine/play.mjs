@@ -1,4 +1,4 @@
-import {contact} from './course.mjs'
+import {contact} from './course.mjs?v=10'
 import {clip} from '../core/map.mjs'
 export const DT=1/120
 const level=n=>clip(Math.floor(Number(n)||1),1,100)
@@ -15,6 +15,7 @@ export function stats(u={}) {
 
 export function createRide(c){
  const {ground,GOAL,EDGE,features,obstacles,surface,terrain,traffic}=c
+ const hasFloor=c.hasFloor??(()=>true)
 const reach=obstacles.reduce((v,o)=>Math.max(v,o.l+1.05),6)
 function start(u={},pull=1,aim=0){
   const s=stats(u)
@@ -55,19 +56,22 @@ function step(r, steer=0, fire=false, emit=()=>{}) {
   if(!r.air)energy+=9.81*(ground(old,oldX)-z)
   if(r.burn>0){energy+=r.spent/90;r.burn--}
   r.v=Math.min(44,Math.sqrt(Math.max(0,2*energy)))
-  if(r.air) {
-    r.y+=r.dy*dt-9*dt*dt;r.dy-=18*dt
-    if(r.y<=z){r.air=false;r.dy=0;r.y=z;emit('land',r)}
-  } else r.y=z
   function stop(cause,kind,ob){
     r.cause=cause;r.status='stop';r.burn=0;r.v=0;r.dx=0;r.tick++
     emit(kind,r,ob);emit('stop',r)
   }
+  const onFloor=hasFloor(r.d,r.x)
+  if(!r.air&&!onFloor){r.air=true;r.dy=Math.min(r.dy,-1.5)}
+  if(r.air) {
+    r.y+=r.dy*dt-9*dt*dt;r.dy-=18*dt
+    if(onFloor&&r.y<=z&&r.y>=z-2.6){r.air=false;r.dy=0;r.y=z;emit('land',r)}
+    else if((!onFloor&&r.y<z-4.2)||(onFloor&&r.y<z-2.8)){stop('fall','fall',null);return}
+  } else r.y=z
   // Minimum obstacle depth is 1.5 m, max step 0.37 m. Small props absorb momentum only once.
   for(const ob of obstacles){
     if(ob.d>r.d+reach)break
     if(Math.abs(ob.d-r.d)>ob.l+1.05||Math.abs(ob.x-r.x)>ob.w+.73||r.hit.has(ob))continue
-    if(r.y-z>ob.h)continue
+    if(r.y-z>ob.h||r.y<z-1.5)continue
     r.hit.add(ob)
     if(ob.type==='bank'){r.v*=.55;emit('bump',r,ob)}
     else {stop(ob.type,'crash',ob);return}
@@ -91,7 +95,7 @@ function step(r, steer=0, fire=false, emit=()=>{}) {
   }
   while(r.next<features.length&&features[r.next].d<=r.d){
     const f=features[r.next++]
-    if(Math.abs(r.x-f.x)>f.w)continue
+    if(Math.abs(r.x-f.x)>f.w||r.y<z-1.2)continue
     if(f.kind==='bell'){r.bells++;r.v=Math.min(44,Math.hypot(r.v,Math.sqrt(f.d<200?79:46)))}
     if(f.kind==='fish')r.fish++
     if(f.kind==='jump'){

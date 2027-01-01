@@ -54,22 +54,47 @@ function atlas(T,res,{patches,obstacles,goal}){
 
  return texture(T,a,w,h)
 }
+function voidTex(T,{goal,bridges,hasFloor}){
+ if(!bridges?.length){return texture(T,new Uint8Array([255,0,0,255]),1,1)}
+ const w=416,h=Math.min(4096,Math.round((goal+56)*1.4)),a=new Uint8Array(w*h*4)
+ const resX=w/104,resZ=h/(goal+56)
+ for(let i=0;i<h;i++){
+  const d=(i+.5)/resZ-20
+  for(let j=0;j<w;j++){
+   const x=(j+.5)/resX-52
+   const ok=hasFloor(d,x,0)
+   const inner=ok&&hasFloor(d,x,-.9)&&hasFloor(d-.9,x,0)&&hasFloor(d+.9,x,0)
+   const k=4*(i*w+j)
+   a[k]=ok?255:0
+   a[k+1]=ok&&!inner?255:0
+   a[k+2]=0;a[k+3]=255
+  }
+ }
+ return texture(T,a,w,h)
+}
 const vert=`
 varying vec3 P,N;
 void main(){P=position;N=normal;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}
 `
 const frag=`
 varying vec3 P,N;
-uniform sampler2D atlas,grain;
+uniform sampler2D atlas,grain,voidMap;
 uniform vec3 sled;
 uniform vec3 haze;
-uniform float farFog,lengthM,night,amusement,clocktower,mirrorpalace,ninjacastle,abysszone,skyzone;
+uniform float farFog,lengthM,night,amusement,clocktower,mirrorpalace,ninjacastle,abysszone,skyzone,bridgezone,hasVoid;
 void main(){
  vec2 p=vec2(P.x,-P.z);
  float dst=distance(P,cameraPosition);
  vec4 a=texture2D(grain,p/16.);
  vec4 b=texture2D(grain,(p+4.2)/3.8);
  vec4 c=texture2D(grain,p/32.+.41);
+ vec2 rawUv=(p+vec2(52.,20.))/vec2(104.,lengthM);
+ float cliffEdge=0.;
+ if(hasVoid>.5){
+  vec4 vm=texture2D(voidMap,rawUv);
+  if(vm.r<.46)discard;
+  cliffEdge=smoothstep(.25,.75,vm.g);
+ }
  vec2 uv=(p+vec2(52.,20.)+.34*(a.rr-.5)+.07*(b.rr-.5))/vec2(104.,lengthM);
  vec4 m=texture2D(atlas,uv);
  float ice=smoothstep(.06,.94,m.r);
@@ -159,13 +184,20 @@ void main(){
  floorTone=mix(floorTone,col,ice*.76);
  col=mix(col,floorTone*(1.-.65*sh),inside);
  }
+ if(bridgezone>.5){
+  float stripe=step(.5,fract((p.y+p.x)*.25));
+  vec3 edgeCol=mix(vec3(.12,.92,1.),vec3(1.,.74,.16),stripe);
+  col=mix(col,edgeCol,cliffEdge*.92);
+ }
  gl_FragColor=vec4(col,1.);
  #include <colorspace_fragment>
 }`
 export function groundArt(T,lite,course,fog){
  const {ground,goal}=course
  const grain=frost(T,lite?256:512),mask=atlas(T,lite?2:Math.min(4,Math.floor(4096/(goal+56))),course)
- const uniforms={amusement:{value:course.id===5?1:0},clocktower:{value:course.id===6?1:0},mirrorpalace:{value:course.id===7?1:0},ninjacastle:{value:course.id===8?1:0},abysszone:{value:course.id===9?1:0},skyzone:{value:course.id===10?1:0},lengthM:{value:goal+56},night:{value:course.theme==="night"?1:0},atlas:{value:mask},grain:{value:grain},sled:{value:new T.Vector3()},haze:{value:new T.Color(fog)},farFog:{value:lite?255:302}}
+ const hasVoid=Boolean(course.bridges?.length)
+ const vmap=voidTex(T,course)
+ const uniforms={amusement:{value:course.id===5?1:0},clocktower:{value:course.id===6?1:0},mirrorpalace:{value:course.id===7?1:0},ninjacastle:{value:course.id===8?1:0},abysszone:{value:course.id===9?1:0},skyzone:{value:course.id===10?1:0},bridgezone:{value:course.id===11?1:0},hasVoid:{value:hasVoid?1:0},voidMap:{value:vmap},lengthM:{value:goal+56},night:{value:course.theme==="night"?1:0},atlas:{value:mask},grain:{value:grain},sled:{value:new T.Vector3()},haze:{value:new T.Color(fog)},farFog:{value:lite?255:302}}
  const material=new T.ShaderMaterial({uniforms,vertexShader:vert,fragmentShader:frag})
  const group=new T.Group()
  for(let d=-20;d<(goal+36);d+=48){
@@ -189,7 +221,7 @@ export function groundArt(T,lite,course,fog){
  return {group,update(v,pos){const d=pos?-pos.z:v.d,x=pos?pos.x:v.x
     uniforms.sled.value.set(x,d,Math.max(0,v.y-ground(v.d,v.x)))
     for(const o of group.children)o.visible=o.userData.mid>d-50&&o.userData.mid<d+uniforms.farFog.value+35
- },dispose(){mask.dispose();grain.dispose()}}
+ },dispose(){mask.dispose();grain.dispose();vmap.dispose()}}
 }
 export function sky(T,night){
  const sky=new T.Mesh(new T.SphereGeometry(360,36,20),new T.ShaderMaterial({

@@ -1,7 +1,7 @@
 // Inject the same Three.js instance and matching GLTFLoader as the app.
 // Each returned instance owns its assets. Keep it between runs; dispose on replacement.
 import {ground,pace,rail} from './ride.mjs?v=9'
-import {MASTER_TIERS,baseModelTier,decorateSled,decorateRocket,decorateSling} from '../look/mastergear.mjs?v=9'
+import {MASTER_TIERS,masterSpec,baseModelTier,decorateSled,decorateRocket,decorateSling} from '../look/mastergear.mjs?v=10'
 const url=n=>new URL('../models/'+n+'.glb',import.meta.url).href
 const limit=(x,lo,hi)=>Math.max(lo,Math.min(hi,x))
 export function disposeModel(root) {
@@ -63,7 +63,8 @@ export async function loadRider(THREE,loader,{tier=1,rocket=1,bare=false,groundA
     tails.forEach((o,i)=>{o.rotation.x=-.13-.17*speed/44+.09*Math.sin(time*14+i)
       o.rotation.y=.13*Math.sin(time*10+i)-.38*lean})
   }
-  return {node,seal,sled,jets,nozzles:emitters,update,dispose:()=>disposeModel(node)}
+  const flameColors=masterSpec(rocketId)?.flame??null
+  return {node,seal,sled,jets,nozzles:emitters,flameColors,update,dispose:()=>disposeModel(node)}
 }
 // All platforms see the same long freight consist. Contact geometry in ride.mjs.
 // Recycle off-road cars. Couplings have a continuous backing, no passable gaps.

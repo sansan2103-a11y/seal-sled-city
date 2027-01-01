@@ -1,8 +1,8 @@
 import {fresh,validCare,interact,afterRun} from './raise.mjs'
-import {catalog} from '../stages/index.mjs?v=9'
+import {catalog} from '../stages/index.mjs?v=10'
 import {features} from '../core/map.mjs'
-import {cost,newRecord} from '../core/rewards.mjs?v=9'
-import {finish,unlocked,blank} from './progress.mjs?v=9'
+import {cost,newRecord} from '../core/rewards.mjs?v=10'
+import {finish,unlocked,blank} from './progress.mjs?v=10'
 export {unlocked,cost}
 export const cities=[{id:1,title:'横浜',name:'潮風坂',goal:800,bells:features.filter(f=>f.kind==='bell'),fish:features.filter(f=>f.kind==='fish')},...catalog]
 export const equipment={slingshot:'パチンコ',sled:'ソリ',rocket:'ロケット',income:'おさかな'}
@@ -74,7 +74,7 @@ export function changeBook(slot,expected,op,storage=globalThis.localStorage){
    switch(op.type){
     case 'erase':
      if(op.typed!==b.name)fail('名前が一致しません。')
-     storage.removeItem(k+'_beforeSky');storage.removeItem(k+'_beforeAbyss');storage.removeItem(k+'_beforeNinja');storage.removeItem(k+'_beforeMirror');storage.removeItem(k+'_beforeClock');storage.removeItem(k+'_beforeLuna');storage.removeItem(k+'_beforeCare');storage.removeItem(k)
+     storage.removeItem(k+'_beforeBridge');storage.removeItem(k+'_beforeSky');storage.removeItem(k+'_beforeAbyss');storage.removeItem(k+'_beforeNinja');storage.removeItem(k+'_beforeMirror');storage.removeItem(k+'_beforeClock');storage.removeItem(k+'_beforeLuna');storage.removeItem(k+'_beforeCare');storage.removeItem(k)
      return null
     case 'care':Object.assign(n,interact(b,op));break
     case 'buy':{
@@ -103,6 +103,7 @@ export function changeBook(slot,expected,op,storage=globalThis.localStorage){
   if(raw&&!Object.hasOwn(JSON.parse(raw).records,8)&&storage.getItem(k+'_beforeNinja')===null)storage.setItem(k+'_beforeNinja',raw)
   if(raw&&!Object.hasOwn(JSON.parse(raw).records,9)&&storage.getItem(k+'_beforeAbyss')===null)storage.setItem(k+'_beforeAbyss',raw)
   if(raw&&!Object.hasOwn(JSON.parse(raw).records,10)&&storage.getItem(k+'_beforeSky')===null)storage.setItem(k+'_beforeSky',raw)
+  if(raw&&!Object.hasOwn(JSON.parse(raw).records,11)&&storage.getItem(k+'_beforeBridge')===null)storage.setItem(k+'_beforeBridge',raw)
   storage.setItem(k,serialized)
   return n
  }

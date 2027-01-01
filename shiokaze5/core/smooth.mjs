@@ -14,11 +14,12 @@ export function smoothClock(ride,{step,DT,ground},emit){
   const alpha=ride.status==='run'?clamp(acc/DT,0,1):1
   const view={...ride}
   for(const k of ['x','d','v','dx','dy','tick'])view[k]=prev[k]+(ride[k]-prev[k])*alpha
-  const h0=Math.max(0,prev.y-ground(prev.d,prev.x))
-  const h1=Math.max(0,ride.y-ground(ride.d,ride.x))
+  const raw0=prev.y-ground(prev.d,prev.x),raw1=ride.y-ground(ride.d,ride.x)
+  const falling=raw0<-1e-4||raw1<-1e-4
+  const h0=falling?raw0:Math.max(0,raw0),h1=falling?raw1:Math.max(0,raw1)
   view.height=h0+(h1-h0)*alpha
   view.y=ground(view.d,view.x)+view.height
-  view.air=view.height>1e-6
+  view.air=falling||view.height>1e-6
   view.seconds=view.tick*DT
   view.alpha=alpha
   return view

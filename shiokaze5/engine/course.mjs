@@ -1,7 +1,7 @@
 import {clip,ellipse,terrain} from '../core/map.mjs'
 // [half-width, half-length, height] in metres. Gimmicks use the same shape in QA and play.
 export const solids={house:[4.4,4.8,6.7],pine:[.84,.85,6.2],crate:[1.9,1.12,1.98],bank:[2.4,1.46,.95],wall:[3,3,5.8]}
-export const fleet={cloud:[3.2,1.3,3.6,'雷雲'],griffin:[2.8,1.3,4.2,'風見鳥'],balloon:[3.8,1.4,4.2,'飛行船玉'],airship:[7.4,1.5,3.3,'天空戦艦'],jelly:[2.7,1.3,4.0,'大クラゲ'],shark:[3.6,1.3,3.6,'メカザメ'],diver:[2.5,1.3,4.2,'潜水艇'],whale:[7.4,1.5,3.3,'クジラ特急'],shuriken:[2.7,1.2,3.8,'大手裏剣'],scroll:[3.8,1.4,3.8,'巻物台車'],kagemusha:[2.6,1.3,4.2,'影武者'],palanquin:[7.2,1.5,3.3,'大名籠'],prism:[2.6,1.3,3.8,'水晶の刃'],mirror:[4.0,1.2,4.2,'動く鏡壁'],knight:[3.2,1.5,4.0,'チェス騎士'],chandelier:[7.2,1.5,3.3,'大シャンデリア'],gear:[3.1,1.4,3.6,'大歯車'],pendulum:[2.4,1.2,4.4,'振り子'],automaton:[3.8,1.5,3.5,'からくり車'],bellcar:[6.8,1.5,3.4,'鐘列車'],cup:[2.7,1.6,2.8,'回転カップ'],boo:[2.65,1.2,3.7,'おばけ'],float:[4.3,1.6,3.8,'パレード'],railcar:[7.6,1.5,3.2,'コースター'],tram:[8,1.48,3.48,'市電'],plow:[4,1.65,3,'除雪車'],cab:[2.6,1.13,1.95,'タクシー']}
+export const fleet={drone:[3.0,1.3,3.8,'天空ドローン'],starbird:[2.8,1.3,4.0,'星くず鳥'],railbeam:[6.8,1.5,3.3,'宙吊り列車'],cloud:[3.2,1.3,3.6,'雷雲'],griffin:[2.8,1.3,4.2,'風見鳥'],balloon:[3.8,1.4,4.2,'飛行船玉'],airship:[7.4,1.5,3.3,'天空戦艦'],jelly:[2.7,1.3,4.0,'大クラゲ'],shark:[3.6,1.3,3.6,'メカザメ'],diver:[2.5,1.3,4.2,'潜水艇'],whale:[7.4,1.5,3.3,'クジラ特急'],shuriken:[2.7,1.2,3.8,'大手裏剣'],scroll:[3.8,1.4,3.8,'巻物台車'],kagemusha:[2.6,1.3,4.2,'影武者'],palanquin:[7.2,1.5,3.3,'大名籠'],prism:[2.6,1.3,3.8,'水晶の刃'],mirror:[4.0,1.2,4.2,'動く鏡壁'],knight:[3.2,1.5,4.0,'チェス騎士'],chandelier:[7.2,1.5,3.3,'大シャンデリア'],gear:[3.1,1.4,3.6,'大歯車'],pendulum:[2.4,1.2,4.4,'振り子'],automaton:[3.8,1.5,3.5,'からくり車'],bellcar:[6.8,1.5,3.4,'鐘列車'],cup:[2.7,1.6,2.8,'回転カップ'],boo:[2.65,1.2,3.7,'おばけ'],float:[4.3,1.6,3.8,'パレード'],railcar:[7.6,1.5,3.2,'コースター'],tram:[8,1.48,3.48,'市電'],plow:[4,1.65,3,'除雪車'],cab:[2.6,1.13,1.95,'タクシー']}
 const smooth=t=>t*t*(3-2*t)
 const fade=(v,core,width)=>smooth(clip((width-Math.abs(v))/(width-core),0,1))
 export function course(data){
@@ -41,7 +41,23 @@ export function course(data){
   const [w,l,h,label]=fleet[type]
   return {type,d,speed,phase,period,w,l,h,label,base:grade(d),tunnel:tunnels.find(t=>t.d===d)}
  }).sort((a,b)=>a.d-b.d)
- return {...data,GOAL,EDGE,ground,grade,terrain,surface,features,obstacles,traffic,tunnels}
+ const bridges=data.bridges??[]
+ function hasFloor(d,x,margin=.35){
+  if(!bridges.length)return true
+  for(const b of bridges){
+   if(d>b.d0&&d<b.d1){
+    if(!b.spans.length)return false
+    const t=(d-b.d0)/(b.d1-b.d0)
+    for(const [l0,r0,l1=l0,r1=r0] of b.spans){
+     const lo=l0+(l1-l0)*t-margin,hi=r0+(r1-r0)*t+margin
+     if(x>=lo&&x<=hi)return true
+    }
+    return false
+   }
+  }
+  return true
+ }
+ return {...data,GOAL,EDGE,ground,grade,terrain,surface,features,obstacles,traffic,tunnels,bridges,hasFloor}
 }
 // Signed horizontal separation to nearest periodic vehicle, including when travelling left.
 export function deltaX(a,x,tick){

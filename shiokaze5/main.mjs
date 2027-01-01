@@ -1,5 +1,5 @@
 import {upgradeText} from './ui/upgrade-view.mjs';
-import {roll,withTreat} from './engine/treat.mjs'
+import {roll,withTreat} from './engine/treat.mjs?v=10'
 import {marker} from './look/treat.mjs'
 import {installCare,animateCare} from './ui/care.mjs'
 import {tune,level} from './engine/raise.mjs'
@@ -12,29 +12,30 @@ import * as THREE from './vendor/three.module.min.mjs';
 import { GLTFLoader } from './vendor/GLTFLoader.mjs';
 import * as yokohamaPhysics from './core/ride.mjs?v=9';
 import { DT, stats, pace } from './core/ride.mjs?v=9';
-import { smoothClock } from './core/smooth.mjs';
+import { smoothClock } from './core/smooth.mjs?v=10';
 import { pullInput, steerInput } from './core/controls.mjs';
-import { cost, prize } from './core/rewards.mjs?v=9';
-import { loadSling, rocketNames, slingNames, sledMasterNames, tierFor } from './core/visuals.mjs?v=9';
-import { masterSpec, baseModelTier } from './look/mastergear.mjs?v=9';
+import { cost, prize, stageRewardSpec } from './core/rewards.mjs?v=10';
+import { loadSling, rocketNames, slingNames, sledMasterNames, tierFor } from './core/visuals.mjs?v=10';
+import { masterSpec, baseModelTier } from './look/mastergear.mjs?v=10';
 import lunaStage from './stages/luna.mjs'
 import clocktowerStage from './stages/clocktower.mjs'
 import mirrorpalaceStage from './stages/mirrorpalace.mjs'
 import ninjacastleStage from './stages/ninjacastle.mjs'
 import abyssStage from './stages/abyss.mjs'
 import skycastleStage from './stages/skycastle.mjs'
-import {releaseHint} from './ui/release.mjs?v=9'
-import { installCloudSync } from './ui/cloud.mjs?v=9';
-import { stage as loadNorthStage } from './stages/index.mjs?v=9';
-import { advice } from './engine/course.mjs';
-import { winter } from './look/index.mjs';
-import { north } from './look/north.mjs';
+import skybridgeStage from './stages/skybridge.mjs'
+import {releaseHint} from './ui/release.mjs?v=10'
+import { installCloudSync } from './ui/cloud.mjs?v=10';
+import { stage as loadNorthStage } from './stages/index.mjs?v=10';
+import { advice } from './engine/course.mjs?v=10';
+import { winter } from './look/index.mjs?v=10';
+import { north } from './look/north.mjs?v=10';
 import { pup } from './look/pup.mjs';
-import { partnerOf, savePartner, partnerPortrait, partnerRider } from './look/companions.mjs?v=9';
+import { partnerOf, savePartner, partnerPortrait, partnerRider } from './look/companions.mjs?v=10';
 import { installPicker } from './ui/partners.mjs';
 import { mount } from './look/gear.mjs?v=9';
 import { radar } from './look/radar.mjs';
-import { mixer } from './look/sound.mjs';
+import { mixer } from './look/sound.mjs?v=10';
 import { wallet } from './ui/wallet.mjs';
 import { makeProbe } from './qa/probe.mjs';
 import { plans as yokohamaPlans } from './qa/drive.mjs';
@@ -45,7 +46,7 @@ import {
   cities, check, readBook, changeBook, unlocked,
   BOOK_SLOTS, createMemoryStorage, loadPrefs, savePrefs, inspectAllSlots,
   inspectLegacySources, detectLegacySources, adaptLegacyToBookData, parseBookBackup, exportBookJson
-} from './store.mjs?v=9';
+} from './store.mjs?v=10';
 
 const URL_PARAMS = new URLSearchParams(location.search);
 const IS_QA = URL_PARAMS.get('qa') === '1';
@@ -67,6 +68,7 @@ const SURFACE_LABELS = {
   slush: { text: '💧 濡れ雪', cls: 'surf-slush' }
 };
 const STAGE_META = {
+  11: {id:11,title:skybridgeStage.title,name:skybridgeStage.name,goal:skybridgeStage.goal,brief:skybridgeStage.brief,ticks:skybridgeStage.traffic.map(a=>a[1])},
   10: {id:10,title:skycastleStage.title,name:skycastleStage.name,goal:skycastleStage.goal,brief:skycastleStage.brief,ticks:skycastleStage.traffic.map(a=>a[1])},
   9: {id:9,title:abyssStage.title,name:abyssStage.name,goal:abyssStage.goal,brief:abyssStage.brief,ticks:abyssStage.traffic.map(a=>a[1])},
   8: {id:8,title:ninjacastleStage.title,name:ninjacastleStage.name,goal:ninjacastleStage.goal,brief:ninjacastleStage.brief,ticks:ninjacastleStage.traffic.map(a=>a[1])},
@@ -235,7 +237,7 @@ function mountDOM() {
               <img src="assets/icon-180.png?v=2" alt="" />
               <div>
                 <h2 style="margin:0;font-size:16px;">📘 冒険の書（3枠）</h2>
-                <div style="font-size:11px;color:#3d5e73;font-weight:700;">全10都市（横浜→…→海底→天空）｜育成・装備・財布は全都市共通</div>
+                <div style="font-size:11px;color:#3d5e73;font-weight:700;">全11都市（横浜→…→天空→宙橋）｜育成・装備・財布は全都市共通</div>
               </div>
             </div>
             <div id="sk5BooksCloudHost"></div>
@@ -264,11 +266,14 @@ function mountDOM() {
         <div class="sk5-modal sk5-hidden" id="sk5ZukanModal">
           <div class="sk5-card">
             <h2 style="margin:0 0 4px;font-size:17px;">📖 3D装備ずかん（全60種）</h2>
-            <p class="sk5-note" style="text-align:center;">Lv.51〜100でマスター3Dモデル解放！解放済みを全ステージ共通で切替できます</p>
+            <p class="sk5-note" style="text-align:center;">解放済みなら強さ（現在Lv）はそのまま、好きな見た目にいつでも変更できます</p>
             <div class="sk5-actions" style="margin-bottom:6px;">
               <button class="sk5-btn sk5-btn-sea" data-zcat="sled" type="button" style="padding:6px;font-size:11px;">🛷 ソリ20種</button>
               <button class="sk5-btn sk5-btn-sec" data-zcat="rocket" type="button" style="padding:6px;font-size:11px;">🚀 ロケット20種</button>
               <button class="sk5-btn sk5-btn-sec" data-zcat="slingshot" type="button" style="padding:6px;font-size:11px;">🪃 パチンコ20種</button>
+            </div>
+            <div style="display:flex;justify-content:center;margin-bottom:6px;">
+              <button class="sk5-btn sk5-btn-sec" id="sk5ZukanAutoBtn" type="button" style="flex:0 1 auto;padding:5px 12px;font-size:11px;">✨ 最新ティアに自動追従（おまかせ）</button>
             </div>
             <div class="sk5-zgrid" id="sk5ZukanGrid"></div>
             <div class="sk5-actions">
@@ -435,6 +440,7 @@ async function initShiokazeV5() {
 
     zukanModal: document.getElementById('sk5ZukanModal'),
     zukanGrid: document.getElementById('sk5ZukanGrid'),
+    zukanAutoBtn: document.getElementById('sk5ZukanAutoBtn'),
     zukanCloseBtn: document.getElementById('sk5ZukanCloseBtn'),
 
     settingsModal: document.getElementById('sk5SettingsModal'),
@@ -749,13 +755,14 @@ async function initShiokazeV5() {
   }
 
   // ===== ゲーム状態 =====
-  let mode = 'home'; // 'home' | 'aim' | 'run' | 'crash' | 'postgoal' | 'result'
+  let mode = 'home'; // 'home' | 'aim' | 'run' | 'crash' | 'fall' | 'postgoal' | 'result'
   let idleRide = getCourse(1).start({}, 0, 0);
   idleRide.v = 0;
   let ride = null, sim = null, lastView = null;
   let prevBest = 0, prevBestTicks = 0, passedBest = false, warnedCrossing = -1;
   let postGoalTimer = 0, pauseActive = false;
   let crashAnim = { elapsed: 0, x: 0, y: 0, d: 0 };
+  let fallAnim = { elapsed: 0, x: 0, y: 0, d: 0, dy: -10, spin: 1 };
   let releasePull = 0, releaseAim = 0, landImpact = 0, toastTimer = 0, lastRunCoins = -1;
   let portraitAngle = -0.16, portraitDragId = null, portraitLastX = 0;
 
@@ -821,7 +828,7 @@ async function initShiokazeV5() {
           : rec.best > 0
             ? `${rec.best}m`
             : `${m.goal}m`;
-      const numLabel = id === 10 ? '👑 極限' : id === 9 ? '🌊 策士' : id === 8 ? '💀 地獄' : id === 7 ? '👹 鬼いじわる' : id === 6 ? '😈 いじわる' : id === 5 ? '超激ムズ' : id === 4 ? '🔥 激ムズ' : `STAGE ${id}`;
+      const numLabel = id === 11 ? '🕳 落下' : id === 10 ? '👑 極限' : id === 9 ? '🌊 策士' : id === 8 ? '💀 地獄' : id === 7 ? '👹 鬼いじわる' : id === 6 ? '😈 いじわる' : id === 5 ? '超激ムズ' : id === 4 ? '🔥 激ムズ' : `STAGE ${id}`;
       return `<button class="sk5-stage-tab${id === currentStageId ? ' active' : ''}${id >= 4 ? ' hard-stage' : ''}${isOpen ? '' : ' locked'}" data-stage="${id}" type="button">
         <span class="sk5-stage-num">${numLabel}</span>
         <span class="sk5-stage-city">${m.title}</span>
@@ -1356,6 +1363,10 @@ async function initShiokazeV5() {
       soundMixer?.stop();
       crashAnim = { elapsed: 0, x: r.x, y: r.y, d: r.d };
       mode = 'crash';
+    } else if (kind === 'fall') {
+      soundMixer?.stop();
+      fallAnim = { elapsed: 0, x: r.x, y: r.y, d: r.d, dy: Math.min(-10, r.dy || -10), spin: r.x >= 0 ? 1 : -1 };
+      mode = 'fall';
     } else if (kind === 'coast') {
       if (r.fuel) ui.rocketHint.classList.remove('sk5-hidden');
     } else if (kind === 'stop') {
@@ -1496,6 +1507,8 @@ async function initShiokazeV5() {
     const isGoal = r.status === 'goal';
     const earned = prize(r, activeBook?.records?.[currentStageId]);
     const causeMap = {
+      fall:'奈落へ落下！',drone:'天空ドローンに衝突！',starbird:'星くず鳥に弾かれた！',railbeam:'宙吊り列車に衝突！',
+      bridgeArch:'宙橋門に衝突！',voidPillar:'断崖の柱に衝突！',finishBridge:'宙橋ゴール門に衝突！',
       cloud:'雷雲に打たれた！',griffin:'風見鳥に弾かれた！',balloon:'飛行船玉に衝突！',airship:'天空戦艦に衝突！',
       skyArch:'天空門に衝突！',skyPillar:'待ち伏せ雷柱に衝突！',cloudWall:'雲海壁に衝突！',templeGate:'神殿門に衝突！',
       stormGate:'雷雲神殿門に衝突！',stormMaze:'神殿の仕切りに衝突！',stormWall:'神殿の壁に衝突！',finishSky:'天空城ゴール門に衝突！',
@@ -1540,13 +1553,24 @@ async function initShiokazeV5() {
     } else ui.resBest.classList.add('sk5-hidden');
 
     // 今回の獲得分（強化購入後も +XX のまま維持）
-    let rew = `<span class="sk5-rchip"><img src="assets/item_fish.webp" alt="おさかな" />今回 ＋${earned.coins}</span>`;
+    const spec = stageRewardSpec(currentStageId);
+    const payMult = Math.min(2.7, r.s?.pay ?? 1);
+    const clearCoins = isGoal ? Math.round(spec.clearBonus * payMult) : 0;
+    let rew = `<span class="sk5-rchip"><img src="assets/item_fish.webp" alt="おさかな" />今回 ＋${earned.coins.toLocaleString('ja-JP')}</span>`;
+    if (isGoal) rew += `<span class="sk5-rchip">🏆 クリア報酬 ＋${clearCoins.toLocaleString('ja-JP')}</span>`;
     if (earned.diamonds > 0) rew += `<span class="sk5-rchip"><img src="assets/item_diamond.webp" alt="" />${isGoal ? '完走' : '初の風鈴3個'} ＋${earned.diamonds}</span>`;
     if (r.bells > 0) rew += `<span class="sk5-rchip">🔔 ${r.bells}</span>`;
-    if (r.fish > 0) rew += `<span class="sk5-rchip"><img src="assets/item_fish.webp" alt="" />拾った数 ${r.fish}</span>`;
+    if (r.fish > 0) rew += `<span class="sk5-rchip"><img src="assets/item_fish.webp" alt="" />拾った ${r.fish}匹（1匹×${spec.fishUnit}）</span>`;
     ui.resRew.innerHTML = rew;
 
     const hints = {
+      fall:'光る橋のフチ（シアン＆黄色）と、大渓谷の赤いジャンプ台をしっかり先読みして進路を合わせよう！',
+      drone:'天空ドローンは橋を横切るよ。通り過ぎた背後へタイミングよく抜けよう',
+      starbird:'星くず鳥の背後へ入ると次のカーブも落ちにくいよ',
+      railbeam:'宙吊り列車は手前のジャンプ台で飛び越えるか、広い切れ目を狙おう',
+      bridgeArch:'シアン矢印の間が安全な進路。門の先の橋の向きも見ておこう',
+      voidPillar:'浮島中央の待ち伏せ柱！左右の宙橋へ向かう流れで早めに避けよう',
+      finishBridge:'最後の一本橋を抜けたら中央のゴール門へ一直線！',
       cloud:'雷雲は速いよ！レーダーで隙間のタイミングを合わせて切り抜けよう',
       griffin:'風見鳥の背後へ滑り込むと次の狭い雲門へ合わせやすいよ',
       balloon:'飛行船玉は幅が広いよ。逆側へ早めに避けよう',
@@ -1838,26 +1862,43 @@ async function initShiokazeV5() {
     syncHud();
   };
 
-  // 全60種3Dずかん（通常10種＋マスター10種 × 3装備）
+  // 全60種3Dずかん（通常10種＋マスター10種 × 3装備：解放済みなら強さそのまま見た目変更OK）
   function renderZukan() {
     const lv = activeBook ? activeBook.upgrades[zukanCat] : 1;
     const unl = tierFor(lv), active = getVisualTier(zukanCat);
+    const isAuto = !prefs.cosmeticTier?.[zukanCat];
+    if (ui.zukanAutoBtn) {
+      ui.zukanAutoBtn.textContent = isAuto ? '✨ 自動追従中（最新ティア）' : '✨ 最新ティアの自動追従に戻す';
+      ui.zukanAutoBtn.classList.toggle('sk5-btn-sea', isAuto);
+      ui.zukanAutoBtn.classList.toggle('sk5-btn-sec', !isAuto);
+    }
     const names = zukanCat === 'sled' ? SLED_NAMES : zukanCat === 'rocket' ? rocketNames : slingNames;
     ui.zukanGrid.innerHTML = names.map((nm, i) => {
       const t = i + 1, locked = t > unl, eq = t === active && !locked;
       const ms = masterSpec(t);
+      const flameDot = zukanCat === 'rocket' && ms
+        ? `<i style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:3px;vertical-align:middle;background:#${ms.flame[1].toString(16).padStart(6,'0')};box-shadow:0 0 5px #${ms.flame[1].toString(16).padStart(6,'0')}"></i>`
+        : '';
       const thumb = ms
         ? `<span class="sk5-zthumb master" style="background:${ms.css}"><img src="${tierIconPath(zukanCat, t)}" alt="" /><em class="sk5-master-tag">${ms.badge}</em></span>`
         : `<img src="${tierIconPath(zukanCat, t)}" alt="" />`;
       return `<button class="sk5-zitem${locked ? ' locked' : ''}${eq ? ' eq' : ''}${ms ? ' master' : ''}" data-tier="${t}" type="button">
         ${thumb}
-        <strong>${nm}</strong>
-        <span>${locked ? `Lv.${(t - 1) * 5 + 1}で解放` : eq ? '使用中' : 'タップで切替'}</span>
+        <strong>${nm}${flameDot}</strong>
+        <span>${locked ? `Lv.${(t - 1) * 5 + 1}で解放` : eq ? '装備中（見た目）' : 'タップで見た目変更'}</span>
       </button>`;
     }).join('');
   }
   ui.zukanBtn.onclick = (e) => { e.stopPropagation(); unlockAudio(); renderZukan(); ui.zukanModal.classList.remove('sk5-hidden'); };
   ui.zukanCloseBtn.onclick = (e) => { e.stopPropagation(); ui.zukanModal.classList.add('sk5-hidden'); };
+  if (ui.zukanAutoBtn) {
+    ui.zukanAutoBtn.onclick = (e) => {
+      e.stopPropagation();
+      updatePrefs({ cosmeticTier: { [zukanCat]: null } });
+      playUiTone(720, 0.06); renderDocks(true); renderZukan(); ensureRunEquipment();
+      showToast('✨ 最新ティアの見た目に自動追従するように戻したよ', 1.6);
+    };
+  }
   ui.zukanModal.addEventListener('click', (e) => {
     const tab = e.target.closest('[data-zcat]');
     if (tab) {
@@ -1870,8 +1911,12 @@ async function initShiokazeV5() {
     }
     const item = e.target.closest('.sk5-zitem');
     if (item && !item.classList.contains('locked')) {
-      updatePrefs({ cosmeticTier: { [zukanCat]: Number(item.dataset.tier) } });
+      const tier = Number(item.dataset.tier);
+      const names = zukanCat === 'sled' ? SLED_NAMES : zukanCat === 'rocket' ? rocketNames : slingNames;
+      const lv = activeBook ? activeBook.upgrades[zukanCat] : 1;
+      updatePrefs({ cosmeticTier: { [zukanCat]: tier } });
       playUiTone(680, 0.06); renderDocks(true); renderZukan(); ensureRunEquipment();
+      showToast(`🎨 見た目を「${names[tier - 1]}」に変更！（強さはLv.${lv}のまま）`, 1.8);
     }
   });
 
@@ -2003,6 +2048,20 @@ async function initShiokazeV5() {
       renderer.render(runScene, runCamera);
       if (qaRec && qaRec.active) qaRec.sample(rawMs, lastView || ride);
       if (crashAnim.elapsed >= 0.64) {
+        if (qaRec && qaRec.active) qaRec.finish();
+        showResult(ride);
+      }
+    } else if (mode === 'fall' && ride && rider) {
+      fallAnim.elapsed += dt;
+      fallAnim.y += fallAnim.dy * dt;
+      fallAnim.dy -= 24 * dt;
+      rider.node.position.set(fallAnim.x, fallAnim.y, -fallAnim.d - fallAnim.elapsed * 3.5);
+      rider.node.rotation.x += dt * 4.2;
+      rider.node.rotation.z += dt * 3.4 * fallAnim.spin;
+      dizzyGroup.visible = false;
+      renderer.render(runScene, runCamera);
+      if (qaRec && qaRec.active) qaRec.sample(rawMs, lastView || ride);
+      if (fallAnim.elapsed >= 0.68) {
         if (qaRec && qaRec.active) qaRec.finish();
         showResult(ride);
       }

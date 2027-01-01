@@ -6,60 +6,70 @@ export const MASTER_TIERS = Object.freeze([
   {
     tier: 11, name: 'クロックワーク', sledBase: 6, rocketBase: 8, slingBase: 8,
     primary: 0xd49b38, accent: 0x5c3a21, glow: 0xffd15c, metal: .55, rough: .32,
+    flame: [0xd48018, 0xffd15c, 0xfff8d6],
     css: 'linear-gradient(135deg,#fff3cc,#d49b38)', badge: '⚙11', motif: 'gear'
   },
   // Tier 12 (Lv.56+)
   {
     tier: 12, name: 'クリスタルプリズム', sledBase: 5, rocketBase: 6, slingBase: 6,
     primary: 0x7ce6ff, accent: 0x3b66d4, glow: 0x56f5ee, metal: .42, rough: .18,
+    flame: [0x2b6bff, 0x56f5ee, 0xe8ffff],
     css: 'linear-gradient(135deg,#e0fcff,#53b8f5)', badge: '💎12', motif: 'crystal'
   },
   // Tier 13 (Lv.61+)
   {
     tier: 13, name: '紅蓮シノビ', sledBase: 7, rocketBase: 7, slingBase: 7,
     primary: 0x261a24, accent: 0xd92e2e, glow: 0xffa630, metal: .48, rough: .34,
+    flame: [0xb80f24, 0xff4526, 0xffe4b8],
     css: 'linear-gradient(135deg,#ff9a8b,#8a1c28)', badge: '⚔13', motif: 'ninja'
   },
   // Tier 14 (Lv.66+)
   {
     tier: 14, name: '深海アビス', sledBase: 8, rocketBase: 8, slingBase: 6,
     primary: 0x123e68, accent: 0x1ac4cf, glow: 0x4df5f0, metal: .38, rough: .26,
+    flame: [0x0062d6, 0x2df5f0, 0xe6ffff],
     css: 'linear-gradient(135deg,#7ef7f2,#104272)', badge: '🌊14', motif: 'abyss'
   },
   // Tier 15 (Lv.71+)
   {
     tier: 15, name: '天空セラフィム', sledBase: 9, rocketBase: 9, slingBase: 10,
     primary: 0xfff4de, accent: 0xffc83d, glow: 0xffe96e, metal: .45, rough: .24,
+    flame: [0xf59f00, 0xffe96e, 0xffffff],
     css: 'linear-gradient(135deg,#fffbe6,#f5b935)', badge: '🪽15', motif: 'wings'
   },
   // Tier 16 (Lv.76+)
   {
     tier: 16, name: '桜吹雪・雅', sledBase: 8, rocketBase: 7, slingBase: 9,
     primary: 0xffb3cd, accent: 0xd9487b, glow: 0xffd6e6, metal: .32, rough: .28,
+    flame: [0xd9387b, 0xff8fbd, 0xfff0f7],
     css: 'linear-gradient(135deg,#ffe6f0,#f26d9b)', badge: '🌸16', motif: 'sakura'
   },
   // Tier 17 (Lv.81+)
   {
     tier: 17, name: 'オーロラノヴァ', sledBase: 9, rocketBase: 9, slingBase: 8,
     primary: 0x26c4a0, accent: 0x7a4be8, glow: 0x6dffde, metal: .52, rough: .22,
+    flame: [0x7a3ee8, 0x4dffda, 0xf0fffc],
     css: 'linear-gradient(135deg,#6dffde,#7a4be8)', badge: '✨17', motif: 'halo'
   },
   // Tier 18 (Lv.86+)
   {
     tier: 18, name: 'メテオブレイズ', sledBase: 7, rocketBase: 10, slingBase: 7,
     primary: 0x29202a, accent: 0xff5722, glow: 0xffb830, metal: .58, rough: .3,
+    flame: [0xc92a1d, 0xff8811, 0xfff4c2],
     css: 'linear-gradient(135deg,#ffb830,#c62828)', badge: '☄18', motif: 'delta'
   },
   // Tier 19 (Lv.91+)
   {
     tier: 19, name: 'ギャラクシー', sledBase: 10, rocketBase: 10, slingBase: 10,
     primary: 0x22265c, accent: 0x9b66f5, glow: 0xffe066, metal: .56, rough: .22,
+    flame: [0x6438e0, 0xd47eff, 0xfff5b8],
     css: 'linear-gradient(135deg,#9b66f5,#1c2159)', badge: '🌌19', motif: 'orbit'
   },
   // Tier 20 (Lv.96〜100)
   {
     tier: 20, name: 'ロイヤルエンペラー', sledBase: 10, rocketBase: 10, slingBase: 10,
     primary: 0xfffaf0, accent: 0xffc82e, glow: 0x66f8ff, metal: .65, rough: .18,
+    flame: [0x3ee8ff, 0xffd43b, 0xffffff],
     css: 'linear-gradient(135deg,#fff9db,#ffd43b,#56f0e8)', badge: '👑20', motif: 'crown'
   }
 ])

@@ -30,14 +30,22 @@ export function cost(key,lv) {
   if(lv<=49)return prices[lv]
   return 3500+(lv-49)*105+Math.floor((lv-50)/5)*140
 }
+export function stageRewardSpec(stageId=1){
+  const st=Math.max(1,Math.floor(Number(stageId)||1))
+  const fishUnit=7+(st-1)+(st>=11?1:0)
+  const clearBonus=st===1?32:Math.round(32+(st-1)*18+(st-1)*(st-1)*2.1)
+  const baseCap=260+(st-1)*95
+  return {stageId:st,fishUnit,clearBonus,baseCap}
+}
 export function prize(r,previous) {
   if(!['goal','stop'].includes(r.status))throw Error('unfinished')
   const goal=r.status==='goal'
+  const {fishUnit,clearBonus,baseCap}=stageRewardSpec(r.stageId)
   // No repeatable flat fee. The original base is fully back by 300 m.
   const participation=Math.min(18,Math.floor(r.d*.06))
-  const base=participation+Math.floor(r.d*.085)+r.fish*7+r.bells*2+(goal?32:0)
-  // Prevent unreviewed longer stages or multiplier increases from flooding a shared wallet.
-  const coins=Math.round(Math.min(260,base)*Math.min(2.7,r.s.pay))
+  const base=participation+Math.floor(r.d*.085)+r.fish*fishUnit+r.bells*2+(goal?clearBonus:0)
+  // Scale cap smoothly by stage difficulty so hard stages reward daring runs without breaking wallet balance.
+  const coins=Math.round(Math.min(baseCap,base)*Math.min(2.7,r.s.pay))
   // First 3 bells in a city and finish on the same ride = one gem total.
   // No history means no bonus. Do not alter the book format.
   const crossed=Number.isSafeInteger(previous?.bestBells)&&previous.bestBells<3&&r.bells>=3

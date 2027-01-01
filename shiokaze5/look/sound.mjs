@@ -3,7 +3,7 @@ import {rng} from './surface.mjs'
 export const sampleRate=32000
 export function sample(key){
  const looping=['wind','edge','powder','engine'].includes(key)
- const duration=looping?3.2:({crossing:.55,launch:.43,land:.37,fish:.38,bell:1.25,goal:1.7,ignite:.65,trainClear:.67,underpass:.66,jump:.36,bump:.19,crash:.52,trainHit:.56})[key]
+ const duration=looping?3.2:({crossing:.55,launch:.43,land:.37,fish:.38,bell:1.25,goal:1.7,ignite:.65,trainClear:.67,underpass:.66,jump:.36,bump:.19,crash:.52,trainHit:.56,fall:.68})[key]
  if(!duration)return null
  const data=new Float32Array(Math.round(sampleRate*duration)),rand=rng(1713+key.length)
  let low=0,mid=0
@@ -29,6 +29,7 @@ export function sample(key){
    case 'ignite':v=(.23*tone(47,231)+low*2.1+mid*.41)*Math.sin(Math.PI*Math.sqrt(x));break
    case 'land':case 'bump':v=(.37*tone(105,-248)+mid*.96)*Math.exp(-9*t);break
    case 'trainHit':case 'crash':v=(.53*tone(175,-255)+mid*1.04)*Math.exp(-7*t)+.19*plink(391,.045);break
+   case 'fall':v=(.42*tone(640,-760)+.28*low)*Math.exp(-2.8*t);break
   }
   data[j]=Math.max(-1,Math.min(1,v))*Math.min(1,j/48,(data.length-1-j)/230)
  }

@@ -3,8 +3,8 @@ import {groundArt,sky} from './surface.mjs'
 import {port} from './port.mjs'
 import {ground,features} from '../core/map.mjs'
 import {makeTrain,disposeModel} from '../core/visuals.mjs'
-import {followCamera} from '../core/smooth.mjs'
-import {effects} from './motion.mjs'
+import {followCamera} from '../core/smooth.mjs?v=10'
+import {effects} from './motion.mjs?v=10'
 export function winter(T,scene,camera,{lite=false,reduced=false}={}){
  const node=new T.Group(),floor=groundArt(T,lite),city=port(T,lite),dome=sky(T),train=makeTrain(T)
  const follow=followCamera(T,camera,ground),flow=effects(T,lite,reduced)
