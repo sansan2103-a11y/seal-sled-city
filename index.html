@@ -32,18 +32,20 @@
       </div>
       <div class="home-stage-row">
         <div class="stage-banner">STAGE <span id="stageNum">1</span></div>
-        <button class="pill rival-pill" id="rivalBtn" type="button">🏁 ライバル: OFF</button>
+        <div class="home-mode-pills">
+          <button class="pill char-pill" id="charToggleBtn" type="button">🧣 冒険</button>
+          <button class="pill zukan-pill" id="zukanBtn" type="button">📖 ずかん</button>
+          <button class="pill rival-pill" id="rivalBtn" type="button">🏁 OFF</button>
+        </div>
       </div>
     </header>
 
-    <!-- 待機画面：右上に独立配置する「ロケット」強化カード（5マス進化ゲージ付き） -->
+    <!-- 待機画面：右上に独立配置する「ロケット」強化カード（現在ティア画像＋5マス進化ゲージ） -->
     <div id="rocketSlot" class="rocket-slot">
       <button class="upg-card rocket-card" data-type="rocket" type="button">
         <span class="upg-lv-badge" id="lv-rocket">1</span>
-        <span class="upg-tier-tag" id="tier-rocket">花火</span>
-        <span class="upg-icon-svg" aria-hidden="true">
-          <svg viewBox="0 0 36 36"><path d="M18 4c5 4 7 11 7 17l-7 4-7-4c0-6 2-13 7-17z" fill="#ff5b4a" stroke="#9e1e12" stroke-width="1.8"/><circle cx="18" cy="14" r="3.4" fill="#a8ebff" stroke="#16609a" stroke-width="1.5"/><path d="M11 19l-5 6h5zM25 19l5 6h-5z" fill="#f5b301"/><path d="M15 26l3 6 3-6z" fill="#ffda44"/></svg>
-        </span>
+        <span class="upg-tier-tag" id="tier-rocket">水ロケット</span>
+        <span class="upg-thumb-wrap"><img id="img-rocket" src="assets/tiers/rocket_t01.webp" alt="" class="upg-thumb" /></span>
         <span class="upg-name">ロケット</span>
         <div class="upg-pips" id="pips-rocket" aria-hidden="true">
           <i></i><i></i><i></i><i></i><i></i>
@@ -52,9 +54,9 @@
       </button>
     </div>
 
-    <!-- 待機画面：中央の発射ガイド＆TAP TO PLAY -->
+    <!-- 待機画面：下部カード直上の発射ガイド＆TAP TO PLAY（アザラシやソリに被らない配置） -->
     <div id="launchHint" class="launch-hint">
-      <div class="hint-chip">下に引っ張って発射！</div>
+      <div class="hint-chip" id="hintChipText">下に引っ張って発射！</div>
       <button id="quickLaunchBtn" type="button">TAP TO PLAY</button>
     </div>
 
@@ -62,10 +64,8 @@
     <section id="upgradeBar" class="upgrade-bar" aria-label="強化メニュー">
       <button class="upg-card" data-type="slingshot" type="button">
         <span class="upg-lv-badge" id="lv-slingshot">1</span>
-        <span class="upg-tier-tag" id="tier-slingshot">木製</span>
-        <span class="upg-icon-svg" aria-hidden="true">
-          <svg viewBox="0 0 36 36"><path d="M18 32V20M18 20L9 7M18 20L27 7" stroke="#8b5220" stroke-width="4.2" stroke-linecap="round" fill="none"/><path d="M9 9Q18 19 27 9" stroke="#e24d43" stroke-width="2.8" fill="none"/><circle cx="18" cy="14" r="3" fill="#ffbe3b"/></svg>
-        </span>
+        <span class="upg-tier-tag" id="tier-slingshot">小枝</span>
+        <span class="upg-thumb-wrap"><img id="img-slingshot" src="assets/tiers/slingshot_t01.webp" alt="" class="upg-thumb" /></span>
         <span class="upg-name">パチンコ</span>
         <div class="upg-pips" id="pips-slingshot" aria-hidden="true">
           <i></i><i></i><i></i><i></i><i></i>
@@ -75,10 +75,8 @@
 
       <button class="upg-card" data-type="sled" type="button">
         <span class="upg-lv-badge" id="lv-sled">1</span>
-        <span class="upg-tier-tag" id="tier-sled">木製ソリ</span>
-        <span class="upg-icon-svg" aria-hidden="true">
-          <svg viewBox="0 0 36 36"><path d="M6 25h22c4 0 5-4 3-7" stroke="#6c4220" stroke-width="3.6" stroke-linecap="round" fill="none"/><rect x="5" y="14" width="21" height="5" rx="2" fill="#2aa8ff" stroke="#145694" stroke-width="1.8"/><path d="M10 19v6M21 19v6" stroke="#6c4220" stroke-width="2.8"/></svg>
-        </span>
+        <span class="upg-tier-tag" id="tier-sled">段ボール</span>
+        <span class="upg-thumb-wrap"><img id="img-sled" src="assets/tiers/sled_t01.webp" alt="" class="upg-thumb" /></span>
         <span class="upg-name">ソリ</span>
         <div class="upg-pips" id="pips-sled" aria-hidden="true">
           <i></i><i></i><i></i><i></i><i></i>
@@ -89,27 +87,23 @@
       <button class="upg-card" data-type="income" type="button">
         <span class="upg-lv-badge" id="lv-income">1</span>
         <span class="upg-tier-tag" id="tier-income">基本</span>
-        <span class="upg-icon-svg" aria-hidden="true">
-          <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="13" fill="#ffd23f" stroke="#b57d00" stroke-width="2.4"/><path d="M18 10l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z" fill="#fff6c0" stroke="#c88d00" stroke-width="1.2"/></svg>
-        </span>
+        <span class="upg-thumb-wrap"><img src="assets/item_coin.webp" alt="" class="upg-thumb" /></span>
         <span class="upg-name">コインUP</span>
         <div class="upg-pips" id="pips-income" aria-hidden="true">
           <i></i><i></i><i></i><i></i><i></i>
         </div>
-        <span class="upg-cost-btn"><img src="assets/item_coin.webp" alt="" class="cost-icon" /><span id="cost-income">35</span></span>
+        <span class="upg-cost-btn"><img src="assets/item_coin.webp" alt="" class="cost-icon" /><span id="cost-income">30</span></span>
       </button>
     </section>
 
-    <!-- 滑走中専用ミニマルHUD（本家 Sled Surfers 準拠） -->
+    <!-- 滑走中専用ミニマルHUD -->
     <div id="playHud" class="play-hud hidden">
-      <!-- 左上の控えめな速度＆ライバル順位のみ -->
       <div class="play-top-left">
         <div class="speed-badge" id="speedBadge">0 km/h</div>
         <div class="rank-badge hidden" id="rankBadge">1位 / 3</div>
         <div class="combo-badge hidden" id="comboBadge">🔥 x2</div>
       </div>
 
-      <!-- 右上：設定/音・リトライ(↺)の小丸ボタン＋縦型進捗バー -->
       <div class="play-right-rail">
         <button class="circle-mini-btn" id="playSoundBtn" type="button" aria-label="音の切り替え">🔊</button>
         <button class="circle-mini-btn" id="playRetryBtn" type="button" aria-label="やり直す">↺</button>
@@ -129,7 +123,6 @@
         </aside>
       </div>
 
-      <!-- 右下：ブーストボタン -->
       <button id="boostBtn" class="boost-btn" type="button" aria-label="ロケットブースト">
         <svg class="boost-ring" viewBox="0 0 100 100">
           <circle cx="50" cy="50" r="44" class="ring-bg" />
@@ -140,7 +133,7 @@
       </button>
     </div>
 
-    <!-- 引っ張りパワー＆方向ゲージ（aiming中のみ） -->
+    <!-- 引っ張りパワー＆方向ゲージ -->
     <div id="powerToast" class="power-toast hidden">
       <span id="powerLabel">引っ張り 0% ↑</span>
       <div class="power-track"><div id="powerBar" class="power-bar"></div></div>
@@ -148,6 +141,23 @@
 
     <!-- 減速中の再加速ヒント -->
     <div id="stallHint" class="stall-hint hidden">🚀 ブーストで再加速！</div>
+
+    <!-- 進化ずかんモーダル（全10段階・解放済みお試し切替／未解放シルエット） -->
+    <div id="zukanModal" class="modal hidden">
+      <div class="modal-card zukan-card">
+        <h2>📖 進化ずかん</h2>
+        <p class="result-sub">解放済みをタップで見た目をお試し切替（性能は最大Lv維持）</p>
+        <div class="zukan-tabs">
+          <button class="zukan-tab active" data-cat="sled" type="button">🛷 ソリ</button>
+          <button class="zukan-tab" data-cat="slingshot" type="button">🪃 パチンコ</button>
+          <button class="zukan-tab" data-cat="rocket" type="button">🚀 ロケット</button>
+        </div>
+        <div id="zukanGrid" class="zukan-grid"></div>
+        <div class="modal-actions">
+          <button id="closeZukanBtn" class="primary-btn" type="button">とじる</button>
+        </div>
+      </div>
+    </div>
 
     <!-- コース選択・設定モーダル -->
     <div id="courseModal" class="modal hidden">
