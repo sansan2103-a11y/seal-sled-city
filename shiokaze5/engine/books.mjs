@@ -40,7 +40,8 @@ export function check(raw){
   !only(b.records,cities.map(c=>c.id))||!cities.some(c=>c.id===b.last))bad()
  for(const c of cities){
   const r=b.records[c.id]
-  if(!only(r,Object.keys(blank()))||!Object.values(r).every(natural)||r.best>c.goal||r.bestBells>c.bells.length||
+  const maxBells=Math.max(c.bells.length,64)
+  if(!only(r,Object.keys(blank()))||!Object.values(r).every(natural)||r.best>c.goal||r.bestBells>maxBells||
    Boolean(r.finishes)!==Boolean(r.bestTicks)||Boolean(r.finishes)!==(r.best===c.goal)||
    (!unlocked(c.id,b.records)&&Object.values(r).some(n=>n)))bad()
  }
