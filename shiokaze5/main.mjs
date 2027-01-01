@@ -263,7 +263,7 @@ function mountDOM() {
             <p class="sk5-note">試作v5は <code>seal_sled_city_north5_book_1〜3</code> に独立保存されます。通常版やv2〜v4の記録は書き換えません。</p>
             <div class="sk5-actions" style="margin-top:10px;">
               <button class="sk5-btn sk5-btn-sec" id="sk5BackV4Btn" type="button" style="font-size:11px;">v4へ</button>
-              <button class="sk5-btn sk5-btn-sec" id="sk5BackNormalBtn" type="button" style="font-size:11px;">通常版へ</button>
+              <button class="sk5-btn sk5-btn-sec" id="sk5BackNormalBtn" type="button" style="font-size:11px;">旧版へ</button>
               <button class="sk5-btn sk5-btn-pri" id="sk5SettingsCloseBtn" type="button" style="font-size:11px;">とじる</button>
             </div>
           </div>
@@ -429,11 +429,11 @@ async function initShiokazeV5() {
     webglBack: document.getElementById('sk5WebglBack')
   };
 
-  ui.webglBack.onclick = () => { location.href = './'; };
+  ui.webglBack.onclick = () => { location.href = './?classic=1'; };
   ui.webglV4.onclick = () => { location.href = './?shiokaze=4'; };
-  ui.backNormalBtn.onclick = () => { location.href = './'; };
+  ui.backNormalBtn.onclick = () => { location.href = './?classic=1'; };
   ui.backV4Btn.onclick = () => { location.href = './?shiokaze=4'; };
-  ui.loadBackBtn.onclick = () => { location.href = './?shiokaze=4'; };
+  ui.loadBackBtn.onclick = () => { location.href = './?classic=1'; };
 
   // リザルト「現在の所持数」コンポーネント（画面生成時に1つだけ生成）
   const resWallet = wallet(ui.resWalletHost);

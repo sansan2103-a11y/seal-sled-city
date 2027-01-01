@@ -198,10 +198,10 @@
 
   <script type="module">
     const params = new URLSearchParams(location.search);
-    if (params.get('shiokaze') === '5') {
-      import('./shiokaze5/main.mjs');
-    } else {
+    if (params.get('classic') === '1') {
       import('./game.js');
+    } else {
+      import('./shiokaze5/main.mjs');
     }
   </script>
 </body>
