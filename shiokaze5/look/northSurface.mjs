@@ -167,6 +167,12 @@ void main(){
  col=mix(col,floorTone*(1.-.65*sh),inside);
  }
  if(abysszone>.5){
+ float caustic=pow(.5+.5*sin(p.x*.52+sin(p.y*.28)*1.8)*cos(p.y*.42-sin(p.x*.25)*1.6),2.);
+ vec3 seabed=mix(vec3(.07,.32,.46),vec3(.12,.56,.68),banks)+vec3(.24,.88,.94)*caustic*.42;
+ vec3 seaIce=mix(vec3(.18,.88,.96),vec3(.74,1.,1.),banks+.3*fres);
+ vec3 outerSea=mix(seabed,seaIce,ice*.82);
+ outerSea=mix(outerSea,vec3(.04,.18,.28),deep*.72);
+ col=mix(outerSea*(1.-.48*sh),haze,smoothstep(44.,farFog,dst)*.94);
  float inside=abysszone*smoothstep(1144.,1164.,p.y)*(1.-smoothstep(1692.,1712.,p.y));
  vec3 floorTone=mix(vec3(.04,.13,.24),vec3(.03,.20,.28),banks);
  float aquaLine=1.-smoothstep(.08,.24,abs(abs(p.x)-23.0));
@@ -176,6 +182,14 @@ void main(){
  col=mix(col,floorTone*(1.-.65*sh),inside);
  }
  if(skyzone>.5){
+ vec2 st=floor(p*.32);
+ float tile=mod(st.x+st.y,2.);
+ float goldTrim=1.-smoothstep(.12,.28,abs(abs(p.x)-14.0));
+ vec3 marbleFloor=mix(vec3(.96,.93,.88),vec3(.88,.84,.94),tile)+vec3(.98,.80,.26)*goldTrim*.72;
+ vec3 skyIce=mix(vec3(.42,.88,1.),vec3(.96,.99,1.),banks+.35*fres);
+ vec3 outerSky=mix(marbleFloor,skyIce,ice*.80);
+ outerSky=mix(outerSky,vec3(.82,.76,.92),deep*.65);
+ col=mix(outerSky*(1.-.45*sh),haze,smoothstep(48.,farFog,dst)*.92);
  float inside=skyzone*smoothstep(1276.,1296.,p.y)*(1.-smoothstep(1872.,1892.,p.y));
  vec3 floorTone=mix(vec3(.16,.13,.26),vec3(.22,.16,.32),banks);
  float goldLine=1.-smoothstep(.08,.24,abs(abs(p.x)-23.0));

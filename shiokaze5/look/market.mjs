@@ -334,7 +334,7 @@ export function marketTraffic(T, c, lite) {
       for (const { row, items } of crossRows) {
         const show = row.d > v.d - 16 && row.d < v.d + far
         const p = row.period, shift = ((row.phase + row.speed * t) % p + p) % p
-        const start = -48 - p + shift
+        const start = shift + Math.floor((-48 - shift) / p) * p
         for (let i = 0; i < items.length; i++) {
           const m = items[i]; m.visible = show
           if (show) m.position.x = start + i * p

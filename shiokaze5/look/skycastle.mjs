@@ -163,16 +163,25 @@ export function skyWorld(T, lite, c, reduced) {
     place(span.bake(), 0, d, 0, 26)
   }
 
-  // 沿道の雲海ピラー＆浮遊雲
-  for (let d = 110; d < c.goal - 90; d += lite ? 170 : 105) {
+  // 沿道の白亜の天空塔・浮遊雲海・頭上の黄金リングアーチ！
+  for (let d = 95; d < c.goal - 90; d += lite ? 140 : 95) {
     if (d > 1260 && d < 1900) continue
     for (const side of [-1, 1]) {
       const t = assembly()
-      const h = 15 + ((d * 5) % 11)
-      t.round(marble, 0, h / 2, 0, 5.5, h, 5.5)
-      t.peak(gold, 0, h + 4.8, 0, 7.2, 9.5, 7.2)
-      t.orb(cream, 0, 2.2, 0, 11, 4.2, 9.5)
-      place(t.bake(), side * 46.5, d, -1.2, 14)
+      const h = 18 + ((d * 5) % 12)
+      t.round(marble, 0, h / 2, 0, 5.4, h, 5.4)
+      t.box(gold, 0, h * .55, 0, 6.2, 1.2, 6.2)
+      t.peak(gold, 0, h + 5.2, 0, 7.2, 10.5, 7.2)
+      t.orb(cream, -side * 3.5, 2.2, 0, 13, 4.8, 11.5)
+      t.orb(skyBlue, 0, h + 11.2, 0, 2.4, 2.4, 2.4)
+      place(t.bake(), side * 38.5, d, -1.2, 16)
+    }
+    if (d % 190 === 95) {
+      const arch = assembly()
+      arch.ring(gold, 0, 14, 0, 36, .75)
+      arch.ring(skyBlue, 0, 14, 1.4, 34, .35)
+      for (const bx of [-18, 0, 18]) arch.orb(lightning, bx, 32, 0, 2.2, 2.2, 2.2)
+      place(arch.bake(), 0, d, 0, 42)
     }
   }
 

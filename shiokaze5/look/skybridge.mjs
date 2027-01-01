@@ -280,9 +280,10 @@ export function bridgeTraffic(T, c, lite, reduced) {
     },
     railbeam() {
       const a = assembly()
-      a.box(steel, 0, 1.7, 0, 12.8, 2.4, 2.8)
-      a.box(coral, 0, 2.7, 0, 12.4, .55, 2.9)
-      for (let x = -4.5; x <= 4.5; x += 3) a.box(cyan, x, 1.7, 1.45, 2.0, 1.1, .14)
+      a.box(steel, 0, 1.85, 0, 13.4, 2.6, 2.8)
+      a.box(coral, 0, 2.95, 0, 13.2, .55, 2.95)
+      for (const s of [-6.72, 6.72]) a.box(cyan, s, 1.85, 0, .24, 2.2, 2.6)
+      for (let x = -4.5; x <= 4.5; x += 3) a.box(cyan, x, 1.85, 1.45, 2.0, 1.1, .14)
       return a.bake()
     }
   }
@@ -309,7 +310,7 @@ export function bridgeTraffic(T, c, lite, reduced) {
         const show = row.d > v.d - 16 && row.d < v.d + far
         const p = row.period
         const shift = ((row.phase + row.speed * t) % p + p) % p
-        const start = -48 - p + shift
+        const start = shift + Math.floor((-48 - shift) / p) * p
         for (let i = 0; i < items.length; i++) {
           const m = items[i]
           m.visible = show

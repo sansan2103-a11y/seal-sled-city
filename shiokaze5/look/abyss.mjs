@@ -158,7 +158,29 @@ export function abyssWorld(T, lite, c, reduced) {
     place(e.bake(), 0, 1152, 0, 24)
   }
 
-  // 発光泡オーブ群（ゆっくり浮遊）
+  // 発光泡オーブ群＆沿道の巨大サンゴ礁・揺らめく昆布森・海底ガラスアーチ・沈没神殿柱！
+  for (let d = 95; d < c.goal - 95; d += 95) {
+    if (d > 1130 && d < 1715) continue
+    for (const s of [-1, 1]) {
+      const a = assembly()
+      // 古代海底神殿の柱＋鮮やかなサンゴ＆光るイソギンチャク
+      const h = 16 + ((d * 3) % 10)
+      a.round(teal, 0, h / 2, 0, 4.2, h, 4.2)
+      a.box(pearl, 0, h + .6, 0, 5.4, 1.3, 5.4)
+      a.orb(coral, -s * 3.8, 3.8, 3.5, 5.2, 4.6, 4.4)
+      a.orb(aqua, -s * 4.4, 7.2, -3.5, 3.4, 3.4, 3.4)
+      // 背の高い昆布シルエット
+      a.box(deepBlue, -s * 2.5, 9.5, -5.5, 1.2, 18, .6, s * .14)
+      a.box(teal, -s * 1.5, 11.5, 5.5, 1.1, 21, .6, -s * .12)
+      place(a.bake(), s * 37.5, d, -1.5, 18)
+    }
+    if (d % 190 === 95) {
+      const arch = assembly()
+      arch.ring(aqua, 0, 12, 0, 35, .55)
+      for (const bx of [-20, 0, 20]) arch.orb(pearl, bx, 26, 0, 2.4, 2.4, 2.4)
+      place(arch.bake(), 0, d, 0, 40)
+    }
+  }
   for (const d of [226, 654, 1480, 1976, 2264]) {
     const b = assembly()
     b.orb(pearl, -18, 24, 0, 4.4, 4.4, 4.4)
