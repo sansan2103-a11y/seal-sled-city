@@ -178,16 +178,26 @@ export function bridgeWorld(T, lite, c, reduced) {
     place(a.bake(), f.x, f.d, 0, 12)
   }
 
-  // 4. 遠景＆深淵の下層空間（底なしの星雲リング・巨大な浮遊吊り主塔・深淵の雲海）
-  const pylonDs = [220, 560, 960, 1420, 1880, 2360]
-  for (const d of pylonDs) {
+  // 4. 遠景＆深淵の下層空間（底なしの星雲リング・巨大な浮遊吊り主塔・斜張ケーブル＆天空アーチ）
+  for (let d = 160; d <= 2580; d += 220) {
+    const isMain = (d % 440 === 160)
     for (const s of [-1, 1]) {
       const a = assembly()
-      a.box(steel, 0, 0, 0, 3.6, 86, 3.6)
-      a.box(cyan, 0, 24, 0, 4.4, 2.2, 4.4)
-      a.orb(amber, 0, 44, 0, 4.2, 4.2, 4.2)
-      a.ring(violet, 0, -22, 0, 9, .55)
-      place(a.bake(), s * 46, d, -8, 18)
+      a.box(steel, 0, 0, 0, 3.6, isMain ? 92 : 68, 3.6)
+      a.box(cyan, 0, 24, 0, 4.6, 2.2, 4.6)
+      a.orb(isMain ? gold : amber, 0, isMain ? 47 : 35, 0, 4.2, 4.2, 4.2)
+      a.ring(violet, 0, -22, 0, 9.5, .55)
+      if (!lite && isMain) {
+        a.beam(cyan, 0, 44, 0, -s * 14, 14, 48, .28)
+        a.beam(cyan, 0, 44, 0, -s * 14, 14, -48, .28)
+      }
+      place(a.bake(), s * 40, d, -8, 48)
+    }
+    if (isMain) {
+      const a = assembly()
+      a.box(steel, 0, 32, 0, 82, 2.2, 2.4)
+      a.box(cyan, 0, 30.8, 1.3, 76, .55, .25)
+      place(a.bake(), 0, d, 0, 44)
     }
   }
 

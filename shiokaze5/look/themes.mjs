@@ -186,27 +186,45 @@ export function themedWorld(T, lite, c, reduced) {
     place(a.bake(), f.x, f.d, 0, 12)
   }
 
-  // 4. 固有テーマの巨大ランドマーク＆深淵演出
-  for (let d = 240; d < c.goal - 120; d += 280) {
+  // 4. 固有テーマの巨大ランドマーク＆頭上演出（高密度＆軽量バッチ化）
+  for (let d = 140; d < c.goal - 100; d += 140) {
+    const isMajor = (d % 280 === 140)
     for (const s of [-1, 1]) {
       const a = assembly()
       if (pal.landmark === 'volcano') {
-        // 噴火する黒曜石の火山尖塔＋下層マグマの海
-        a.peak(pal.base, 0, 18, 0, 18, 48, 18)
-        a.orb(pal.glow, 0, 42, 0, 4.5, 4.5, 4.5)
-        if (!lite) a.box(0xff3b0a, -s * 24, -28, 0, 38, 1.5, 55)
+        // 噴火する黒曜石の火山尖塔＋溶岩の滝＋下層マグマの海
+        a.peak(pal.base, 0, isMajor ? 20 : 14, 0, isMajor ? 18 : 13, isMajor ? 52 : 38, isMajor ? 18 : 13)
+        a.orb(pal.glow, 0, isMajor ? 46 : 33, 0, 4.6, 4.6, 4.6)
+        a.box(pal.rail, -s * 4.5, 10, 0, 2.4, 34, 2.8) // 溶岩の滝
+        if (!lite && isMajor) a.box(0xff3b0a, -s * 22, -28, 0, 38, 1.5, 55)
       } else if (pal.landmark === 'portal') {
         // サイバーネオン巨大ホロタワー＆ゲートリング
-        a.box(pal.base, 0, 12, 0, 3.8, 68, 3.8)
-        a.box(pal.rail, 0, 26, 0, 5.2, 2.5, 5.2)
-        a.ring(pal.accent, 0, 16, 0, 9.5, .55)
+        a.box(pal.base, 0, 12, 0, 4.2, isMajor ? 74 : 52, 4.2)
+        a.box(pal.rail, 0, 26, 0, 5.6, 2.4, 5.6)
+        a.box(pal.accent, 0, 12, 0, 5.4, 1.8, 5.4)
+        a.ring(isMajor ? pal.accent : pal.rail, 0, 18, 0, 9.5, .55)
       } else {
-        // 銀河鉄道の環付き惑星＆星屑ゲート
-        a.orb(pal.rim, 0, 24, 0, 11, 11, 11)
-        a.ring(pal.rail, 0, 24, 0, 9.5, .65)
+        // 銀河鉄道の環付き惑星＆黄金星柱
+        a.orb(isMajor ? pal.rim : pal.accent, 0, isMajor ? 26 : 18, 0, isMajor ? 11.5 : 7.5, isMajor ? 11.5 : 7.5, isMajor ? 11.5 : 7.5)
+        a.ring(pal.rail, 0, isMajor ? 26 : 18, 0, isMajor ? 9.8 : 6.4, .65)
+        a.box(pal.base, 0, -6, 0, 2.4, 42, 2.4)
         a.orb(pal.accent, 0, -24, 0, 4.5, 4.5, 4.5)
       }
-      place(a.bake(), s * 48, d, -6, 26)
+      place(a.bake(), s * 40, d, -6, 28)
+    }
+    if (isMajor) {
+      const a = assembly()
+      if (pal.landmark === 'portal') {
+        a.ring(pal.rail, 0, 12, 0, 34, .85)
+        a.ring(pal.accent, 0, 12, 2.2, 32, .45)
+      } else if (pal.landmark === 'planet') {
+        a.ring(pal.rail, 0, 16, 0, 35, .65)
+        for (const x of [-18, 0, 18]) a.orb(pal.glow, x, 31, 0, 2.6, 2.6, 2.6)
+      } else {
+        a.box(pal.dark, 0, 24, 0, 82, 2.6, 3.0)
+        for (const x of [-24, 0, 24]) a.orb(pal.glow, x, 21.5, 0, 3.2, 3.2, 3.2)
+      }
+      place(a.bake(), 0, d, 0, 40)
     }
   }
 

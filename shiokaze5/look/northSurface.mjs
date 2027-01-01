@@ -255,7 +255,7 @@ void main(){
   col=mix(deck*(1.-.50*sh),haze,smoothstep(48.,farFog,dst)*.92);
   float stripe=step(.5,fract((p.y+p.x)*.25));
   col=mix(col,mix(vec3(.96,.72,.14),vec3(.32,.18,.08),stripe),cliffEdge*.92);
- }else if(stageStyle>17.5){
+ }else if(stageStyle>17.5&&stageStyle<18.5){
   // Stage 18 どきどき巨大スーパーマーケット: 明るいチェッカータイル床＋特売赤黄ライン＋冷蔵ワックス帯
   vec2 tile=floor(p*.38);
   float checker=mod(tile.x+tile.y,2.);
@@ -268,6 +268,43 @@ void main(){
   col=mix(deck*(1.-.46*sh),haze,smoothstep(48.,farFog,dst)*.90);
   float stripe=step(.5,fract((p.y+p.x)*.28));
   col=mix(col,mix(vec3(.96,.22,.20),vec3(1.,.86,.16),stripe),cliffEdge*.94);
+ }else if(stageStyle>18.5&&stageStyle<19.5){
+  // Stage 19 あべこべ大銭湯・スライダー: 昭和銭湯モザイク水色タイル＋檜すのこ帯＋石けん泡超加速床＋湯気縁
+  vec2 mt=floor(p*.95);
+  float mx=mod(mt.x+mt.y,2.);
+  float grout=max(1.-smoothstep(.04,.11,abs(fract(p.x*.95)-.5)),1.-smoothstep(.04,.11,abs(fract(p.y*.95)-.5)));
+  vec3 mosaic=mix(vec3(.68,.92,.95),vec3(.46,.82,.90),mx);
+  mosaic=mix(mosaic,vec3(.92,.97,.98),grout*.45);
+  float hinokiLane=1.-smoothstep(4.2,5.6,abs(abs(p.x)-15.0));
+  float slat=smoothstep(.76,.94,abs(sin(p.y*2.4)));
+  vec3 hinoki=mix(vec3(.88,.72,.48),vec3(.78,.60,.36),slat);
+  vec3 bathFloor=mix(mosaic,hinoki,hinokiLane*.62);
+  vec3 soapFoam=mix(vec3(.84,.98,1.),vec3(1.,.96,.99),banks+.35*fres);
+  vec3 deck=mix(bathFloor,soapFoam,ice*.86);
+  deck=mix(deck,vec3(.24,.64,.74),deep*.74); // 湯だまり減速
+  col=mix(deck*(1.-.42*sh),haze,smoothstep(46.,farFog,dst)*.90);
+  float stripe=step(.5,fract((p.y+p.x)*.28));
+  col=mix(col,mix(vec3(1.,.84,.18),vec3(.12,.68,.88),stripe),cliffEdge*.94);
+ }else if(stageStyle>19.5){
+  // Stage 20 巨大キッチン・テーブル大脱走: 白大理石＆ブッチャーブロック天板＋オリーブオイル加速＋小麦粉減速＋赤ギンガム縁
+  vec2 kt=floor(p*.34);
+  float marbleCheck=mod(kt.x+kt.y,2.);
+  vec3 marble=mix(vec3(.97,.95,.91),vec3(.90,.87,.82),marbleCheck)+.05*a.r;
+  float woodBoard=1.-smoothstep(7.5,9.5,abs(p.x));
+  float grainLine=smoothstep(.82,.96,abs(sin(p.x*3.6)));
+  vec3 butcher=mix(vec3(.82,.61,.37),vec3(.74,.52,.30),banks)-.06*grainLine;
+  vec3 counter=mix(marble,butcher,woodBoard*.72);
+  // 赤ギンガムチェックのテーブルクロス縁帯
+  float clothZone=smoothstep(23.5,25.5,abs(p.x));
+  vec2 gc=floor(p*.72);
+  vec3 gingham=mix(vec3(.98,.96,.94),vec3(.90,.22,.24),.5*(mod(gc.x,2.)+mod(gc.y,2.)));
+  counter=mix(counter,gingham,clothZone*.85);
+  vec3 oilSlick=mix(vec3(.96,.84,.28),vec3(1.,.96,.66),banks+.42*fres);
+  vec3 deck=mix(counter,oilSlick,ice*.82);
+  deck=mix(deck,vec3(.98,.97,.95),deep*.80); // こぼれた小麦粉（減速！）
+  col=mix(deck*(1.-.46*sh),haze,smoothstep(48.,farFog,dst)*.90);
+  float stripe=step(.5,fract((p.y+p.x)*.28));
+  col=mix(col,mix(vec3(.94,.24,.20),vec3(1.,.94,.86),stripe),cliffEdge*.94);
  }
  if(uraMode>.5){
   col=mix(col,col*vec3(.78,.72,1.12)+vec3(.04,.01,.09),.32);
@@ -306,7 +343,7 @@ export function groundArt(T,lite,course,fog){
     for(const o of group.children)o.visible=o.userData.mid>d-50&&o.userData.mid<d+uniforms.farFog.value+35
  },dispose(){mask.dispose();grain.dispose();vmap.dispose()}}
 }
-export function sky(T,night){
+export function sky(T,night,brightIndoor=false){
  const sky=new T.Mesh(new T.SphereGeometry(360,36,20),new T.ShaderMaterial({
  side:T.BackSide,depthWrite:false,
  vertexShader:`varying vec3 D;void main(){D=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -314,12 +351,10 @@ export function sky(T,night){
  void main(){
  vec3 d=normalize(D);
  float t=pow(clamp(d.y*1.95+.14,0.,1.),.62);
- vec3 c=${night?'mix(vec3(.23,.35,.73),vec3(.006,.009,.064),t)':'mix(vec3(1.,.51,.32),mix(vec3(.47,.24,.48),vec3(.071,.082,.29),smoothstep(.43,1.,t)),smoothstep(.23,.78,t))'};
- vec2 cell=floor(d.xy*290.);
- float star=fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.5453);
- c+=vec3(.46,.67,1.)*step(.995,star)*t*(1.-smoothstep(.08,.37,length(fract(d.xy*290.)-.5)));
+ vec3 c=${brightIndoor?'mix(vec3(.90,.96,.98),vec3(.52,.78,.94),t)':night?'mix(vec3(.23,.35,.73),vec3(.006,.009,.064),t)':'mix(vec3(1.,.51,.32),mix(vec3(.47,.24,.48),vec3(.071,.082,.29),smoothstep(.43,1.,t)),smoothstep(.23,.78,t))'};
+ ${brightIndoor?'':'vec2 cell=floor(d.xy*290.);float star=fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.5453);c+=vec3(.46,.67,1.)*step(.995,star)*t*(1.-smoothstep(.08,.37,length(fract(d.xy*290.)-.5)));'}
  float glow=max(0.,dot(d,normalize(vec3(-.108,.158,-1.))));
- c+=${night?"vec3(.54,.86,1.)":"vec3(1.,.72,.42)"}*(.46*pow(glow,47.)+.53*pow(glow,560.)+smoothstep(.9993,.99945,glow));
+ c+=${brightIndoor?"vec3(1.,.98,.92)*.22*pow(glow,12.)":night?"vec3(.54,.86,1.)*(.46*pow(glow,47.)+.53*pow(glow,560.)+smoothstep(.9993,.99945,glow))":"vec3(1.,.72,.42)*(.46*pow(glow,47.)+.53*pow(glow,560.)+smoothstep(.9993,.99945,glow))"};
  gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
  }`}))

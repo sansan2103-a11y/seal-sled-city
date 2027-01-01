@@ -180,17 +180,28 @@ export function marketWorld(T, lite, c) {
     place(a.bake(), f.x, f.d, 0, 12)
   }
 
-  // 4. 沿道の巨大スーパー棚＆冷蔵ショーケース＆蛍光灯アーチ！
-  for (let d = 150; d < c.goal - 120; d += 180) {
+  // 4. 沿道の高密度スーパー棚・冷蔵ショーケース・頭上の店内蛍光灯＆特売垂れ幕アーチ！
+  for (let d = 88; d < c.goal - 90; d += 88) {
     for (const s of [-1, 1]) {
       const a = assembly()
-      a.box(shelfWhite, 0, 10, 0, 8, 22, 24)
+      a.box(shelfWhite, 0, 10, 0, 7, 22, 42)
       for (let ty = 3; ty <= 15; ty += 4) {
-        a.box(prodCols[(ty + d) % prodCols.length], -s * 4.1, ty, 0, .4, 2.4, 20)
+        a.box(prodCols[(ty + d) % prodCols.length], -s * 3.65, ty, -9, .45, 2.5, 16)
+        a.box(prodCols[(ty + d + 2) % prodCols.length], -s * 3.65, ty, 9, .45, 2.5, 16)
       }
-      a.box(saleRed, -s * 4.2, 19.5, 0, .5, 2.2, 18)
-      if (!lite) a.box(lampGlow, -s * 14, 22, 0, 18, .4, 2.2) // 明るい店内蛍光灯！
-      place(a.bake(), s * 46, d, -2, 22)
+      a.box(saleRed, -s * 3.75, 19.5, 0, .5, 2.4, 36)
+      a.box(saleYellow, -s * 3.85, 19.5, 0, .3, 1.1, 22)
+      place(a.bake(), s * 37.5, d, -2, 26)
+    }
+    if (d % 176 === 88) {
+      const a = assembly()
+      a.box(shelfSteel, 0, 22.8, 0, 74, 1.1, 1.8)
+      for (const x of [-20, 0, 20]) a.box(lampGlow, x, 21.9, 0, 13, .45, 1.6)
+      // カラフルな特売ガーランド旗！
+      for (let x = -28; x <= 28; x += 7) {
+        a.box(prodCols[Math.abs(x) % prodCols.length], x, 19.8, 1.0, 3.6, 2.6, .2)
+      }
+      place(a.bake(), 0, d, 0, 38)
     }
   }
   for (const [d, txt] of [[28, 'SALE'], [1240, 'FISH']]) {

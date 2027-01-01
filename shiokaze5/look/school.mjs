@@ -168,29 +168,42 @@ export function schoolWorld(T, lite, c) {
     place(a.bake(), f.x, f.d, 0, 12)
   }
 
-  // 4. 沿道の校舎壁・夕陽が光る大きな教室窓・学校の丸時計！
-  for (let d = 140; d < c.goal - 120; d += 170) {
+  // 4. 沿道の高密度校舎壁・夕陽が光る大きな教室窓・学校の丸時計・頭上の廊下梁＆蛍光灯！
+  for (let d = 88; d < c.goal - 90; d += 88) {
     // 右側：夕陽の差し込む大きな窓列
     {
       const a = assembly()
-      a.box(cream, 0, 11, 0, 3.0, 26, 26)
-      a.box(sunGlass, -1.6, 13, 0, .3, 11, 20)
-      for (const z of [-6, 0, 6]) a.box(darkWood, -1.75, 13, z, .35, 11.4, .5)
-      a.box(darkWood, -1.75, 13, 0, .35, .5, 20.4)
-      place(a.bake(), 44, d, -2, 20)
+      a.box(cream, 0, 11, 0, 3.0, 26, 42)
+      a.box(darkWood, -1.6, 3.2, 0, .35, 6.4, 41)
+      a.box(sunGlass, -1.65, 13, 0, .3, 11.5, 34)
+      for (const z of [-11, 0, 11]) a.box(darkWood, -1.8, 13, z, .35, 12, .55)
+      a.box(darkWood, -1.8, 13, 0, .35, .55, 34.5)
+      place(a.bake(), 36.5, d, -2, 26)
     }
-    // 左側：教室の壁＆黒板・丸い学校時計！
+    // 左側：教室の引き戸・壁＆黒板・丸い学校時計！
     {
       const a = assembly()
-      a.box(cream, 0, 11, 0, 3.0, 26, 26)
-      a.box(darkWood, 1.6, 5.5, 0, .35, 10, 22)
-      a.box(chalkGreen, 1.65, 12.5, 0, .3, 7, 14)
-      if (!lite) {
-        a.round(white, 1.8, 19, 0, 3.6, .35, 3.6, 0, 0, Math.PI / 2)
-        a.box(darkLine, 2.0, 19.6, 0, .15, 1.2, .18)
-        a.box(darkLine, 2.0, 19, .5, .15, .18, 1.0)
+      a.box(cream, 0, 11, 0, 3.0, 26, 42)
+      a.box(darkWood, 1.6, 5.2, 0, .35, 10.4, 41)
+      a.box(chalkGreen, 1.68, 12.8, 0, .3, 7.2, 18)
+      a.box(wood, 1.68, 12.8, -14, .35, 11, 6.5) // 教室の引き戸
+      a.box(sunGlass, 1.85, 14.5, -14, .18, 4.8, 4.8)
+      if (!lite && (d % 176 === 88)) {
+        a.round(white, 1.8, 19.5, 0, 3.8, .35, 3.8, 0, 0, Math.PI / 2)
+        a.box(darkLine, 2.0, 20.1, 0, .15, 1.2, .18)
+        a.box(darkLine, 2.0, 19.5, .5, .15, .18, 1.0)
       }
-      place(a.bake(), -44, d, -2, 20)
+      place(a.bake(), -36.5, d, -2, 26)
+    }
+    // 頭上の廊下梁＆蛍光灯＆教室プレート！
+    if (d % 176 === 88) {
+      const a = assembly()
+      a.box(cream, 0, 22.5, 0, 74, 1.5, 2.2)
+      a.box(darkWood, 0, 21.6, 0, 74, .5, 1.8)
+      for (const x of [-16, 0, 16]) a.box(white, x, 21.2, 0, 9.5, .35, 1.1)
+      a.box(bookBlue, -24, 19.2, 1.1, 5.2, 2.2, .25) // 突き出し教室プレート
+      a.box(white, -24, 19.2, 1.26, 3.8, 1.1, .12)
+      place(a.bake(), 0, d, 0, 38)
     }
   }
   for (const [d, txt] of [[28, 'SCHOOL'], [1140, 'GYM']]) {

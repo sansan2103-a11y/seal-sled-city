@@ -1,17 +1,19 @@
 import {combine} from './batch.mjs'
-import {groundArt,sky} from './northSurface.mjs?v=13'
+import {groundArt,sky} from './northSurface.mjs?v=14'
 import {fair,parade} from './luna.mjs'
 import {clockwork,clockTraffic} from './clocktower.mjs'
 import {palace,palaceTraffic} from './mirrorpalace.mjs'
 import {castle,castleTraffic} from './ninjacastle.mjs'
 import {abyssWorld,abyssTraffic} from './abyss.mjs'
 import {skyWorld,skyTraffic} from './skycastle.mjs'
-import {bridgeWorld,bridgeTraffic} from './skybridge.mjs'
-import {sushiWorld,sushiTraffic} from './sushi.mjs'
-import {themedWorld,themedTraffic,themedFog} from './themes.mjs'
-import {highwayWorld,highwayTraffic} from './highway.mjs'
-import {schoolWorld,schoolTraffic} from './school.mjs'
-import {marketWorld,marketTraffic} from './market.mjs'
+import {bridgeWorld,bridgeTraffic} from './skybridge.mjs?v=14'
+import {sushiWorld,sushiTraffic} from './sushi.mjs?v=14'
+import {themedWorld,themedTraffic,themedFog} from './themes.mjs?v=14'
+import {highwayWorld,highwayTraffic} from './highway.mjs?v=14'
+import {schoolWorld,schoolTraffic} from './school.mjs?v=14'
+import {marketWorld,marketTraffic} from './market.mjs?v=14'
+import {sentoWorld,sentoTraffic} from './sento.mjs?v=14'
+import {kitchenWorld,kitchenTraffic} from './kitchen.mjs?v=14'
 import {town} from './town.mjs'
 import {crossings} from './crossings.mjs'
 import {disposeModel} from '../core/visuals.mjs'
@@ -19,14 +21,14 @@ import {followCamera} from '../core/smooth.mjs?v=10'
 import {effects} from './motion.mjs?v=10'
 export function north(T,scene,camera,course,{lite=false,reduced=false}={}){
  const {ground,features}=course,night=course.theme==='night'
- const park=course.id===5,clock=course.id===6,mirror=course.id===7,ninja=course.id===8,abyss=course.id===9,skyId=course.id===10,bridgeId=course.id===11,sushiId=course.id===12,highwayId=course.id===16,schoolId=course.id===17,marketId=course.id===18,themedId=course.id>=13&&course.id<=15
+ const park=course.id===5,clock=course.id===6,mirror=course.id===7,ninja=course.id===8,abyss=course.id===9,skyId=course.id===10,bridgeId=course.id===11,sushiId=course.id===12,highwayId=course.id===16,schoolId=course.id===17,marketId=course.id===18,sentoId=course.id===19,kitchenId=course.id===20,themedId=course.id>=13&&course.id<=15
  const manorFog=new T.Color(0x201738),belfryFog=new T.Color(0x2d1e17),hallFog=new T.Color(0x161b3d),keepFog=new T.Color(0x1b1224),trenchFog=new T.Color(0x091933),stormFog=new T.Color(0x241d40),voidFog=new T.Color(0x080d22)
- const baseFog=park?0x635997:clock?0xe3a87e:mirror?0x3e5596:ninja?0x35254d:abyss?0x164266:skyId?0xe89c86:bridgeId?0x121d42:sushiId?0xf5cfa0:highwayId?0x121a30:schoolId?0xf2b982:marketId?0xe8f5f2:themedId?themedFog(course.id):night?0x7b92d4:0xffc7aa
+ const baseFog=park?0x635997:clock?0xe3a87e:mirror?0x3e5596:ninja?0x35254d:abyss?0x164266:skyId?0xe89c86:bridgeId?0x121d42:sushiId?0xf5cfa0:highwayId?0x121a30:schoolId?0xf2b982:marketId?0xe8f5f2:sentoId?0xdff5fa:kitchenId?0xfaf0df:themedId?themedFog(course.id):night?0x7b92d4:0xffc7aa
  const fog=course.isUra?new T.Color(baseFog).lerp(new T.Color(0x1a1038),.38).getHex():baseFog
  const node=new T.Group(),floor=groundArt(T,lite,course,fog)
- const city=park?fair(T,lite,course,reduced):clock?clockwork(T,lite,course,reduced):mirror?palace(T,lite,course,reduced):ninja?castle(T,lite,course,reduced):abyss?abyssWorld(T,lite,course,reduced):skyId?skyWorld(T,lite,course,reduced):bridgeId?bridgeWorld(T,lite,course,reduced):sushiId?sushiWorld(T,lite,course,reduced):highwayId?highwayWorld(T,lite,course,reduced):schoolId?schoolWorld(T,lite,course,reduced):marketId?marketWorld(T,lite,course,reduced):themedId?themedWorld(T,lite,course,reduced):town(T,lite,course)
- const dome=sky(T,night||course.isUra)
- const train=park?parade(T,course,lite,reduced):clock?clockTraffic(T,course,lite,reduced):mirror?palaceTraffic(T,course,lite,reduced):ninja?castleTraffic(T,course,lite,reduced):abyss?abyssTraffic(T,course,lite,reduced):skyId?skyTraffic(T,course,lite,reduced):bridgeId?bridgeTraffic(T,course,lite,reduced):sushiId?sushiTraffic(T,course,lite,reduced):highwayId?highwayTraffic(T,course,lite,reduced):schoolId?schoolTraffic(T,course,lite,reduced):marketId?marketTraffic(T,course,lite,reduced):themedId?themedTraffic(T,course,lite,reduced):crossings(T,course)
+ const city=park?fair(T,lite,course,reduced):clock?clockwork(T,lite,course,reduced):mirror?palace(T,lite,course,reduced):ninja?castle(T,lite,course,reduced):abyss?abyssWorld(T,lite,course,reduced):skyId?skyWorld(T,lite,course,reduced):bridgeId?bridgeWorld(T,lite,course,reduced):sushiId?sushiWorld(T,lite,course,reduced):highwayId?highwayWorld(T,lite,course,reduced):schoolId?schoolWorld(T,lite,course,reduced):marketId?marketWorld(T,lite,course,reduced):sentoId?sentoWorld(T,lite,course,reduced):kitchenId?kitchenWorld(T,lite,course,reduced):themedId?themedWorld(T,lite,course,reduced):town(T,lite,course)
+ const dome=sky(T,night||course.isUra,!course.isUra&&(marketId||sentoId||kitchenId))
+ const train=park?parade(T,course,lite,reduced):clock?clockTraffic(T,course,lite,reduced):mirror?palaceTraffic(T,course,lite,reduced):ninja?castleTraffic(T,course,lite,reduced):abyss?abyssTraffic(T,course,lite,reduced):skyId?skyTraffic(T,course,lite,reduced):bridgeId?bridgeTraffic(T,course,lite,reduced):sushiId?sushiTraffic(T,course,lite,reduced):highwayId?highwayTraffic(T,course,lite,reduced):schoolId?schoolTraffic(T,course,lite,reduced):marketId?marketTraffic(T,course,lite,reduced):sentoId?sentoTraffic(T,course,lite,reduced):kitchenId?kitchenTraffic(T,course,lite,reduced):themedId?themedTraffic(T,course,lite,reduced):crossings(T,course)
  const follow=followCamera(T,camera,ground),flow=effects(T,lite,reduced,ground)
  const old={fog:scene.fog,bg:scene.background,far:camera.far,fov:camera.fov}
  scene.fog=new T.Fog(fog,lite?56:48,lite?318:329)

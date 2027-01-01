@@ -162,7 +162,16 @@ export function highwayWorld(T, lite, c) {
     place(a.bake(), f.x, f.d, 0, 12)
   }
 
-  // 4. 沿道の東京夜景高層ビル群＆高速案内標識ガントリ
+  // 4. 沿道の東京夜景高層ビル群＆首都高オレンジナトリウム街灯＆高速案内標識ガントリ
+  for (let d = 95; d < c.goal - 90; d += 95) {
+    for (const s of [-1, 1]) {
+      const a = assembly()
+      a.box(silver, 0, 6.2, 0, .48, 12.4, .48)
+      a.box(silver, -s * 2.2, 12.2, 0, 4.6, .4, .4)
+      a.box(sodium, -s * 4.0, 11.85, 0, 1.8, .35, .9)
+      place(a.bake(), s * 31.2, d, 0, 12)
+    }
+  }
   for (let d = 160; d < c.goal - 120; d += 190) {
     for (const s of [-1, 1]) {
       const a = assembly()

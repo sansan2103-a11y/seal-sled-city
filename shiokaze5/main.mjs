@@ -1,5 +1,5 @@
 import {upgradeText} from './ui/upgrade-view.mjs';
-import {roll,withTreat} from './engine/treat.mjs?v=13'
+import {roll,withTreat} from './engine/treat.mjs?v=14'
 import {marker} from './look/treat.mjs'
 import {installCare,animateCare} from './ui/care.mjs?v=13'
 import {tune,level} from './engine/raise.mjs'
@@ -28,15 +28,17 @@ import galaxyStage from './stages/galaxy.mjs'
 import highwayStage from './stages/highway.mjs'
 import schoolStage from './stages/school.mjs'
 import marketStage from './stages/market.mjs'
-import { makeUraCourse } from './engine/ura.mjs?v=13'
+import sentoStage from './stages/sento.mjs'
+import kitchenStage from './stages/kitchen.mjs'
+import { makeUraCourse } from './engine/ura.mjs?v=14'
 import { loadGhost, createRecorder, saveBestGhost, sampleGhost } from './engine/ghost.mjs?v=11'
 import { makeGhostSeal } from './look/ghost.mjs?v=11'
-import {releaseHint} from './ui/release.mjs?v=13'
-import { installCloudSync } from './ui/cloud.mjs?v=13';
-import { stage as loadNorthStage } from './stages/index.mjs?v=13';
-import { advice } from './engine/course.mjs?v=13';
+import {releaseHint} from './ui/release.mjs?v=14'
+import { installCloudSync } from './ui/cloud.mjs?v=14';
+import { stage as loadNorthStage } from './stages/index.mjs?v=14';
+import { advice } from './engine/course.mjs?v=14';
 import { winter } from './look/index.mjs?v=10';
-import { north } from './look/north.mjs?v=13';
+import { north } from './look/north.mjs?v=14';
 import { pup } from './look/pup.mjs';
 import { partnerOf, savePartner, partnerPortrait, partnerRider } from './look/companions.mjs?v=11';
 import { installPicker } from './ui/partners.mjs?v=13';
@@ -53,7 +55,7 @@ import {
   cities, check, readBook, changeBook, unlocked,
   BOOK_SLOTS, createMemoryStorage, loadPrefs, savePrefs, inspectAllSlots,
   inspectLegacySources, detectLegacySources, adaptLegacyToBookData, parseBookBackup, exportBookJson
-} from './store.mjs?v=13';
+} from './store.mjs?v=14';
 
 const URL_PARAMS = new URLSearchParams(location.search);
 const IS_QA = URL_PARAMS.get('qa') === '1';
@@ -75,6 +77,8 @@ const SURFACE_LABELS = {
   slush: { text: '💧 濡れ雪', cls: 'surf-slush' }
 };
 const STAGE_META = {
+  20: {id:20,recLv:60,badge:'🍳 台所',title:kitchenStage.title,name:kitchenStage.name,goal:kitchenStage.goal,brief:kitchenStage.brief,ticks:kitchenStage.traffic.map(a=>a[1])},
+  19: {id:19,recLv:58,badge:'♨ 銭湯',title:sentoStage.title,name:sentoStage.name,goal:sentoStage.goal,brief:sentoStage.brief,ticks:sentoStage.traffic.map(a=>a[1])},
   18: {id:18,recLv:56,badge:'🛒 特売',title:marketStage.title,name:marketStage.name,goal:marketStage.goal,brief:marketStage.brief,ticks:marketStage.traffic.map(a=>a[1])},
   17: {id:17,recLv:54,badge:'🏫 学校',title:schoolStage.title,name:schoolStage.name,goal:schoolStage.goal,brief:schoolStage.brief,ticks:schoolStage.traffic.map(a=>a[1])},
   16: {id:16,recLv:52,badge:'🚗 逆走',title:highwayStage.title,name:highwayStage.name,goal:highwayStage.goal,brief:highwayStage.brief,ticks:highwayStage.traffic.map(a=>a[1])},
@@ -256,7 +260,7 @@ function mountDOM() {
               <img src="assets/icon-180.png?v=2" alt="" />
               <div>
                 <h2 style="margin:0;font-size:16px;">📘 冒険の書（3枠）</h2>
-                <div style="font-size:11px;color:#3d5e73;font-weight:700;">全18都市（横浜→…→逆走→学校→スーパー）｜表クリアで裏解放</div>
+                <div style="font-size:11px;color:#3d5e73;font-weight:700;">全20都市（横浜→…→学校→スーパー→銭湯→キッチン）｜表クリアで裏解放</div>
               </div>
             </div>
             <div id="sk5BooksCloudHost"></div>
@@ -1579,6 +1583,10 @@ async function initShiokazeV5() {
     const isGoal = r.status === 'goal';
     const earned = prize(r, activeBook?.records?.[currentStageId]);
     const causeMap = {
+      rollingpin:'巨大めん棒に轢かれた！',fryingpan:'目玉焼きフライパンに衝突！',giantplate:'巨大ディナー皿に衝突！',butterstick:'滑るバター棒に衝突！',toastcart:'トースター列に衝突！',
+      cuttingWall:'巨大まな板バリケードに衝突！',souppotPillar:'煮込み大鍋に衝突！',kitchenGate:'キッチン門に衝突！',finishKitchen:'キッチンゴール門に衝突！',
+      kerorin:'ケロリン桶に衝突！',hinokibath:'檜風呂桶に衝突！',rubberduck:'巨大アヒルに弾かれた！',soapbar:'つるつる石けんに衝突！',towelcart:'タオル台車に衝突！',
+      faucetWall:'洗い場カラン壁に衝突！',lockerPillar:'木製ロッカーに衝突！',sentoGate:'のれんゲートに衝突！',finishSento:'大銭湯ゴール門に衝突！',
       shopcart:'暴走買い物カートに衝突！',palletjack:'特売パレットに衝突！',basketcar:'かご台車に衝突！',carttrain:'連結回収カート列に衝突！',
       shelfWall:'商品陳列棚に衝突！',producePillar:'青果ワゴンに衝突！',checkoutArch:'レジゲートに衝突！',finishMarket:'スーパーゴール門に衝突！',
       bookcart:'暴走図書ワゴンに衝突！',vaultbox:'巨大跳び箱に衝突！',chalkboard:'移動黒板に衝突！',basketball:'巨大バスケ球に弾かれた！',
@@ -1672,6 +1680,24 @@ async function initShiokazeV5() {
     ui.resRew.innerHTML = rew;
 
     const hints = {
+      rollingpin:'正面から転がる巨大めん棒！早めに隣のテーブルレーンへ移ろう',
+      fryingpan:'目玉焼きフライパンは幅が広いよ！オリーブオイルの上は早めに切ろう',
+      giantplate:'回転する巨大お皿の後ろへ滑り込むと安定するよ',
+      butterstick:'滑るバター棒は素早いよ！通り過ぎた直後を狙おう',
+      toastcart:'トースター列は長いよ！手前のジャンプ台で一気に飛び越えよう',
+      cuttingWall:'巨大まな板の左右どちらのカウンターへ行くか手前から決めよう',
+      souppotPillar:'煮込み大鍋の左右をすり抜けよう！',
+      kitchenGate:'シアン矢印のギンガム門の間を通過しよう',
+      finishKitchen:'ステージ20記念のキッチンゴール門へ飛び込もう！',
+      kerorin:'正面から滑ってくる黄色いケロリン桶を早めに隣レーンへ避けよう！',
+      hinokibath:'湯気の立つ檜風呂桶は大きいよ！すのこレーンへ早めに切ろう',
+      rubberduck:'跳ねる巨大アヒルちゃんの後ろへ滑り込もう！',
+      soapbar:'つるつる石けんは速いよ！動きを読んで背後へ抜けよう',
+      towelcart:'タオル台車は長いよ！手前のすのこジャンプ台で飛び越えるのが安全',
+      faucetWall:'洗い場カランの左右にある石けん泡レーンを狙おう',
+      lockerPillar:'木製ロッカーの左右をすり抜けよう！',
+      sentoGate:'シアン矢印ののれんゲートをくぐり抜けよう',
+      finishSento:'富士山ペンキ絵のゴール門へ一直線！',
       shopcart:'正面から突っ込んでくる買い物カートを早めに隣レーンへ避けよう！',
       palletjack:'段ボール山積みの特売パレットは長いよ！早めに隣の通路へ移ろう',
       basketcar:'かご台車の後ろへ抜けると商品棚の間も通りやすいよ',

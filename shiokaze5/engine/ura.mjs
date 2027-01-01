@@ -1,6 +1,6 @@
 // 裏ステージ変換（全ステージ共通：風鈴0・風鈴位置をおさかな3連へ変換・横断速度+12%・報酬×1.35）
 // 通常コースデータから動的に裏コースを生成するため、将来の100ステージ化でも全ステージ自動対応。
-import { createRide } from './play.mjs?v=13'
+import { createRide } from './play.mjs?v=14'
 
 export const URA_REWARD_MULT = 1.25
 

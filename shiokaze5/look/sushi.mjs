@@ -172,15 +172,27 @@ export function sushiWorld(T, lite, c, reduced) {
     place(a.bake(), f.x, f.d, 0, 12)
   }
 
-  // 4. 沿道の巨大提灯タワー＆巨大寿司看板
-  for (let d = 220; d <= 2640; d += 260) {
+  // 4. 沿道の巨大提灯タワー＆頭上を彩る提灯アーチ！
+  for (let d = 140; d <= 2700; d += 130) {
     for (const s of [-1, 1]) {
       const a = assembly()
       a.box(darkWood, 0, 12, 0, 2.8, 42, 2.8)
-      a.orb(lacquer, 0, 26, 0, 6.5, 8.5, 6.5)
-      a.box(gold, 0, 30.8, 0, 4.0, 1.2, 4.0)
-      a.box(gold, 0, 21.2, 0, 4.0, 1.2, 4.0)
-      place(a.bake(), s * 46, d, -6, 16)
+      a.orb(lacquer, 0, 25, 0, 6.2, 8.2, 6.2)
+      a.box(gold, 0, 29.5, 0, 3.8, 1.1, 3.8)
+      a.box(gold, 0, 20.5, 0, 3.8, 1.1, 3.8)
+      if (!lite) {
+        a.orb(white, 0, 13, 0, 4.2, 5.4, 4.2)
+        a.box(lacquer, 0, 15.8, 0, 2.8, .6, 2.8)
+      }
+      place(a.bake(), s * 38, d, -6, 18)
+    }
+    if (d % 260 === 140) {
+      const a = assembly()
+      a.box(darkWood, 0, 21, 0, 78, 1.2, 1.4)
+      for (let x = -28; x <= 28; x += 8) {
+        a.orb(x % 16 === 0 ? lacquer : gold, x, 18.4, 0, 2.8, 3.6, 2.8)
+      }
+      place(a.bake(), 0, d, 0, 42)
     }
   }
   {
