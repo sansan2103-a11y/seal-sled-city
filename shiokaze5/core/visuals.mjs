@@ -1,6 +1,6 @@
 // Inject the same Three.js instance and matching GLTFLoader as the app.
 // Each returned instance owns its assets. Keep it between runs; dispose on replacement.
-import {ground,pace,rail} from './ride.mjs?v=9'
+import {ground,pace,rail} from './ride.mjs?v=11'
 import {MASTER_TIERS,masterSpec,baseModelTier,decorateSled,decorateRocket,decorateSling} from '../look/mastergear.mjs?v=10'
 const url=n=>new URL('../models/'+n+'.glb',import.meta.url).href
 const limit=(x,lo,hi)=>Math.max(lo,Math.min(hi,x))

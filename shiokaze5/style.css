@@ -125,6 +125,19 @@ html.shiokaze5-mode body {
   backdrop-filter: blur(4px);
 }
 .sk5-metric.bell { background: rgba(229, 78, 53, 0.9); }
+.sk5-metric.ghost { background: rgba(10, 118, 146, 0.9); color: #e2fcff; }
+.sk5-metric.ghost.behind { background: rgba(162, 34, 72, 0.9); color: #ffe4ec; }
+.sk5-pill.ura-on {
+  background: linear-gradient(135deg, #4b249e, #8b2fc9);
+  color: #fff3b0;
+  border-color: #d8a6ff;
+  box-shadow: 0 3px 12px rgba(108, 43, 217, 0.45);
+}
+.sk5-pill.ura-locked { opacity: 0.56; cursor: not-allowed; }
+.sk5-go-btn.ura-mode {
+  background: linear-gradient(180deg, #7c3aed, #4c1d95);
+  box-shadow: 0 7px 18px rgba(76, 29, 149, 0.48);
+}
 .sk5-metric.fish {
   display: inline-flex;
   align-items: center;

@@ -2,7 +2,7 @@
 // 冒険の書3枠は engine/books.mjs（seal_sled_city_north5_book_1〜3）をそのまま使用。
 // 既存の通常版・v2・v3・v4セーブは一切書き換えず、ユーザーが明示選択した場合のみ厳密検証付きで空き枠へコピーする。
 
-import { cities, check, readBook, changeBook, unlocked, cost, equipment } from './engine/books.mjs?v=10';
+import { cities, check, readBook, changeBook, unlocked, cost, equipment } from './engine/books.mjs?v=11';
 import { blank } from './engine/progress.mjs';
 
 export { cities, check, readBook, changeBook, unlocked, cost, equipment };
@@ -36,6 +36,19 @@ export function createMemoryStorage(initial = {}) {
   };
 }
 
+function sanitizeUraClears(raw) {
+  const out = {};
+  if (!isPlainObj(raw)) return out;
+  for (const [k, v] of Object.entries(raw)) {
+    const id = Number(k);
+    if (!Number.isInteger(id) || id < 1 || id > 200 || !isPlainObj(v)) continue;
+    const clears = Number.isSafeInteger(v.clears) && v.clears > 0 ? v.clears : 0;
+    const bestTicks = Number.isSafeInteger(v.bestTicks) && v.bestTicks > 0 ? v.bestTicks : 0;
+    if (clears > 0 && bestTicks > 0) out[String(id)] = { clears, bestTicks };
+  }
+  return out;
+}
+
 export function defaultPrefs() {
   return {
     sound: true,
@@ -43,9 +56,11 @@ export function defaultPrefs() {
     liteMode: false, // 通常描画を初期設定とする
     calmMode: false,
     charMode: 'bare', // 'adventure' | 'bare'
+    showGhost: true,
     cosmeticTier: { sled: null, rocket: null, slingshot: null },
     seenIntroTip: false,
-    lastSlot: null
+    lastSlot: null,
+    uraClears: {}
   };
 }
 
@@ -62,13 +77,15 @@ export function loadPrefs(storage = globalThis.localStorage) {
       liteMode: Boolean(p.liteMode),
       calmMode: Boolean(p.calmMode),
       charMode: p.charMode === 'adventure' ? 'adventure' : 'bare',
+      showGhost: p.showGhost !== false,
       cosmeticTier: {
         sled: Number.isInteger(p.cosmeticTier?.sled) ? p.cosmeticTier.sled : null,
         rocket: Number.isInteger(p.cosmeticTier?.rocket) ? p.cosmeticTier.rocket : null,
         slingshot: Number.isInteger(p.cosmeticTier?.slingshot) ? p.cosmeticTier.slingshot : null
       },
       seenIntroTip: Boolean(p.seenIntroTip),
-      lastSlot: [1, 2, 3].includes(p.lastSlot) ? p.lastSlot : null
+      lastSlot: [1, 2, 3].includes(p.lastSlot) ? p.lastSlot : null,
+      uraClears: sanitizeUraClears(p.uraClears)
     };
   } catch {
     return base;

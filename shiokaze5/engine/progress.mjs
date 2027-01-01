@@ -1,5 +1,5 @@
 // Pure adapter for Antigravity. Owns neither localStorage nor the existing v4 wallet.
-import {prize} from '../core/rewards.mjs?v=10'
+import {prize} from '../core/rewards.mjs?v=11'
 const natural=n=>Number.isSafeInteger(n)&&n>=0
 export function blank(){return {best:0,bestBells:0,finishes:0,bestTicks:0}}
 export function unlocked(id,records){
@@ -12,7 +12,7 @@ export function finish(c,r,records){
    old.bestBells>Math.max(c.bells.length,64)||(!old.finishes)!==(!old.bestTicks))throw Error('invalid record')
  if(r.stageId!==c.id||!['goal','stop'].includes(r.status)||!(r.d>=0&&r.d<=c.goal)||
    (r.status==='goal')!==(r.d===c.goal)||!natural(r.bells)||r.bells>c.bells.length||
-   !natural(r.fish)||r.fish>c.fish.length||!natural(r.tick)||!r.tick)throw Error('mismatched ride')
+   !natural(r.fish)||r.fish>c.fish.length+c.bells.length*3||!natural(r.tick)||!r.tick)throw Error('mismatched ride')
  const win=r.status==='goal'
  const updated={
   best:Math.max(old.best,win?c.goal:Math.floor(r.d)),

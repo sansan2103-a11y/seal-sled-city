@@ -1,21 +1,18 @@
 import {upgradeText} from './ui/upgrade-view.mjs';
-import {roll,withTreat} from './engine/treat.mjs?v=10'
+import {roll,withTreat} from './engine/treat.mjs?v=11'
 import {marker} from './look/treat.mjs'
 import {installCare,animateCare} from './ui/care.mjs'
 import {tune,level} from './engine/raise.mjs'
-// 潮風坂 v5（北の雪旅：横浜・函館・札幌＋冒険の書3枠）統合試作版 (?shiokaze=5)
-// ・横浜のv4 P0/P1修正（全100装備対応追従カメラ・登坂震えゼロ・軽量遠景LOD・案内看板6基）を維持
-// ・ステージ1 横浜 / ステージ2 函館 / ステージ3 札幌を単一WebGLRenderer・単一RAF・単一AudioContextで統合
-// ・冒険の書3枠（seal_sled_city_north5_book_1〜3）＋既存セーブ保護＋リザルト総残高表示（ui/wallet.mjs）
+// 潮風坂 v5（北の雪旅：全15ステージ＋裏ステージ＋ゴーストアザラシ＋冒険の書3枠）
 
 import * as THREE from './vendor/three.module.min.mjs';
 import { GLTFLoader } from './vendor/GLTFLoader.mjs';
-import * as yokohamaPhysics from './core/ride.mjs?v=9';
-import { DT, stats, pace } from './core/ride.mjs?v=9';
+import * as yokohamaPhysics from './core/ride.mjs?v=11';
+import { DT, stats, pace } from './core/ride.mjs?v=11';
 import { smoothClock } from './core/smooth.mjs?v=10';
 import { pullInput, steerInput } from './core/controls.mjs';
-import { cost, prize, stageRewardSpec } from './core/rewards.mjs?v=10';
-import { loadSling, rocketNames, slingNames, sledMasterNames, tierFor } from './core/visuals.mjs?v=10';
+import { cost, prize, stageRewardSpec } from './core/rewards.mjs?v=11';
+import { loadSling, rocketNames, slingNames, sledMasterNames, tierFor } from './core/visuals.mjs?v=11';
 import { masterSpec, baseModelTier } from './look/mastergear.mjs?v=10';
 import lunaStage from './stages/luna.mjs'
 import clocktowerStage from './stages/clocktower.mjs'
@@ -24,14 +21,21 @@ import ninjacastleStage from './stages/ninjacastle.mjs'
 import abyssStage from './stages/abyss.mjs'
 import skycastleStage from './stages/skycastle.mjs'
 import skybridgeStage from './stages/skybridge.mjs'
-import {releaseHint} from './ui/release.mjs?v=10'
-import { installCloudSync } from './ui/cloud.mjs?v=10';
-import { stage as loadNorthStage } from './stages/index.mjs?v=10';
-import { advice } from './engine/course.mjs?v=10';
+import sushiStage from './stages/sushi.mjs'
+import magmaStage from './stages/magma.mjs'
+import cyberStage from './stages/cyber.mjs'
+import galaxyStage from './stages/galaxy.mjs'
+import { makeUraCourse } from './engine/ura.mjs?v=11'
+import { loadGhost, createRecorder, saveBestGhost, sampleGhost } from './engine/ghost.mjs?v=11'
+import { makeGhostSeal } from './look/ghost.mjs?v=11'
+import {releaseHint} from './ui/release.mjs?v=11'
+import { installCloudSync } from './ui/cloud.mjs?v=11';
+import { stage as loadNorthStage } from './stages/index.mjs?v=11';
+import { advice } from './engine/course.mjs?v=11';
 import { winter } from './look/index.mjs?v=10';
-import { north } from './look/north.mjs?v=10';
+import { north } from './look/north.mjs?v=11';
 import { pup } from './look/pup.mjs';
-import { partnerOf, savePartner, partnerPortrait, partnerRider } from './look/companions.mjs?v=10';
+import { partnerOf, savePartner, partnerPortrait, partnerRider } from './look/companions.mjs?v=11';
 import { installPicker } from './ui/partners.mjs';
 import { mount } from './look/gear.mjs?v=9';
 import { radar } from './look/radar.mjs';
@@ -46,7 +50,7 @@ import {
   cities, check, readBook, changeBook, unlocked,
   BOOK_SLOTS, createMemoryStorage, loadPrefs, savePrefs, inspectAllSlots,
   inspectLegacySources, detectLegacySources, adaptLegacyToBookData, parseBookBackup, exportBookJson
-} from './store.mjs?v=10';
+} from './store.mjs?v=11';
 
 const URL_PARAMS = new URLSearchParams(location.search);
 const IS_QA = URL_PARAMS.get('qa') === '1';
@@ -68,6 +72,10 @@ const SURFACE_LABELS = {
   slush: { text: '💧 濡れ雪', cls: 'surf-slush' }
 };
 const STAGE_META = {
+  15: {id:15,title:galaxyStage.title,name:galaxyStage.name,goal:galaxyStage.goal,brief:galaxyStage.brief,ticks:galaxyStage.traffic.map(a=>a[1])},
+  14: {id:14,title:cyberStage.title,name:cyberStage.name,goal:cyberStage.goal,brief:cyberStage.brief,ticks:cyberStage.traffic.map(a=>a[1])},
+  13: {id:13,title:magmaStage.title,name:magmaStage.name,goal:magmaStage.goal,brief:magmaStage.brief,ticks:magmaStage.traffic.map(a=>a[1])},
+  12: {id:12,title:sushiStage.title,name:sushiStage.name,goal:sushiStage.goal,brief:sushiStage.brief,ticks:sushiStage.traffic.map(a=>a[1])},
   11: {id:11,title:skybridgeStage.title,name:skybridgeStage.name,goal:skybridgeStage.goal,brief:skybridgeStage.brief,ticks:skybridgeStage.traffic.map(a=>a[1])},
   10: {id:10,title:skycastleStage.title,name:skycastleStage.name,goal:skycastleStage.goal,brief:skycastleStage.brief,ticks:skycastleStage.traffic.map(a=>a[1])},
   9: {id:9,title:abyssStage.title,name:abyssStage.name,goal:abyssStage.goal,brief:abyssStage.brief,ticks:abyssStage.traffic.map(a=>a[1])},
@@ -93,7 +101,7 @@ function injectStyles() {
     const link = document.createElement('link');
     link.id = 'shiokaze5CssLink';
     link.rel = 'stylesheet';
-    link.href = 'shiokaze5/style.css?v=9';
+    link.href = 'shiokaze5/style.css?v=11';
     document.head.appendChild(link);
   }
 }
@@ -116,6 +124,7 @@ function mountDOM() {
               <div class="sk5-metric" id="sk5Speed">0 km/h</div>
               <div class="sk5-metric fish" id="sk5RunFish"><img src="assets/item_fish.webp" alt="" /><span id="sk5RunFishVal">+0</span></div>
               <div class="sk5-metric bell" id="sk5Bells">🔔 0</div>
+              <div class="sk5-metric ghost sk5-hidden" id="sk5GhostGap">👻 ±0m</div>
               <div class="sk5-metric" id="sk5Surface">❄ 圧雪</div>
             </div>
           </div>
@@ -140,6 +149,7 @@ function mountDOM() {
           </div>
           <div class="sk5-home-tools">
             <button class="sk5-pill" id="sk5LiteQuickBtn" type="button">✨ 通常描画</button>
+            <button class="sk5-pill ura-locked" id="sk5UraBtn" type="button">🔒 表クリアで裏解放</button>
           </div>
           <div class="sk5-stagebar" id="sk5StageBar"></div>
           <div class="sk5-home-cta">
@@ -237,7 +247,7 @@ function mountDOM() {
               <img src="assets/icon-180.png?v=2" alt="" />
               <div>
                 <h2 style="margin:0;font-size:16px;">📘 冒険の書（3枠）</h2>
-                <div style="font-size:11px;color:#3d5e73;font-weight:700;">全11都市（横浜→…→天空→宙橋）｜育成・装備・財布は全都市共通</div>
+                <div style="font-size:11px;color:#3d5e73;font-weight:700;">全15都市（横浜→…→回転寿司→銀河）｜表クリアで裏ステージ解放</div>
               </div>
             </div>
             <div id="sk5BooksCloudHost"></div>
@@ -289,6 +299,7 @@ function mountDOM() {
             <label class="sk5-setting"><span>軽量描画モード（Lite・遠景LOD維持）</span><input type="checkbox" id="sk5LiteToggle" /></label>
             <label class="sk5-setting"><span>演出控えめ（Calm・画角変化停止）</span><input type="checkbox" id="sk5CalmToggle" /></label>
             <label class="sk5-setting"><span>ロケットボタンを左に配置</span><input type="checkbox" id="sk5LeftToggle" /></label>
+            <label class="sk5-setting"><span>👻 ゴーストアザラシ（自己ベスト勝負）</span><input type="checkbox" id="sk5GhostToggle" /></label>
             <div id="sk5SettingsCloudHost" style="margin-top:8px;"></div>
             <p class="sk5-note">試作v5は <code>seal_sled_city_north5_book_1〜3</code> に独立保存されます。通常版やv2〜v4の記録は書き換えません。</p>
             <div class="sk5-actions" style="margin-top:10px;">
@@ -364,6 +375,7 @@ async function initShiokazeV5() {
     speed: document.getElementById('sk5Speed'),
     runFishVal: document.getElementById('sk5RunFishVal'),
     bells: document.getElementById('sk5Bells'),
+    ghostGap: document.getElementById('sk5GhostGap'),
     surface: document.getElementById('sk5Surface'),
     homeTopActions: document.getElementById('sk5HomeTopActions'),
     booksBtn: document.getElementById('sk5BooksBtn'),
@@ -378,6 +390,7 @@ async function initShiokazeV5() {
     home: document.getElementById('sk5Home'),
     title: document.getElementById('sk5Title'),
     liteQuickBtn: document.getElementById('sk5LiteQuickBtn'),
+    uraBtn: document.getElementById('sk5UraBtn'),
     stageBar: document.getElementById('sk5StageBar'),
     stageBrief: document.getElementById('sk5StageBrief'),
     goBtn: document.getElementById('sk5GoBtn'),
@@ -448,6 +461,7 @@ async function initShiokazeV5() {
     liteToggle: document.getElementById('sk5LiteToggle'),
     calmToggle: document.getElementById('sk5CalmToggle'),
     leftToggle: document.getElementById('sk5LeftToggle'),
+    ghostToggle: document.getElementById('sk5GhostToggle'),
     backV4Btn: document.getElementById('sk5BackV4Btn'),
     backNormalBtn: document.getElementById('sk5BackNormalBtn'),
     settingsCloseBtn: document.getElementById('sk5SettingsCloseBtn'),
@@ -491,7 +505,8 @@ async function initShiokazeV5() {
     prefs = {
       ...prefs,
       ...patch,
-      cosmeticTier: patch.cosmeticTier ? { ...prefs.cosmeticTier, ...patch.cosmeticTier } : prefs.cosmeticTier
+      cosmeticTier: patch.cosmeticTier ? { ...prefs.cosmeticTier, ...patch.cosmeticTier } : prefs.cosmeticTier,
+      uraClears: patch.uraClears ? { ...prefs.uraClears, ...patch.uraClears } : prefs.uraClears
     };
     savePrefs(prefs);
     cloudSync?.scheduleUpload();
@@ -543,43 +558,56 @@ async function initShiokazeV5() {
   let activeSlot = null;
   let activeBook = null;
   let currentStageId = 1;
+  let isUraMode = false;
   const stageCache = new Map();
-  function getCourse(id) {
+  function getCourse(id, ura = isUraMode) {
+    const key = ura ? `${id}_u` : id;
+    if (stageCache.has(key)) return stageCache.get(key);
+    let base;
     if (id === 1) {
-      return {
+      base = {
         id: 1, title: '横浜', name: '潮風坂', goal: 800,
         ground: yokohamaPhysics.ground, grade: yokohamaPhysics.grade,
         start: yokohamaPhysics.start, step: yokohamaPhysics.step, DT, pace,
         traffic: [], brief: STAGE_META[1].brief
       };
+    } else {
+      base = stageCache.get(id) || loadNorthStage(id);
+      stageCache.set(id, base);
     }
-    if (!stageCache.has(id)) stageCache.set(id, loadNorthStage(id));
-    return stageCache.get(id);
+    const res = ura ? makeUraCourse(base) : base;
+    stageCache.set(key, res);
+    return res;
   }
 
   // ===== 単一走行シーン＋単一ホームポートレートシーン =====
   const runScene = new THREE.Scene();
   const treatMarker = marker(runScene);
+  const ghostMesh = makeGhostSeal(THREE);
+  runScene.add(ghostMesh.node);
+  let activeGhost = null, ghostRec = null;
   let drop = null;
   const runCamera = new THREE.PerspectiveCamera(58, 390 / 844, 0.18, 420);
   let art = null;
   let artStageId = 0;
   let artLite = null;
   let artCalm = null;
+  let artUra = null;
   let showTraffic = null;
   let homePortrait = null;
 
   function rebuildWorld(stageId) {
     const lite = isLite(), reduced = isCalm();
-    if (art && artStageId === stageId && artLite === lite && artCalm === reduced) return;
+    if (art && artStageId === stageId && artLite === lite && artCalm === reduced && artUra === isUraMode) return;
     art?.dispose();
-    const c = getCourse(stageId);
+    const c = getCourse(stageId, isUraMode);
     art = stageId === 1
       ? winter(THREE, runScene, runCamera, { lite, reduced })
       : north(THREE, runScene, runCamera, c, { lite, reduced });
     artStageId = stageId;
     artLite = lite;
     artCalm = reduced;
+    artUra = isUraMode;
     showTraffic = stageId >= 2 ? radar(ui.radar, c) : null;
     ui.radar.hidden = true;
     ui.warning.textContent = '';
@@ -736,6 +764,7 @@ async function initShiokazeV5() {
 
   async function prepareStage(stageId) {
     currentStageId = stageId;
+    if (!activeBook || !(activeBook.records[stageId]?.finishes > 0)) isUraMode = false;
     rebuildWorld(stageId);
     const ok = await ensureRunEquipment({ stageId, sled: getVisualTier('sled'), rocket: getVisualTier('rocket'), slingshot: getVisualTier('slingshot'), bare: prefs.charMode === 'bare' });
     if (ok) warmStage(stageId);
@@ -821,14 +850,15 @@ async function initShiokazeV5() {
       const m = STAGE_META[id];
       const isOpen = unlocked(id, activeBook.records);
       const rec = activeBook.records[id];
+      const uraMark = prefs.uraClears?.[String(id)] ? '🌙' : '';
       const meta = !isOpen
         ? `🔒 ${STAGE_META[id - 1].title}`
         : rec.finishes > 0
-          ? `👑 ${(rec.bestTicks / 120).toFixed(1)}s`
+          ? `${uraMark}👑 ${(rec.bestTicks / 120).toFixed(1)}s`
           : rec.best > 0
             ? `${rec.best}m`
             : `${m.goal}m`;
-      const numLabel = id === 11 ? '🕳 落下' : id === 10 ? '👑 極限' : id === 9 ? '🌊 策士' : id === 8 ? '💀 地獄' : id === 7 ? '👹 鬼いじわる' : id === 6 ? '😈 いじわる' : id === 5 ? '超激ムズ' : id === 4 ? '🔥 激ムズ' : `STAGE ${id}`;
+      const numLabel = id === 15 ? '🌌 究極' : id === 14 ? '⚡ 電脳' : id === 13 ? '🌋 灼熱' : id === 12 ? '🍣 寿司' : id === 11 ? '🕳 落下' : id === 10 ? '👑 極限' : id === 9 ? '🌊 策士' : id === 8 ? '💀 地獄' : id === 7 ? '👹 鬼いじわる' : id === 6 ? '😈 いじわる' : id === 5 ? '超激ムズ' : id === 4 ? '🔥 激ムズ' : `STAGE ${id}`;
       return `<button class="sk5-stage-tab${id === currentStageId ? ' active' : ''}${id >= 4 ? ' hard-stage' : ''}${isOpen ? '' : ' locked'}" data-stage="${id}" type="button">
         <span class="sk5-stage-num">${numLabel}</span>
         <span class="sk5-stage-city">${m.title}</span>
@@ -935,12 +965,23 @@ async function initShiokazeV5() {
     ui.liteToggle.checked = isLite();
     ui.calmToggle.checked = isCalm();
     ui.leftToggle.checked = Boolean(prefs.leftHanded);
+    if (ui.ghostToggle) ui.ghostToggle.checked = prefs.showGhost !== false;
+    const canUra = Boolean(activeBook && activeBook.records[currentStageId]?.finishes > 0);
+    if (!canUra) isUraMode = false;
+    if (ui.uraBtn) {
+      ui.uraBtn.classList.toggle('ura-on', canUra && isUraMode);
+      ui.uraBtn.classList.toggle('ura-locked', !canUra);
+      ui.uraBtn.textContent = !canUra ? '🔒 表クリアで裏解放' : isUraMode ? '🌙 裏（風鈴0・🐟増量）' : '☀ 表 → 🌙 裏へ切替';
+    }
     ui.tag.textContent = activeBook
       ? `📘 書${activeSlot}・${activeBook.name}${isLite() ? '（軽量）' : ''}`
       : '📘 冒険の書を選んでください';
-    ui.title.textContent = `${meta.title}・${meta.name}`;
-    ui.stageBrief.textContent = meta.brief;
-    ui.goBtn.textContent = `${meta.title}へ出発`;
+    ui.title.textContent = `${isUraMode ? '🌙【裏】' : ''}${meta.title}・${meta.name}`;
+    ui.stageBrief.textContent = isUraMode
+      ? `【🌙 裏ステージ】風鈴0・代わりにおさかな大量配置！横断速度UP・報酬×1.25`
+      : meta.brief;
+    ui.goBtn.textContent = isUraMode ? `🌙 ${meta.title}・裏へ出発` : `${meta.title}へ出発`;
+    ui.goBtn.classList.toggle('ura-mode', isUraMode);
     renderStageBar();
     renderDocks();
   }
@@ -1225,6 +1266,7 @@ async function initShiokazeV5() {
   function enterHome() {
     mode = 'home'; pauseActive = false;
     drop=null;treatMarker.hide();
+    ghostMesh.hide(); activeGhost = null; ghostRec = null;
     soundMixer?.stop();
     ride = null; sim = null; lastView = null; pendingRetryCtx = null;
     pullPointerId = null; steerPointerId = null; currentSteer = 0;
@@ -1254,6 +1296,7 @@ async function initShiokazeV5() {
     }
     mode = 'aim'; pauseActive = false;
     drop=null;treatMarker.hide();
+    ghostMesh.hide(); activeGhost = null; ghostRec = null;
     soundMixer?.stop();
     ride = null; sim = null; lastView = null; pendingRetryCtx = null;
     steerPointerId = null; currentSteer = 0;
@@ -1301,12 +1344,21 @@ async function initShiokazeV5() {
     ride._recordRun = recordRun;
     drop = !IS_QA && recordRun && !customUpgrades && !physicsDriver && activeBook?.care?.snacks<99 ? roll(currentStageId) : null;
     treatMarker.hide();
+    ghostMesh.hide(); activeGhost = null; ghostRec = null;
     const courseWithTreat=withTreat(physicsDriver || c,drop,()=>{
       showToast('おやつを拾ったよ！',1.4);
       playUiTone(990,.09);playUiTone(1320,.1,.07);
     });
     sim = smoothClock(ride, courseWithTreat, onRideEvent);
     lastView = ride;
+    activeGhost = (!IS_QA && recordRun && activeSlot && prefs.showGhost !== false)
+      ? loadGhost(activeSlot, currentStageId, Boolean(ride.ura)) : null;
+    ghostRec = (!IS_QA && recordRun && activeSlot) ? createRecorder() : null;
+    if (ui.ghostGap) {
+      ui.ghostGap.classList.toggle('sk5-hidden', !activeGhost);
+      ui.ghostGap.classList.remove('behind');
+      ui.ghostGap.textContent = '👻 ±0m';
+    }
     art.reset();
     art.signal('launch');
     soundMixer?.signal('launch');
@@ -1507,6 +1559,14 @@ async function initShiokazeV5() {
     const isGoal = r.status === 'goal';
     const earned = prize(r, activeBook?.records?.[currentStageId]);
     const causeMap = {
+      comet:'ほうき星に弾かれた！',ufodisc:'円盤UFOに衝突！',startrain:'銀河鉄道に衝突！',
+      galaxyArch:'銀河門に衝突！',starPillar:'星屑の柱に衝突！',finishGalaxy:'終着駅ゲートに衝突！',
+      cyberbike:'電脳バイクに衝突！',laserdrone:'レーザードローンに衝突！',holotrain:'ホログラム特急に衝突！',
+      cyberArch:'電脳ゲートに衝突！',cyberPillar:'電脳柱に衝突！',finishCyber:'電脳ゴール門に衝突！',
+      fireball:'マグマ火球に焼かれた！',magmacar:'溶岩トロッコに衝突！',lavadragon:'溶岩竜に衝突！',
+      magmaArch:'黒曜石門に衝突！',lavaPillar:'溶岩柱に衝突！',finishMagma:'火山ゴール門に衝突！',
+      tuna:'まぐろ皿にぶつかった！',salmon:'サーモン皿にぶつかった！',tamago:'たまご皿にぶつかった！',shrimp:'特大エビ天皿に衝突！',
+      sushiArch:'暖簾ゲートに衝突！',teacupPillar:'巨大湯呑みに衝突！',soyBottle:'巨大醤油さしに衝突！',finishSushi:'お会計ゴール門に衝突！',
       fall:'奈落へ落下！',drone:'天空ドローンに衝突！',starbird:'星くず鳥に弾かれた！',railbeam:'宙吊り列車に衝突！',
       bridgeArch:'宙橋門に衝突！',voidPillar:'断崖の柱に衝突！',finishBridge:'宙橋ゴール門に衝突！',
       cloud:'雷雲に打たれた！',griffin:'風見鳥に弾かれた！',balloon:'飛行船玉に衝突！',airship:'天空戦艦に衝突！',
@@ -1533,12 +1593,32 @@ async function initShiokazeV5() {
       coast: '雪原で失速'
     };
     const dispDist = formatDistance(r.d, meta.goal, isGoal);
+    const titlePrefix = r.ura ? '🌙【裏】' : '';
     if (isGoal) {
-      ui.resHead.textContent = `${meta.title} ゴール！`;
-      ui.resSub.textContent = `${(r.tick / 120).toFixed(2)} 秒 ・ 風鈴 🔔${r.bells} ・ 拾った数 ${r.fish}`;
+      ui.resHead.textContent = `${titlePrefix}${meta.title} ゴール！`;
+      ui.resSub.textContent = `${(r.tick / 120).toFixed(2)} 秒 ・ ${r.ura ? '🌙裏(風鈴0)' : `風鈴 🔔${r.bells}`} ・ 拾った数 ${r.fish}`;
     } else {
       ui.resHead.textContent = `${dispDist} m / ${meta.goal} m`;
-      ui.resSub.textContent = `${meta.title}：${causeMap[r.cause] || '停止'}`;
+      ui.resSub.textContent = `${titlePrefix}${meta.title}：${causeMap[r.cause] || '停止'}`;
+    }
+
+    // 最高記録ゴースト更新＆裏ステージ完走記録
+    let ghostUpdated = false;
+    if (ghostRec && activeSlot && r._recordRun) {
+      ghostUpdated = saveBestGhost(activeSlot, currentStageId, Boolean(r.ura), ghostRec.finish(r));
+      ghostRec = null;
+    }
+    if (r.ura && isGoal && r._recordRun) {
+      const k = String(currentStageId);
+      const prevU = prefs.uraClears?.[k];
+      updatePrefs({
+        uraClears: {
+          [k]: {
+            clears: (prevU?.clears || 0) + 1,
+            bestTicks: prevU?.bestTicks ? Math.min(prevU.bestTicks, r.tick) : r.tick
+          }
+        }
+      });
     }
 
     if (isGoal && prevBestTicks > 0 && r.tick < prevBestTicks) {
@@ -1554,16 +1634,44 @@ async function initShiokazeV5() {
 
     // 今回の獲得分（強化購入後も +XX のまま維持）
     const spec = stageRewardSpec(currentStageId);
-    const payMult = Math.min(2.7, r.s?.pay ?? 1);
-    const clearCoins = isGoal ? Math.round(spec.clearBonus * payMult) : 0;
+    const payMult = Math.min(3.6, r.s?.pay ?? 1);
+    const clearCoins = isGoal ? Math.round(spec.clearBonus * payMult * (r.ura ? 1.25 : 1)) : 0;
     let rew = `<span class="sk5-rchip"><img src="assets/item_fish.webp" alt="おさかな" />今回 ＋${earned.coins.toLocaleString('ja-JP')}</span>`;
+    if (r.ura) rew += `<span class="sk5-rchip">🌙 裏ボーナス ×1.25</span>`;
     if (isGoal) rew += `<span class="sk5-rchip">🏆 クリア報酬 ＋${clearCoins.toLocaleString('ja-JP')}</span>`;
+    if (ghostUpdated) rew += `<span class="sk5-rchip">👻 最高ゴースト更新</span>`;
     if (earned.diamonds > 0) rew += `<span class="sk5-rchip"><img src="assets/item_diamond.webp" alt="" />${isGoal ? '完走' : '初の風鈴3個'} ＋${earned.diamonds}</span>`;
     if (r.bells > 0) rew += `<span class="sk5-rchip">🔔 ${r.bells}</span>`;
     if (r.fish > 0) rew += `<span class="sk5-rchip"><img src="assets/item_fish.webp" alt="" />拾った ${r.fish}匹（1匹×${spec.fishUnit}）</span>`;
     ui.resRew.innerHTML = rew;
 
     const hints = {
+      comet:'ほうき星は速いよ！通り過ぎた背後を狙って星屑レールを走ろう',
+      ufodisc:'円盤UFOは横幅が広いよ。早めに逆側へ進路を切ろう',
+      startrain:'銀河鉄道はジャンプ台で飛び越えるか、広い切れ目を狙おう',
+      galaxyArch:'シアン矢印の間が通り道。次の星間ジャンプ台も先読みしよう',
+      starPillar:'浮島中央の星屑柱！左右どちらのレールへ行くか早めに決めよう',
+      finishGalaxy:'最後の一本レールを抜ければ銀河鉄道の終着駅ゴール！',
+      cyberbike:'電脳バイクは高速！氷ブースト帯の曲がり遅れに注意しよう',
+      laserdrone:'レーザードローンの背後へ滑り込むと次のカーブが楽になるよ',
+      holotrain:'ホログラム特急は赤いジャンプ台で一気に飛び越えよう',
+      cyberArch:'ネオン矢印の間をまっすぐ抜けよう',
+      cyberPillar:'中央の電脳柱に注意！左右へ早めに切ろう',
+      finishCyber:'最後の電脳高速を抜けてゴールへ飛び込もう！',
+      fireball:'マグマ火球は動きが速いよ！レーダーで隙間のタイミングを合わせよう',
+      magmacar:'溶岩トロッコの後ろへ切れ込むと橋から落ちにくいよ',
+      lavadragon:'溶岩竜はジャンプ台で飛び越えるのが最も安全！',
+      magmaArch:'光る矢印の間をまっすぐ抜けて黒曜石の橋へ入ろう',
+      lavaPillar:'中央の溶岩柱を避けて左右のツイン橋へ入ろう',
+      finishMagma:'最後の溶岩渓谷を飛び越えればゴールは目の前！',
+      tuna:'まぐろ皿の後ろへ滑り込もう！わさび氷の滑りすぎに注意',
+      salmon:'サーモン皿は回転しながら横切るよ。早めに逆側へ避けよう',
+      tamago:'たまご皿の後ろを抜けて次のレーンへ合わせよう',
+      shrimp:'特大エビ天皿は長いよ！赤いジャンプ台で一気に飛び越えよう',
+      sushiArch:'暖簾のあいだ（シアン矢印）が通り道だよ',
+      teacupPillar:'巨大な湯呑み！左右の回転レーンへ向かって早めに避けよう',
+      soyBottle:'巨大な醤油さし！左右へかわして次のカウンターへ',
+      finishSushi:'最後のお会計レーンを駆け抜けてゴールしよう！',
       fall:'光る橋のフチ（シアン＆黄色）と、大渓谷の赤いジャンプ台をしっかり先読みして進路を合わせよう！',
       drone:'天空ドローンは橋を横切るよ。通り過ぎた背後へタイミングよく抜けよう',
       starbird:'星くず鳥の背後へ入ると次のカーブも落ちにくいよ',
@@ -1830,6 +1938,20 @@ async function initShiokazeV5() {
     });
   };
 
+  if (ui.uraBtn) {
+    ui.uraBtn.onclick = async (e) => {
+      e.stopPropagation();
+      if (!activeBook || !(activeBook.records[currentStageId]?.finishes > 0)) {
+        showToast('🔒 表ステージを完走すると「裏ステージ」が開放されます', 1.8);
+        return;
+      }
+      unlockAudio(); playUiTone(isUraMode ? 520 : 840, 0.08);
+      isUraMode = !isUraMode;
+      await prepareStage(currentStageId);
+      showToast(isUraMode ? '🌙 裏ステージに切替（風鈴0・おさかな増量・報酬×1.25）' : '☀ 表ステージに戻しました', 1.8);
+    };
+  }
+
   ui.liteQuickBtn.onclick = async (e) => {
     e.stopPropagation();
     if (URL_LITE !== null) {
@@ -1926,6 +2048,7 @@ async function initShiokazeV5() {
   ui.liteToggle.onchange = async () => { updatePrefs({ liteMode: ui.liteToggle.checked }); await applyGraphicsQualityChange(); };
   ui.calmToggle.onchange = async () => { updatePrefs({ calmMode: ui.calmToggle.checked }); await applyGraphicsQualityChange(); };
   ui.leftToggle.onchange = () => { updatePrefs({ leftHanded: ui.leftToggle.checked }); syncHud(); };
+  if (ui.ghostToggle) ui.ghostToggle.onchange = () => { updatePrefs({ showGhost: ui.ghostToggle.checked }); syncHud(); };
 
   ui.loadRetryBtn.onclick = async () => {
     ui.loadTitle.textContent = '北の雪旅 v5 を読み込み中…';
@@ -1976,6 +2099,16 @@ async function initShiokazeV5() {
 
       const c = getCourse(currentStageId);
       treatMarker.update(drop,ride,c,isCalm());
+      ghostRec?.record(ride);
+      if (activeGhost) {
+        const gs = sampleGhost(activeGhost, v.tick);
+        ghostMesh.update(gs, v.seconds);
+        if (gs && ui.ghostGap) {
+          const diff = Math.round(v.d - gs.d);
+          ui.ghostGap.textContent = diff >= 0 ? `👻 +${diff}m 先行` : `👻 ${diff}m 追走`;
+          ui.ghostGap.classList.toggle('behind', diff < 0);
+        }
+      }
       const stretch = releasePull * Math.max(0, 1 - v.d / 2.6) ** 2;
       rider.update(v, { pull: stretch, time: v.seconds, impact: landImpact });
       if (stretch > 0) {

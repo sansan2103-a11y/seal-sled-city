@@ -1,5 +1,5 @@
 import {combine} from './batch.mjs'
-import {groundArt,sky} from './northSurface.mjs?v=10'
+import {groundArt,sky} from './northSurface.mjs?v=11'
 import {fair,parade} from './luna.mjs'
 import {clockwork,clockTraffic} from './clocktower.mjs'
 import {palace,palaceTraffic} from './mirrorpalace.mjs'
@@ -7,6 +7,8 @@ import {castle,castleTraffic} from './ninjacastle.mjs'
 import {abyssWorld,abyssTraffic} from './abyss.mjs'
 import {skyWorld,skyTraffic} from './skycastle.mjs'
 import {bridgeWorld,bridgeTraffic} from './skybridge.mjs'
+import {sushiWorld,sushiTraffic} from './sushi.mjs'
+import {themedWorld,themedTraffic,themedFog} from './themes.mjs'
 import {town} from './town.mjs'
 import {crossings} from './crossings.mjs'
 import {disposeModel} from '../core/visuals.mjs'
@@ -14,13 +16,14 @@ import {followCamera} from '../core/smooth.mjs?v=10'
 import {effects} from './motion.mjs?v=10'
 export function north(T,scene,camera,course,{lite=false,reduced=false}={}){
  const {ground,features}=course,night=course.theme==='night'
- const park=course.id===5,clock=course.id===6,mirror=course.id===7,ninja=course.id===8,abyss=course.id===9,skyId=course.id===10,bridgeId=course.id===11
+ const park=course.id===5,clock=course.id===6,mirror=course.id===7,ninja=course.id===8,abyss=course.id===9,skyId=course.id===10,bridgeId=course.id===11,sushiId=course.id===12,themedId=course.id>=13
  const manorFog=new T.Color(0x201738),belfryFog=new T.Color(0x2d1e17),hallFog=new T.Color(0x161b3d),keepFog=new T.Color(0x1b1224),trenchFog=new T.Color(0x091933),stormFog=new T.Color(0x241d40),voidFog=new T.Color(0x080d22)
- const fog=park?0x635997:clock?0xe3a87e:mirror?0x3e5596:ninja?0x35254d:abyss?0x164266:skyId?0xe89c86:bridgeId?0x121d42:night?0x7b92d4:0xffc7aa
+ const baseFog=park?0x635997:clock?0xe3a87e:mirror?0x3e5596:ninja?0x35254d:abyss?0x164266:skyId?0xe89c86:bridgeId?0x121d42:sushiId?0xf5cfa0:themedId?themedFog(course.id):night?0x7b92d4:0xffc7aa
+ const fog=course.isUra?new T.Color(baseFog).lerp(new T.Color(0x1a1038),.38).getHex():baseFog
  const node=new T.Group(),floor=groundArt(T,lite,course,fog)
- const city=park?fair(T,lite,course,reduced):clock?clockwork(T,lite,course,reduced):mirror?palace(T,lite,course,reduced):ninja?castle(T,lite,course,reduced):abyss?abyssWorld(T,lite,course,reduced):skyId?skyWorld(T,lite,course,reduced):bridgeId?bridgeWorld(T,lite,course,reduced):town(T,lite,course)
- const dome=sky(T,night)
- const train=park?parade(T,course,lite,reduced):clock?clockTraffic(T,course,lite,reduced):mirror?palaceTraffic(T,course,lite,reduced):ninja?castleTraffic(T,course,lite,reduced):abyss?abyssTraffic(T,course,lite,reduced):skyId?skyTraffic(T,course,lite,reduced):bridgeId?bridgeTraffic(T,course,lite,reduced):crossings(T,course)
+ const city=park?fair(T,lite,course,reduced):clock?clockwork(T,lite,course,reduced):mirror?palace(T,lite,course,reduced):ninja?castle(T,lite,course,reduced):abyss?abyssWorld(T,lite,course,reduced):skyId?skyWorld(T,lite,course,reduced):bridgeId?bridgeWorld(T,lite,course,reduced):sushiId?sushiWorld(T,lite,course,reduced):themedId?themedWorld(T,lite,course,reduced):town(T,lite,course)
+ const dome=sky(T,night||course.isUra)
+ const train=park?parade(T,course,lite,reduced):clock?clockTraffic(T,course,lite,reduced):mirror?palaceTraffic(T,course,lite,reduced):ninja?castleTraffic(T,course,lite,reduced):abyss?abyssTraffic(T,course,lite,reduced):skyId?skyTraffic(T,course,lite,reduced):bridgeId?bridgeTraffic(T,course,lite,reduced):sushiId?sushiTraffic(T,course,lite,reduced):themedId?themedTraffic(T,course,lite,reduced):crossings(T,course)
  const follow=followCamera(T,camera,ground),flow=effects(T,lite,reduced,ground)
  const old={fog:scene.fog,bg:scene.background,far:camera.far,fov:camera.fov}
  scene.fog=new T.Fog(fog,lite?56:48,lite?318:329)

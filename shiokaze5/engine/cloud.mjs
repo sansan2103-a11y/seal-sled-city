@@ -6,7 +6,7 @@ import {
   cities, check,
   BOOK_SLOTS, BOOK_KEY_PREFIX, PREFS_KEY,
   defaultPrefs, loadPrefs, savePrefs, inspectAllSlots
-} from '../store.mjs?v=10';
+} from '../store.mjs?v=11';
 
 export const CLOUD_SCHEMA = 1;
 export const CLOUD_FLAG_KEY = 'seal_sled_city_cloud_linked_v1';
@@ -17,6 +17,19 @@ const PARTNER_KEY_PREFIX = 'seal_sled_city_north5_partner_v1_';
 const isPlainObj = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 const slotKey = (slot) => String(slot);
 
+function sanitizeUraClears(raw) {
+  const out = {};
+  if (!isPlainObj(raw)) return out;
+  for (const [k, v] of Object.entries(raw)) {
+    const id = Number(k);
+    if (!Number.isInteger(id) || id < 1 || id > 200 || !isPlainObj(v)) continue;
+    const clears = Number.isSafeInteger(v.clears) && v.clears > 0 ? v.clears : 0;
+    const bestTicks = Number.isSafeInteger(v.bestTicks) && v.bestTicks > 0 ? v.bestTicks : 0;
+    if (clears > 0 && bestTicks > 0) out[String(id)] = { clears, bestTicks };
+  }
+  return out;
+}
+
 function sanitizePrefs(raw) {
   const base = defaultPrefs();
   if (!isPlainObj(raw)) return base;
@@ -26,13 +39,15 @@ function sanitizePrefs(raw) {
     liteMode: Boolean(raw.liteMode),
     calmMode: Boolean(raw.calmMode),
     charMode: raw.charMode === 'adventure' ? 'adventure' : 'bare',
+    showGhost: raw.showGhost !== false,
     cosmeticTier: {
       sled: Number.isInteger(raw.cosmeticTier?.sled) ? raw.cosmeticTier.sled : null,
       rocket: Number.isInteger(raw.cosmeticTier?.rocket) ? raw.cosmeticTier.rocket : null,
       slingshot: Number.isInteger(raw.cosmeticTier?.slingshot) ? raw.cosmeticTier.slingshot : null
     },
     seenIntroTip: Boolean(raw.seenIntroTip),
-    lastSlot: [1, 2, 3].includes(raw.lastSlot) ? raw.lastSlot : null
+    lastSlot: [1, 2, 3].includes(raw.lastSlot) ? raw.lastSlot : null,
+    uraClears: sanitizeUraClears(raw.uraClears)
   };
 }
 

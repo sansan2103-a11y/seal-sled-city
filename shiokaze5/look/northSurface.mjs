@@ -81,7 +81,7 @@ varying vec3 P,N;
 uniform sampler2D atlas,grain,voidMap;
 uniform vec3 sled;
 uniform vec3 haze;
-uniform float farFog,lengthM,night,amusement,clocktower,mirrorpalace,ninjacastle,abysszone,skyzone,bridgezone,hasVoid;
+uniform float farFog,lengthM,night,amusement,clocktower,mirrorpalace,ninjacastle,abysszone,skyzone,stageStyle,hasVoid,uraMode;
 void main(){
  vec2 p=vec2(P.x,-P.z);
  float dst=distance(P,cameraPosition);
@@ -184,10 +184,49 @@ void main(){
  floorTone=mix(floorTone,col,ice*.76);
  col=mix(col,floorTone*(1.-.65*sh),inside);
  }
- if(bridgezone>.5){
+ if(stageStyle>10.5&&stageStyle<11.5){
   float stripe=step(.5,fract((p.y+p.x)*.25));
   vec3 edgeCol=mix(vec3(.12,.92,1.),vec3(1.,.74,.16),stripe);
   col=mix(col,edgeCol,cliffEdge*.92);
+ }else if(stageStyle>11.5&&stageStyle<12.5){
+  // Stage 12 回転寿司: 檜カウンター木目＋銀コンベア帯＋わさび氷＋朱漆エッジ
+  float slat=smoothstep(.82,.95,abs(sin(p.y*1.25)));
+  vec3 hinoki=mix(vec3(.86,.69,.46),vec3(.76,.58,.36),banks)+.05*slat;
+  float beltTrack=smoothstep(.75,.95,cos(p.x*.52));
+  vec3 belt=mix(hinoki,vec3(.52,.58,.64)+.14*slat,beltTrack*.48);
+  vec3 wasabi=mix(vec3(.32,.86,.44),vec3(.74,1.,.58),banks);
+  vec3 deck=mix(belt,wasabi,ice*.82);
+  deck=mix(deck,vec3(.96,.72,.66),deep*.72);
+  col=mix(deck*(1.-.55*sh),haze,smoothstep(44.,farFog,dst)*.94);
+  float stripe=step(.5,fract((p.y+p.x)*.26));
+  col=mix(col,mix(vec3(.92,.20,.16),vec3(1.,.86,.42),stripe),cliffEdge*.94);
+ }else if(stageStyle>12.5&&stageStyle<13.5){
+  // Stage 13 溶岩マグマ渓谷: 黒曜石デッキ＋溶岩オレンジ警告エッジ
+  vec3 obsidian=mix(vec3(.14,.10,.13),vec3(.24,.15,.14),banks)+.14*vec3(1.,.36,.08)*pow(max(0.,a.b),3.);
+  vec3 deck=mix(obsidian,mix(vec3(.98,.48,.12),vec3(1.,.88,.34),banks),ice*.75);
+  col=mix(deck*(1.-.6*sh),haze,smoothstep(40.,farFog,dst)*.95);
+  float pulse=.65+.35*sin(p.y*.35);
+  col=mix(col,mix(vec3(1.,.24,.04),vec3(1.,.82,.18),pulse),cliffEdge*.96);
+ }else if(stageStyle>13.5&&stageStyle<14.5){
+  // Stage 14 サイバー電脳高速: 暗黒グリッド＋ネオンシアン＆マゼンタライン
+  float gx=1.-smoothstep(.04,.11,abs(fract(p.x*.25)-.5));
+  float gz=1.-smoothstep(.04,.11,abs(fract(p.y*.14)-.5));
+  vec3 gridDeck=vec3(.05,.07,.16)+vec3(.06,.78,.96)*gx*.45+vec3(.96,.18,.78)*gz*.38;
+  gridDeck=mix(gridDeck,vec3(.22,.96,1.),ice*.72);
+  col=mix(gridDeck*(1.-.52*sh),haze,smoothstep(42.,farFog,dst)*.95);
+  float stripe=step(.5,fract((p.y-p.x)*.28));
+  col=mix(col,mix(vec3(1.,.16,.78),vec3(.16,.98,1.),stripe),cliffEdge*.95);
+ }else if(stageStyle>14.5){
+  // Stage 15 銀河鉄道: 星屑クリスタル軌道＋黄金レール＋星光エッジ
+  float railLine=1.-smoothstep(.04,.13,abs(fract(p.x*.22)-.5));
+  vec3 starDeck=mix(vec3(.08,.09,.24),vec3(.18,.12,.34),banks)+vec3(1.,.84,.36)*railLine*.52+spark*.8;
+  starDeck=mix(starDeck,vec3(.48,.92,1.),ice*.78);
+  col=mix(starDeck*(1.-.52*sh),haze,smoothstep(42.,farFog,dst)*.95);
+  float stripe=step(.5,fract((p.y+p.x)*.22));
+  col=mix(col,mix(vec3(1.,.84,.30),vec3(.45,.94,1.),stripe),cliffEdge*.95);
+ }
+ if(uraMode>.5){
+  col=mix(col,col*vec3(.78,.72,1.12)+vec3(.04,.01,.09),.32);
  }
  gl_FragColor=vec4(col,1.);
  #include <colorspace_fragment>
@@ -197,7 +236,7 @@ export function groundArt(T,lite,course,fog){
  const grain=frost(T,lite?256:512),mask=atlas(T,lite?2:Math.min(4,Math.floor(4096/(goal+56))),course)
  const hasVoid=Boolean(course.bridges?.length)
  const vmap=voidTex(T,course)
- const uniforms={amusement:{value:course.id===5?1:0},clocktower:{value:course.id===6?1:0},mirrorpalace:{value:course.id===7?1:0},ninjacastle:{value:course.id===8?1:0},abysszone:{value:course.id===9?1:0},skyzone:{value:course.id===10?1:0},bridgezone:{value:course.id===11?1:0},hasVoid:{value:hasVoid?1:0},voidMap:{value:vmap},lengthM:{value:goal+56},night:{value:course.theme==="night"?1:0},atlas:{value:mask},grain:{value:grain},sled:{value:new T.Vector3()},haze:{value:new T.Color(fog)},farFog:{value:lite?255:302}}
+ const uniforms={amusement:{value:course.id===5?1:0},clocktower:{value:course.id===6?1:0},mirrorpalace:{value:course.id===7?1:0},ninjacastle:{value:course.id===8?1:0},abysszone:{value:course.id===9?1:0},skyzone:{value:course.id===10?1:0},stageStyle:{value:course.id>=11?course.id:0},hasVoid:{value:hasVoid?1:0},uraMode:{value:course.isUra?1:0},voidMap:{value:vmap},lengthM:{value:goal+56},night:{value:course.theme==="night"?1:0},atlas:{value:mask},grain:{value:grain},sled:{value:new T.Vector3()},haze:{value:new T.Color(fog)},farFog:{value:lite?255:302}}
  const material=new T.ShaderMaterial({uniforms,vertexShader:vert,fragmentShader:frag})
  const group=new T.Group()
  for(let d=-20;d<(goal+36);d+=48){

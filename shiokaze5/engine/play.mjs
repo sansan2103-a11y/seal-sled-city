@@ -1,4 +1,4 @@
-import {contact} from './course.mjs?v=10'
+import {contact} from './course.mjs?v=11'
 import {clip} from '../core/map.mjs'
 export const DT=1/120
 const level=n=>clip(Math.floor(Number(n)||1),1,100)
@@ -9,7 +9,7 @@ export function stats(u={}) {
     launch:20+14*gain(u.slingshot,10)+5.4*extra(u.slingshot),
     drag:1.72-1.08*gain(u.sled,10)-.21*extra(u.sled),
     boost:96+112*gain(u.rocket,6)+84*extra(u.rocket),
-    pay:1+1.2*gain(u.income,10)+.96*extra(u.income)
+    pay:1+1.85*gain(u.income,16)+1.65*extra(u.income)
   }
 }
 
