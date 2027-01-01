@@ -18,6 +18,7 @@ import { cost, prize } from './core/rewards.mjs';
 import { loadSling, rocketNames, slingNames, tierFor } from './core/visuals.mjs';
 import lunaStage from './stages/luna.mjs'
 import {releaseHint} from './ui/release.mjs'
+import { installCloudSync } from './ui/cloud.mjs';
 import { stage as loadNorthStage } from './stages/index.mjs';
 import { advice } from './engine/course.mjs';
 import { winter } from './look/index.mjs';
@@ -225,6 +226,7 @@ function mountDOM() {
                 <div style="font-size:11px;color:#3d5e73;font-weight:700;">横浜→函館→札幌→旭川→遊園地｜育成・装備・財布は全都市共通</div>
               </div>
             </div>
+            <div id="sk5BooksCloudHost"></div>
             <div id="sk5BooksList"></div>
             <div class="sk5-actions" id="sk5BooksFooter">
               <button class="sk5-btn sk5-btn-sec sk5-hidden" id="sk5BooksCloseBtn" type="button">とじる</button>
@@ -270,6 +272,7 @@ function mountDOM() {
             <label class="sk5-setting"><span>軽量描画モード（Lite・遠景LOD維持）</span><input type="checkbox" id="sk5LiteToggle" /></label>
             <label class="sk5-setting"><span>演出控えめ（Calm・画角変化停止）</span><input type="checkbox" id="sk5CalmToggle" /></label>
             <label class="sk5-setting"><span>ロケットボタンを左に配置</span><input type="checkbox" id="sk5LeftToggle" /></label>
+            <div id="sk5SettingsCloudHost" style="margin-top:8px;"></div>
             <p class="sk5-note">試作v5は <code>seal_sled_city_north5_book_1〜3</code> に独立保存されます。通常版やv2〜v4の記録は書き換えません。</p>
             <div class="sk5-actions" style="margin-top:10px;">
               <button class="sk5-btn sk5-btn-sec" id="sk5BackV4Btn" type="button" style="font-size:11px;">v4へ</button>
@@ -405,6 +408,7 @@ async function initShiokazeV5() {
     resHomeBtn: document.getElementById('sk5ResHomeBtn'),
 
     booksModal: document.getElementById('sk5BooksModal'),
+    booksCloudHost: document.getElementById('sk5BooksCloudHost'),
     booksList: document.getElementById('sk5BooksList'),
     booksCloseBtn: document.getElementById('sk5BooksCloseBtn'),
 
@@ -421,6 +425,7 @@ async function initShiokazeV5() {
     zukanCloseBtn: document.getElementById('sk5ZukanCloseBtn'),
 
     settingsModal: document.getElementById('sk5SettingsModal'),
+    settingsCloudHost: document.getElementById('sk5SettingsCloudHost'),
     liteToggle: document.getElementById('sk5LiteToggle'),
     calmToggle: document.getElementById('sk5CalmToggle'),
     leftToggle: document.getElementById('sk5LeftToggle'),
@@ -462,6 +467,7 @@ async function initShiokazeV5() {
 
   const gltfLoader = new GLTFLoader();
   let prefs = loadPrefs();
+  let cloudSync = null;
   function updatePrefs(patch) {
     prefs = {
       ...prefs,
@@ -469,6 +475,7 @@ async function initShiokazeV5() {
       cosmeticTier: patch.cosmeticTier ? { ...prefs.cosmeticTier, ...patch.cosmeticTier } : prefs.cosmeticTier
     };
     savePrefs(prefs);
+    cloudSync?.scheduleUpload();
   }
   function isLite() { return URL_LITE !== null ? URL_LITE : Boolean(prefs.liteMode); }
   function isCalm() { return URL_CALM !== null ? URL_CALM : (PREFERS_REDUCED || Boolean(prefs.calmMode)); }
@@ -617,7 +624,7 @@ async function initShiokazeV5() {
         previous?.dispose();
       }});
       if (!ok) throw Error('相棒をもう一度選んでください。');
-      if (persist) { warmStage(stage); playUiTone(780, .08); }
+      if (persist) { warmStage(stage); playUiTone(780, .08); cloudSync?.scheduleUpload(); }
     } catch (err) {
       if (/^(相棒を保存|冒険の書を開き直して)/.test(err?.message)) throw err;
       throw Error('相棒を読み込めません。もう一度お試しください。');
@@ -763,7 +770,7 @@ async function initShiokazeV5() {
       const book=activeBook, slot=activeSlot
       const next=await changeBook(slot,book,{type:'care',action,id:partner})
       if(activeSlot!==slot||activeBook!==book)throw Error('冒険の書を開き直してください')
-      activeBook=next;syncHud()
+      activeBook=next;syncHud();cloudSync?.scheduleUpload()
     },
     calm:()=>isCalm()||matchMedia('(prefers-reduced-motion: reduce)').matches,
     grumble:()=>{unlockAudio();playUiTone(320,.08);playUiTone(215,.13,.085)},
@@ -872,6 +879,7 @@ async function initShiokazeV5() {
       if (newLv <= 50 && (newLv - 1) % 5 === 0 && newLv > 1) {
         showToast(`✨ ${meta.label} 3D進化！`);
       }
+      cloudSync?.scheduleUpload();
     } catch (err) {
       // 保存失敗時に成功したような残高へ更新しない
       showAlert(err?.message || '強化の保存に失敗しました。冒険の書から開き直してください。', '冒険の書', () => openBooksModal(false));
@@ -966,6 +974,7 @@ async function initShiokazeV5() {
       const created = await changeBook(slot, null, { type: 'create', name });
       closeBookActModal();
       await selectBook(slot, created);
+      cloudSync?.scheduleUpload();
       showToast(`📘 「${created.name}」を作成しました`);
     };
     ui.bookActModal.classList.remove('sk5-hidden');
@@ -1011,6 +1020,7 @@ async function initShiokazeV5() {
       const restored = await changeBook(slot, null, { type: 'restore', data: adapted });
       closeBookActModal();
       await selectBook(slot, restored);
+      cloudSync?.scheduleUpload();
       showToast(`📘 既存データを書${slot}へコピーしました`);
     };
     ui.bookActModal.classList.remove('sk5-hidden');
@@ -1037,6 +1047,7 @@ async function initShiokazeV5() {
       const restored = await changeBook(slot, null, { type: 'restore', data: parsed.data });
       closeBookActModal();
       await selectBook(slot, restored);
+      cloudSync?.scheduleUpload();
       showToast(`📘 「${restored.name}」を復元しました`);
     };
     ui.bookActModal.classList.remove('sk5-hidden');
@@ -1061,6 +1072,7 @@ async function initShiokazeV5() {
       closeBookActModal();
       renderBooksList();
       syncHud();
+      cloudSync?.scheduleUpload();
       showToast(`冒険の書 ${slot} を消去しました`);
     };
     ui.bookActModal.classList.remove('sk5-hidden');
@@ -1424,6 +1436,7 @@ async function initShiokazeV5() {
         ui.resUnlock.classList.remove('sk5-hidden');
       }
       syncHud();
+      cloudSync?.scheduleUpload();
     } catch (err) {
       // 保存失敗時に成功したような残高へ更新しない（pendingRetryCtx を保持し再試行可能に）
       resWallet.render(activeBook);
@@ -1534,13 +1547,36 @@ async function initShiokazeV5() {
   function cancelSteer() { steerPointerId = null; currentSteer = 0; }
 
   function anyModalOpen() {
-    return care.open || switching || picker.open || !ui.booksModal.classList.contains('sk5-hidden') ||
+    return care.open || switching || picker.open || Boolean(cloudSync?.open) || !ui.booksModal.classList.contains('sk5-hidden') ||
       !ui.bookActModal.classList.contains('sk5-hidden') ||
       !ui.settingsModal.classList.contains('sk5-hidden') ||
       !ui.zukanModal.classList.contains('sk5-hidden') ||
       !ui.resModal.classList.contains('sk5-hidden') ||
       !ui.pauseModal.classList.contains('sk5-hidden');
   }
+
+  cloudSync = installCloudSync({
+    hosts: [ui.booksCloudHost, ui.settingsCloudHost],
+    modalRoot: stageEl,
+    onToast: (msg, dur = 1.9) => showToast(msg, dur),
+    onRestored: async (res) => {
+      prefs = loadPrefs();
+      ui.settingsModal.classList.add('sk5-hidden');
+      renderBooksList();
+      if (res.activeSlot) {
+        const b = readBook(res.activeSlot);
+        if (b) {
+          await selectBook(res.activeSlot, b);
+          return;
+        }
+      }
+      activeSlot = null;
+      activeBook = null;
+      resWallet.render(null);
+      syncHud();
+      openBooksModal(false);
+    }
+  });
 
   canvas.addEventListener('pointerdown', (e) => {
     if (pauseActive || !rider || !sling || anyModalOpen()) return;
