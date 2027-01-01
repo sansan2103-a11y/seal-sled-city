@@ -1,7 +1,7 @@
 // Pure reference rules for the side course. Storage and migration are UI concerns.
 // Use the saved upgrade levels unchanged. The trial must never write the live v1 key.
 const kinds=['slingshot','sled','income','rocket']
-import {cost,prize} from './balance.mjs'
+import {cost,prize} from './balance.mjs?v=9'
 export {cost,prize}
 // Input is the trial record, never a live-save object. Revisions are optimistic checks,
 // not cross-tab locking. Store the entire next record in a single serialized write.

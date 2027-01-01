@@ -1,5 +1,5 @@
 // Trial economy for Shiokaze v5. LV is the level BEFORE a purchase.
-// Keep internal currency fields for compatibility with existing adventure books.
+// Supports Lv.1–100 (Lv.1–50 unchanged; Lv.51–100 gentle prestige progression).
 const prices = Object.freeze([
   0,
   30,50,100,130,200,
@@ -13,13 +13,22 @@ const prices = Object.freeze([
   2670,2760,2850,2940,3180,
   3200,3300,3400,3500
 ])
+export const MAX_EQUIP_LEVEL = 100
 export function cost(key,lv) {
-  if(!['slingshot','sled','income','rocket'].includes(key)||!Number.isSafeInteger(lv)||lv<1)
+  if(!['slingshot','sled','rocket','income'].includes(key)||!Number.isSafeInteger(lv)||lv<1)
     throw Error('invalid upgrade')
-  if(lv>=50)return Infinity
-  if(key==='rocket')return Math.ceil(lv/3)+Number(lv>=3)
-  if(key==='income')return Math.round(28*(1+.34*(lv-1)+.036*(lv-1)**2))
-  return prices[lv]
+  if(lv>=MAX_EQUIP_LEVEL)return Infinity
+  if(key==='rocket'){
+    if(lv<=49)return Math.ceil(lv/3)+Number(lv>=3)
+    return 18+Math.ceil((lv-49)/3)
+  }
+  if(key==='income'){
+    if(lv<=49)return Math.round(28*(1+.34*(lv-1)+.036*(lv-1)**2))
+    const base49=Math.round(28*(1+.34*48+.036*48*48))
+    return base49+(lv-49)*125+Math.floor((lv-50)/5)*120
+  }
+  if(lv<=49)return prices[lv]
+  return 3500+(lv-49)*105+Math.floor((lv-50)/5)*140
 }
 export function prize(r,previous) {
   if(!['goal','stop'].includes(r.status))throw Error('unfinished')
@@ -28,7 +37,7 @@ export function prize(r,previous) {
   const participation=Math.min(18,Math.floor(r.d*.06))
   const base=participation+Math.floor(r.d*.085)+r.fish*7+r.bells*2+(goal?32:0)
   // Prevent unreviewed longer stages or multiplier increases from flooding a shared wallet.
-  const coins=Math.round(Math.min(260,base)*Math.min(2.2,r.s.pay))
+  const coins=Math.round(Math.min(260,base)*Math.min(2.7,r.s.pay))
   // First 3 bells in a city and finish on the same ride = one gem total.
   // No history means no bonus. Do not alter the book format.
   const crossed=Number.isSafeInteger(previous?.bestBells)&&previous.bestBells<3&&r.bells>=3

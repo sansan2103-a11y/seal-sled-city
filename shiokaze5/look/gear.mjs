@@ -1,7 +1,11 @@
 // Attach both elastic bands to the same two points of the moving cradle.
 // Coordinates are world metres. The stand stays in its original place on release.
 export function mount(T,rider,sling){
- const geo=new T.CylinderGeometry(.044,.044,1,9),mat=new T.MeshStandardMaterial({color:0xbd3827})
+ const geo=new T.CylinderGeometry(.044,.044,1,9)
+ const mat=new T.MeshStandardMaterial({
+  color:sling.bandColor??0xbd3827,
+  ...(sling.bandColor?{emissive:sling.bandColor,emissiveIntensity:.35}:{})
+ })
  const bands=sling.anchors.map(()=>{const o=new T.Mesh(geo,mat);sling.node.add(o);return o})
  const a=new T.Vector3(),b=new T.Vector3(),axis=new T.Vector3(0,1,0)
  function update(v,pull=0,aim=0,idle=false){

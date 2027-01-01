@@ -8,7 +8,7 @@ import hakodate from './hakodate.mjs'
 import sapporo from './sapporo.mjs'
 import asahikawa from './asahikawa.mjs'
 import {course} from '../engine/course.mjs'
-import {createRide} from '../engine/play.mjs'
+import {createRide} from '../engine/play.mjs?v=9'
 export const catalog=[hakodate,sapporo,asahikawa,luna,clocktower,mirrorpalace,ninjacastle,abyss,skycastle]
 export function stage(id){
  const data=catalog.find(s=>s.id===Number(id))

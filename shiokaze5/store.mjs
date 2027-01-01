@@ -2,7 +2,7 @@
 // 冒険の書3枠は engine/books.mjs（seal_sled_city_north5_book_1〜3）をそのまま使用。
 // 既存の通常版・v2・v3・v4セーブは一切書き換えず、ユーザーが明示選択した場合のみ厳密検証付きで空き枠へコピーする。
 
-import { cities, check, readBook, changeBook, unlocked, cost, equipment } from './engine/books.mjs?v=8';
+import { cities, check, readBook, changeBook, unlocked, cost, equipment } from './engine/books.mjs?v=9';
 import { blank } from './engine/progress.mjs';
 
 export { cities, check, readBook, changeBook, unlocked, cost, equipment };
@@ -21,7 +21,7 @@ export const LEGACY_SOURCES = [
 const UPGRADE_KEYS = ['slingshot', 'sled', 'income', 'rocket'];
 const isPlainObj = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 const isNonNegInt = (v) => Number.isSafeInteger(v) && v >= 0;
-const isLevelInt = (v) => Number.isSafeInteger(v) && v >= 1 && v <= 50;
+const isLevelInt = (v) => Number.isSafeInteger(v) && v >= 1 && v <= 100;
 
 // QA・回帰テスト専用の完全隔離メモリストレージ（実 localStorage には一切触れない）
 export function createMemoryStorage(initial = {}) {

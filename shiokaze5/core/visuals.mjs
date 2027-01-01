@@ -1,6 +1,7 @@
 // Inject the same Three.js instance and matching GLTFLoader as the app.
 // Each returned instance owns its assets. Keep it between runs; dispose on replacement.
-import {ground,pace,rail} from './ride.mjs'
+import {ground,pace,rail} from './ride.mjs?v=9'
+import {MASTER_TIERS,baseModelTier,decorateSled,decorateRocket,decorateSling} from '../look/mastergear.mjs?v=9'
 const url=n=>new URL('../models/'+n+'.glb',import.meta.url).href
 const limit=(x,lo,hi)=>Math.max(lo,Math.min(hi,x))
 export function disposeModel(root) {
@@ -10,8 +11,11 @@ export function disposeModel(root) {
   geo.forEach(g=>g.dispose());mat.forEach(m=>m.dispose());root.removeFromParent()
 }
 export async function loadRider(THREE,loader,{tier=1,rocket=1,bare=false,groundAt=ground}={}) {
-  const t=limit(Math.floor(tier),1,10)
-  const files=['seal','sled'+String(t).padStart(2,'0'),rocket===1?'waterjets':'rocket'+String(rocket).padStart(2,'0')]
+  const tierId=limit(Math.floor(tier),1,20)
+  const rocketId=limit(Math.floor(rocket),1,20)
+  const t=baseModelTier('sled',tierId)
+  const rk=baseModelTier('rocket',rocketId)
+  const files=['seal','sled'+String(t).padStart(2,'0'),rk===1?'waterjets':'rocket'+String(rk).padStart(2,'0')]
   const parts=await Promise.allSettled(files.map(path=>loader.loadAsync(url(path))))
   if(parts.some(p=>p.status==='rejected')){
     parts.forEach(p=>{if(p.status==='fulfilled')disposeModel(p.value.scene)})
@@ -36,10 +40,13 @@ export async function loadRider(THREE,loader,{tier=1,rocket=1,bare=false,groundA
     }
     // Coaxial twin barrels have two actual emitters on each side.
   }
-  const emitters=rocket===7?nozzles.flatMap(p=>[-.124,.124].map(h=>{
+  const emitters=rk===7?nozzles.flatMap(p=>[-.124,.124].map(h=>{
     const tip=new THREE.Object3D();tip.position.y=h;p.add(tip);return tip
   })):nozzles
+  const animSled=decorateSled(THREE,sled,tierId)
+  const animRocket=decorateRocket(THREE,jets,nozzles,rocketId)
   function update(r,{pull=0,impact=0,time=r.tick/120}={}){
+    animSled(time);animRocket(time)
     const speed=pace(r.v),lean=limit(r.dx/8,-1,1)
     const ground=groundAt
     const grade=(ground(r.d+.4,r.x)-ground(r.d-.4,r.x))/.8
@@ -85,13 +92,17 @@ export function makeTrain(THREE){
   return {node:root,update,dispose:()=>disposeModel(root)}
 }
 
-export const rocketNames=['水ロケット','しましま花火','赤い消火器','エアタンク','単発ロケット','ターボファン','ツインターボ','蒸気ボイラー','トリプルジェット','レトロ宇宙船']
-export const slingNames=['小枝パチンコ','革巻き木製','青竹和風','赤鉄パイプ','バネ強化木工','ミントスポーツ','消防レッド油圧','からくり歯車','蒸気ボイラー','サーカス星飾り']
-export const tierFor=level=>limit(Math.ceil(Math.max(1,level)/5),1,10)
+export const rocketNames=['水ロケット','しましま花火','赤い消火器','エアタンク','単発ロケット','ターボファン','ツインターボ','蒸気ボイラー','トリプルジェット','レトロ宇宙船',...MASTER_TIERS.map(m=>m.name+'噴射')]
+export const slingNames=['小枝パチンコ','革巻き木製','青竹和風','赤鉄パイプ','バネ強化木工','ミントスポーツ','消防レッド油圧','からくり歯車','蒸気ボイラー','サーカス星飾り',...MASTER_TIERS.map(m=>m.name+'発射台')]
+export const sledMasterNames=MASTER_TIERS.map(m=>m.name+'号')
+export const tierFor=level=>limit(Math.ceil(Math.max(1,level)/5),1,20)
 export async function loadSling(T,loader,tier=1){
- const {scene:node}=await loader.loadAsync(url('sling'+String(tier).padStart(2,'0')))
+ const tierId=limit(Math.floor(tier),1,20)
+ const baseT=baseModelTier('slingshot',tierId)
+ const {scene:node}=await loader.loadAsync(url('sling'+String(baseT).padStart(2,'0')))
  const anchors=['AnchorL','AnchorR'].map(n=>node.getObjectByName(n))
- const material=new T.MeshStandardMaterial({color:tier===4?0x33405a:0xb4372e,roughness:.65})
+ const masterBandColor=decorateSling(T,node,anchors,tierId)
+ const material=new T.MeshStandardMaterial({color:masterBandColor??(baseT===4?0x33405a:0xb4372e),roughness:.65})
  const geo=new T.CylinderGeometry(1,1,1,10)
  const bands=anchors.map(()=>{const b=new T.Mesh(geo,material);node.add(b);return b})
  const up=new T.Vector3(0,1,0),delta=new T.Vector3(),p=new T.Vector3()
@@ -111,5 +122,5 @@ export async function loadSling(T,loader,tier=1){
    }
  }
  update(0,0)
- return {node,anchors,bands,update,dispose:()=>disposeModel(node)}
+ return {node,anchors,bands,bandColor:masterBandColor,update,dispose:()=>disposeModel(node)}
 }

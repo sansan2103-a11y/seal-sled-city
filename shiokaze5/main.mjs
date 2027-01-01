@@ -10,28 +10,29 @@ import {tune,level} from './engine/raise.mjs'
 
 import * as THREE from './vendor/three.module.min.mjs';
 import { GLTFLoader } from './vendor/GLTFLoader.mjs';
-import * as yokohamaPhysics from './core/ride.mjs';
-import { DT, stats, pace } from './core/ride.mjs';
+import * as yokohamaPhysics from './core/ride.mjs?v=9';
+import { DT, stats, pace } from './core/ride.mjs?v=9';
 import { smoothClock } from './core/smooth.mjs';
 import { pullInput, steerInput } from './core/controls.mjs';
-import { cost, prize } from './core/rewards.mjs';
-import { loadSling, rocketNames, slingNames, tierFor } from './core/visuals.mjs';
+import { cost, prize } from './core/rewards.mjs?v=9';
+import { loadSling, rocketNames, slingNames, sledMasterNames, tierFor } from './core/visuals.mjs?v=9';
+import { masterSpec, baseModelTier } from './look/mastergear.mjs?v=9';
 import lunaStage from './stages/luna.mjs'
 import clocktowerStage from './stages/clocktower.mjs'
 import mirrorpalaceStage from './stages/mirrorpalace.mjs'
 import ninjacastleStage from './stages/ninjacastle.mjs'
 import abyssStage from './stages/abyss.mjs'
 import skycastleStage from './stages/skycastle.mjs'
-import {releaseHint} from './ui/release.mjs'
-import { installCloudSync } from './ui/cloud.mjs?v=8';
-import { stage as loadNorthStage } from './stages/index.mjs';
+import {releaseHint} from './ui/release.mjs?v=9'
+import { installCloudSync } from './ui/cloud.mjs?v=9';
+import { stage as loadNorthStage } from './stages/index.mjs?v=9';
 import { advice } from './engine/course.mjs';
 import { winter } from './look/index.mjs';
 import { north } from './look/north.mjs';
 import { pup } from './look/pup.mjs';
-import { partnerOf, savePartner, partnerPortrait, partnerRider } from './look/companions.mjs';
+import { partnerOf, savePartner, partnerPortrait, partnerRider } from './look/companions.mjs?v=9';
 import { installPicker } from './ui/partners.mjs';
-import { mount } from './look/gear.mjs';
+import { mount } from './look/gear.mjs?v=9';
 import { radar } from './look/radar.mjs';
 import { mixer } from './look/sound.mjs';
 import { wallet } from './ui/wallet.mjs';
@@ -44,7 +45,7 @@ import {
   cities, check, readBook, changeBook, unlocked,
   BOOK_SLOTS, createMemoryStorage, loadPrefs, savePrefs, inspectAllSlots,
   inspectLegacySources, detectLegacySources, adaptLegacyToBookData, parseBookBackup, exportBookJson
-} from './store.mjs?v=8';
+} from './store.mjs?v=9';
 
 const URL_PARAMS = new URLSearchParams(location.search);
 const IS_QA = URL_PARAMS.get('qa') === '1';
@@ -52,7 +53,7 @@ const URL_LITE = URL_PARAMS.has('lite') ? URL_PARAMS.get('lite') !== '0' : null;
 const URL_CALM = URL_PARAMS.has('calm') ? URL_PARAMS.get('calm') !== '0' : null;
 const PREFERS_REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const SLED_NAMES = ['段ボール', '青いプラソリ', '赤白うきわ', '木製ソリ', 'サーフボード', 'ボブスレー', 'オープンカー', 'ミニ帆船', '複葉機', '飛行船ゴンドラ'];
+const SLED_NAMES = ['段ボール', '青いプラソリ', '赤白うきわ', '木製ソリ', 'サーフボード', 'ボブスレー', 'オープンカー', 'ミニ帆船', '複葉機', '飛行船ゴンドラ', ...sledMasterNames];
 const UPGRADE_META = [
   { key: 'slingshot', label: 'パチンコ', wallet: 'coins' },
   { key: 'sled', label: 'ソリ', wallet: 'coins' },
@@ -78,8 +79,8 @@ const STAGE_META = {
   4: { id: 4, title: '旭川', name: '極寒スカイライン', goal: 1700, brief: '【激ムズ】3本の地下道と9つの交差点。氷と風鈴と点火のタイミングを極めろ', ticks: [240, 410, 665, 702, 950, 1150, 1186, 1340, 1540] }
 };
 
-const pipCountOf = (lv) => (lv >= 50 ? 5 : ((Math.max(1, lv) - 1) % 5) + 1);
-const tierIconPath = (cat, t) => `assets/tiers/${cat}_t${String(t).padStart(2, '0')}.webp`;
+const pipCountOf = (lv) => (lv >= 100 ? 5 : ((Math.max(1, lv) - 1) % 5) + 1);
+const tierIconPath = (cat, t) => `assets/tiers/${cat}_t${String(baseModelTier(cat, t)).padStart(2, '0')}.webp`;
 // 未完走距離は engine/progress.mjs と同じ切り捨てに統一し、799.9m を 800m と誤表示しない
 const formatDistance = (d, goal, isGoal = false) =>
   (isGoal ? goal : Math.min(goal - 1, Math.max(0, Math.floor(Number(d) || 0))));
@@ -90,7 +91,7 @@ function injectStyles() {
     const link = document.createElement('link');
     link.id = 'shiokaze5CssLink';
     link.rel = 'stylesheet';
-    link.href = 'shiokaze5/style.css';
+    link.href = 'shiokaze5/style.css?v=9';
     document.head.appendChild(link);
   }
 }
@@ -259,15 +260,15 @@ function mountDOM() {
           </div>
         </div>
 
-        <!-- 全30種 3D装備ずかん -->
+        <!-- 全60種 3D装備ずかん（通常30種＋マスター30種） -->
         <div class="sk5-modal sk5-hidden" id="sk5ZukanModal">
           <div class="sk5-card">
-            <h2 style="margin:0 0 4px;font-size:17px;">📖 3D装備ずかん（全30種）</h2>
-            <p class="sk5-note" style="text-align:center;">解放済みティアの3Dモデルを全ステージ共通で切替できます</p>
+            <h2 style="margin:0 0 4px;font-size:17px;">📖 3D装備ずかん（全60種）</h2>
+            <p class="sk5-note" style="text-align:center;">Lv.51〜100でマスター3Dモデル解放！解放済みを全ステージ共通で切替できます</p>
             <div class="sk5-actions" style="margin-bottom:6px;">
-              <button class="sk5-btn sk5-btn-sea" data-zcat="sled" type="button" style="padding:6px;font-size:11.5px;">🛷 ソリ10種</button>
-              <button class="sk5-btn sk5-btn-sec" data-zcat="rocket" type="button" style="padding:6px;font-size:11.5px;">🚀 ロケット10種</button>
-              <button class="sk5-btn sk5-btn-sec" data-zcat="slingshot" type="button" style="padding:6px;font-size:11.5px;">🪃 パチンコ10種</button>
+              <button class="sk5-btn sk5-btn-sea" data-zcat="sled" type="button" style="padding:6px;font-size:11px;">🛷 ソリ20種</button>
+              <button class="sk5-btn sk5-btn-sec" data-zcat="rocket" type="button" style="padding:6px;font-size:11px;">🚀 ロケット20種</button>
+              <button class="sk5-btn sk5-btn-sec" data-zcat="slingshot" type="button" style="padding:6px;font-size:11px;">🪃 パチンコ20種</button>
             </div>
             <div class="sk5-zgrid" id="sk5ZukanGrid"></div>
             <div class="sk5-actions">
@@ -802,7 +803,7 @@ async function initShiokazeV5() {
   }
 
   function formatDelta(key, lv) {
-    if (lv >= 50) return 'MAX';
+    if (lv >= 100) return 'MAX';
     const c = stats({ [key]: lv }), n = stats({ [key]: lv + 1 });
     return upgradeText(key,c,n);
   }
@@ -853,12 +854,17 @@ async function initShiokazeV5() {
       const lv = activeBook.upgrades[m.key], c = cost(m.key, lv), isMax = !Number.isFinite(c);
       const val = m.wallet === 'diamonds' ? activeBook.diamonds : activeBook.coins;
       const ok = !isMax && val >= c && !isSettling && !isBuying && !pendingRetryCtx;
-      const img = m.key === 'income' ? 'assets/item_fish.webp' : tierIconPath(m.key, getVisualTier(m.key));
+      const vt = m.key === 'income' ? 1 : getVisualTier(m.key);
+      const mspec = m.key === 'income' ? null : masterSpec(vt);
+      const img = m.key === 'income' ? 'assets/item_fish.webp' : tierIconPath(m.key, vt);
       const pips = Array.from({ length: 5 }, (_, i) => `<i class="${i < pipCountOf(lv) ? 'on' : ''}"></i>`).join('');
       const icon = m.wallet === 'diamonds' ? 'assets/item_diamond.webp' : 'assets/item_fish.webp';
-      return `<button class="sk5-upg${ok ? '' : ' disabled'}" data-key="${m.key}" type="button" ${ok ? '' : 'aria-disabled="true"'}>
-        <span class="sk5-upg-lv">${lv >= 50 ? 'MAX' : `Lv.${lv}`}</span>
-        <img class="sk5-upg-thumb" src="${img}" alt="" />
+      const thumbHtml = mspec
+        ? `<span class="sk5-upg-thumb-wrap master" style="background:${mspec.css}"><img class="sk5-upg-thumb" src="${img}" alt="" /><em class="sk5-master-tag">${mspec.badge}</em></span>`
+        : `<img class="sk5-upg-thumb" src="${img}" alt="" />`;
+      return `<button class="sk5-upg${ok ? '' : ' disabled'}${mspec ? ' master' : ''}" data-key="${m.key}" type="button" ${ok ? '' : 'aria-disabled="true"'}>
+        <span class="sk5-upg-lv${lv > 50 ? ' master-lv' : ''}">${lv >= 100 ? 'MAX' : `Lv.${lv}`}</span>
+        ${thumbHtml}
         <span class="sk5-upg-name">${m.label}</span>
         <span class="sk5-upg-delta">${formatDelta(m.key, lv)}</span>
         <div class="sk5-pips">${pips}</div>
@@ -889,8 +895,9 @@ async function initShiokazeV5() {
       renderDocks(true);
       ensureRunEquipment();
       const newLv = activeBook.upgrades[key];
-      if (newLv <= 50 && (newLv - 1) % 5 === 0 && newLv > 1) {
-        showToast(`✨ ${meta.label} 3D進化！`);
+      if (newLv <= 100 && (newLv - 1) % 5 === 0 && newLv > 1) {
+        const ms = key === 'income' ? null : masterSpec(tierFor(newLv));
+        showToast(ms ? `👑 ${meta.label}「${ms.name}」マスター3D進化！` : `✨ ${meta.label} 3D進化！`, 2.2);
       }
       cloudSync?.scheduleUpload();
     } catch (err) {
@@ -1831,15 +1838,19 @@ async function initShiokazeV5() {
     syncHud();
   };
 
-  // 全30種3Dずかん
+  // 全60種3Dずかん（通常10種＋マスター10種 × 3装備）
   function renderZukan() {
     const lv = activeBook ? activeBook.upgrades[zukanCat] : 1;
     const unl = tierFor(lv), active = getVisualTier(zukanCat);
     const names = zukanCat === 'sled' ? SLED_NAMES : zukanCat === 'rocket' ? rocketNames : slingNames;
     ui.zukanGrid.innerHTML = names.map((nm, i) => {
       const t = i + 1, locked = t > unl, eq = t === active && !locked;
-      return `<button class="sk5-zitem${locked ? ' locked' : ''}${eq ? ' eq' : ''}" data-tier="${t}" type="button">
-        <img src="${tierIconPath(zukanCat, t)}" alt="" />
+      const ms = masterSpec(t);
+      const thumb = ms
+        ? `<span class="sk5-zthumb master" style="background:${ms.css}"><img src="${tierIconPath(zukanCat, t)}" alt="" /><em class="sk5-master-tag">${ms.badge}</em></span>`
+        : `<img src="${tierIconPath(zukanCat, t)}" alt="" />`;
+      return `<button class="sk5-zitem${locked ? ' locked' : ''}${eq ? ' eq' : ''}${ms ? ' master' : ''}" data-tier="${t}" type="button">
+        ${thumb}
         <strong>${nm}</strong>
         <span>${locked ? `Lv.${(t - 1) * 5 + 1}で解放` : eq ? '使用中' : 'タップで切替'}</span>
       </button>`;
