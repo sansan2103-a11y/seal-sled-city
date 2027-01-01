@@ -33,7 +33,7 @@ export function validate(data){
  for(const [i,a] of c.traffic.entries()){
   if(i&&a.d-c.traffic[i-1].d<15)fail('crossings too close')
   for(const offset of [-3,0,3])if(Math.abs(c.grade(a.d+offset)-a.base)>.05)fail('crossing must be flat '+a.d)
-  if(c.obstacles.some(o=>o.type!=='pier'&&Math.abs(o.d-a.d)<a.l+o.l))fail('obstacle on road '+a.d)
+  if(c.obstacles.some(o=>o.type!=='pier'&&!(a.type==='boo'&&o.type==='hall'&&Math.abs(o.x)-o.w>=23)&&Math.abs(o.d-a.d)<a.l+o.l))fail('obstacle on road '+a.d)
  }
  for(const f of c.features)if(c.obstacles.some(o=>Math.abs(o.x-f.x)<o.w+.73&&Math.abs(o.d-f.d)<o.l+1.05))fail('pickup or jump obstructed '+f.d)
  return c

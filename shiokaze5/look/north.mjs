@@ -1,5 +1,6 @@
 import {combine} from './batch.mjs'
 import {groundArt,sky} from './northSurface.mjs'
+import {fair,parade} from './luna.mjs'
 import {town} from './town.mjs'
 import {crossings} from './crossings.mjs'
 import {disposeModel} from '../core/visuals.mjs'
@@ -7,8 +8,9 @@ import {followCamera} from '../core/smooth.mjs'
 import {effects} from './motion.mjs'
 export function north(T,scene,camera,course,{lite=false,reduced=false}={}){
  const {ground,features}=course,night=course.theme==='night'
- const fog=night?0x7b92d4:0xffc7aa
- const node=new T.Group(),floor=groundArt(T,lite,course,fog),city=town(T,lite,course),dome=sky(T,night),train=crossings(T,course)
+ const park=course.id===5
+ const manorFog=new T.Color(0x201738),fog=park?0x635997:night?0x7b92d4:0xffc7aa
+ const node=new T.Group(),floor=groundArt(T,lite,course,fog),city=park?fair(T,lite,course,reduced):town(T,lite,course),dome=sky(T,night),train=park?parade(T,course,lite,reduced):crossings(T,course)
  const follow=followCamera(T,camera,ground),flow=effects(T,lite,reduced,ground)
  const old={fog:scene.fog,bg:scene.background,far:camera.far,fov:camera.fov}
  scene.fog=new T.Fog(fog,lite?56:48,lite?318:329)
@@ -51,7 +53,14 @@ export function north(T,scene,camera,course,{lite=false,reduced=false}={}){
  let zoom=0
  function reset(){follow.reset();zoom=0;flow.reset()}
  function update(v,dt,{rider,idle=false,pull=0,aim=0}={}){
-  dt=Math.max(0,Math.min(dt,.08));city.update(v);floor.update(v,rider?.node.position)
+  dt=Math.max(0,Math.min(dt,.08));
+  if(park){
+   const mood=T.MathUtils.smoothstep(v.d,692,731)*(1-T.MathUtils.smoothstep(v.d,986,1016))
+   scene.fog.color.setHex(fog).lerp(manorFog,mood)
+   scene.fog.near=(lite?56:48)-mood*24;scene.fog.far=(lite?318:329)-mood*183
+   hemi.intensity=1.44-.46*mood;sun.intensity=1.86-1.03*mood
+  }
+  city.update(v);floor.update(v,rider?.node.position)
   train.update(v)
   for(const {o,f,base} of moving){
    o.visible=v.d<f.d&&f.d<v.d+(lite?164:231)

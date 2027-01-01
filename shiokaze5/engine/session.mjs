@@ -26,13 +26,14 @@ export function session(params,id){
  $('hint').before(info)
  function idle(){
   info.hidden=false;link.hidden=false
-  info.textContent=b.name+'　'+city.title+'　'+b.coins+' コイン　'+b.diamonds+' ダイヤ'
+  info.textContent=b.name+'　'+city.title+'　'+b.coins+' おさかな　'+b.diamonds+' ダイヤ'
  }
  function launch(){info.hidden=true;link.hidden=true}
  async function settle(r){
   if(pending||settled.has(r))return
   pending=true
   const hint=$('hint'),text=hint.textContent.replace('（試走）','')
+  const previous=b.records[id]
   const first=r.status==='goal'&&!b.records[id].finishes
   const next=cities.find(c=>c.id===id+1)
   $('home').hidden=true;hint.textContent='冒険の書に記録しています…'
@@ -48,7 +49,7 @@ export function session(params,id){
     settled.add(r)
     hint.textContent=text+'　'+message
     pending=false
-    showResult({saved:b,ride:r,detail:text,message,href:link.href,
+    showResult({saved:b,ride:r,previous,detail:text,message,href:link.href,
      buy:async item=>{b=await changeBook(slot,b,{type:'buy',item});return b},
      replay:()=>{ 
       const changed=$('sd').value!=tierFor(b.upgrades.sled)||$('rk').value!=tierFor(b.upgrades.rocket)||$('sl').value!=tierFor(b.upgrades.slingshot)

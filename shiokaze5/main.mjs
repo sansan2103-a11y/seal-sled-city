@@ -16,6 +16,8 @@ import { smoothClock } from './core/smooth.mjs';
 import { pullInput, steerInput } from './core/controls.mjs';
 import { cost, prize } from './core/rewards.mjs';
 import { loadSling, rocketNames, slingNames, tierFor } from './core/visuals.mjs';
+import lunaStage from './stages/luna.mjs'
+import {releaseHint} from './ui/release.mjs'
 import { stage as loadNorthStage } from './stages/index.mjs';
 import { advice } from './engine/course.mjs';
 import { winter } from './look/index.mjs';
@@ -58,6 +60,7 @@ const SURFACE_LABELS = {
   slush: { text: '💧 濡れ雪', cls: 'surf-slush' }
 };
 const STAGE_META = {
+  5: {id:5,title:lunaStage.title,name:lunaStage.name,goal:lunaStage.goal,brief:lunaStage.brief,ticks:lunaStage.traffic.map(a=>a[1])},
   1: { id: 1, title: '横浜', name: '潮風坂', goal: 800, brief: '晴れた冬の港町。左の氷＋風鈴・右の魚・木箱を避けて進路を選ぼう', ticks: [225, 466] },
   2: { id: 2, title: '函館', name: '雪灯り坂', goal: 1100, brief: '夕暮れの1,100m。市電と除雪車のすき間か、赤いジャンプ台を狙おう', ticks: [330, 667, 912] },
   3: { id: 3, title: '札幌', name: '白銀大通り', goal: 1400, brief: '夜の1,400m。414m左・922m右の地下道やジャンプ台で連続車両を抜けよう', ticks: [414, 656, 689, 922, 1147, 1183] },
@@ -219,7 +222,7 @@ function mountDOM() {
               <img src="assets/icon-180.png?v=2" alt="" />
               <div>
                 <h2 style="margin:0;font-size:16px;">📘 冒険の書（3枠）</h2>
-                <div style="font-size:11px;color:#3d5e73;font-weight:700;">横浜→函館→札幌→旭川｜育成・装備・財布は全都市共通</div>
+                <div style="font-size:11px;color:#3d5e73;font-weight:700;">横浜→函館→札幌→旭川→遊園地｜育成・装備・財布は全都市共通</div>
               </div>
             </div>
             <div id="sk5BooksList"></div>
@@ -787,7 +790,7 @@ async function initShiokazeV5() {
 
   function renderStageBar() {
     if (!activeBook) { ui.stageBar.innerHTML = ''; return; }
-    ui.stageBar.innerHTML = [1, 2, 3, 4].map((id) => {
+    ui.stageBar.innerHTML = cities.map(({id}) => {
       const m = STAGE_META[id];
       const isOpen = unlocked(id, activeBook.records);
       const rec = activeBook.records[id];
@@ -798,8 +801,8 @@ async function initShiokazeV5() {
           : rec.best > 0
             ? `${rec.best}m`
             : `${m.goal}m`;
-      const numLabel = id === 4 ? '🔥 激ムズ' : `STAGE ${id}`;
-      return `<button class="sk5-stage-tab${id === currentStageId ? ' active' : ''}${id === 4 ? ' hard-stage' : ''}${isOpen ? '' : ' locked'}" data-stage="${id}" type="button">
+      const numLabel = id === 5 ? '超激ムズ' : id === 4 ? '🔥 激ムズ' : `STAGE ${id}`;
+      return `<button class="sk5-stage-tab${id === currentStageId ? ' active' : ''}${id >= 4 ? ' hard-stage' : ''}${isOpen ? '' : ' locked'}" data-stage="${id}" type="button">
         <span class="sk5-stage-num">${numLabel}</span>
         <span class="sk5-stage-city">${m.title}</span>
         <span class="sk5-stage-meta">${meta}</span>
@@ -1084,7 +1087,7 @@ async function initShiokazeV5() {
     ui.booksList.innerHTML = slots.map((s) => {
       if (s.status === 'ok') {
         const b = s.book;
-        const badges = [1, 2, 3, 4].map((id) => {
+        const badges = cities.map(({id}) => {
           const isOpen = unlocked(id, b.records);
           const rec = b.records[id];
           const cls = rec.finishes > 0 ? 'clear' : isOpen ? 'open' : '';
@@ -1417,7 +1420,7 @@ async function initShiokazeV5() {
         ui.resNextBtn.textContent = `${nextCity.title}へ進む`;
         ui.resNextBtn.classList.remove('sk5-hidden');
       } else if (firstClear) {
-        ui.resUnlock.textContent = '🎉 全4ステージ制覇（激ムズ旭川クリア）おめでとう！どの街でも何度でも遊べるよ';
+        ui.resUnlock.textContent = '🎉 全5ステージ制覇（零時のルナパーク完走）おめでとう！どの街でも何度でも遊べるよ';
         ui.resUnlock.classList.remove('sk5-hidden');
       }
       syncHud();
@@ -1453,6 +1456,9 @@ async function initShiokazeV5() {
     const isGoal = r.status === 'goal';
     const earned = prize(r, activeBook?.records?.[currentStageId]);
     const causeMap = {
+      cup:'カップと衝突！',boo:'おばけに捕まった！',float:'パレードと衝突！',railcar:'コースターと衝突！',
+      pony:'木馬の柱に衝突！',railPost:'レールの柱に衝突！',ticket:'ゲートに衝突！',booth:'売店に衝突！',
+      wheel:'観覧車の脚に衝突！',manor:'屋敷の門に衝突！',maze:'屋敷の仕切りに衝突！',hall:'屋敷の壁に衝突！',finish:'ゴールの柱に衝突！',
       crate: '木箱に衝突！', house: '建物に衝突！', pine: '木に衝突！',
       train: '電車に衝突！', pier: '橋脚に衝突！', wall: '雪壁に衝突！',
       tram: '市電に衝突！', cab: 'タクシーに衝突！', plow: '除雪車に衝突！',
@@ -1486,6 +1492,13 @@ async function initShiokazeV5() {
     ui.resRew.innerHTML = rew;
 
     const hints = {
+      cup:'カップの動きを見て、通り過ぎた背後に滑り込もう',
+      boo:'おばけは横に流れるよ。次の扉が見える側に寄せよう',
+      float:'パレードの後ろから、次の門へ斜めに抜けよう',
+      railcar:'赤いジャンプ台に正面から乗るか、車両の切れ目を狙おう',
+      manor:r.d<850?'屋敷の入口は左右の２つ。中央の壁を避けよう':'屋敷の出口は中央。最後のおばけの列で向きを整えよう',
+      maze:'水色の矢印の間が通り道。ひとつ先の門を見て曲がろう',
+      finish:'左右の門を抜けたら、最後は中央に戻ろう',
       crate: '木箱を避けて、青い氷ルートや魚ルートへ進路を選ぼう',
       house: '建物の手前で早めに左右へ避けよう（氷の上は大回りになるよ）',
       pine: '木立の間を抜けるか、広い氷の帯へ進路を移してみよう',
@@ -1502,7 +1515,7 @@ async function initShiokazeV5() {
       : (hints[r.cause] || '進路を変えて別のルートを試してみよう');
 
     // 次ステージが既に開放済みなら次へ進むボタン表示
-    if (isGoal && currentStageId < 4 && activeBook && unlocked(currentStageId + 1, activeBook.records)) {
+    if (isGoal && currentStageId < cities.length && activeBook && unlocked(currentStageId + 1, activeBook.records)) {
       ui.resNextBtn.textContent = `${STAGE_META[currentStageId + 1].title}へ進む`;
       ui.resNextBtn.classList.remove('sk5-hidden');
     }
@@ -1647,7 +1660,7 @@ async function initShiokazeV5() {
     e.stopPropagation();
     guardLeaveResult(async () => {
       const nextId = currentStageId + 1;
-      if (activeBook && nextId <= 4 && unlocked(nextId, activeBook.records)) {
+      if (activeBook && nextId <= cities.length && unlocked(nextId, activeBook.records)) {
         playUiTone(720, 0.07);
         await prepareStage(nextId);
         enterAim();
@@ -1738,9 +1751,11 @@ async function initShiokazeV5() {
   syncCanvasSize(true);
 
   // ===== メインループ（唯一のRAF） =====
+  const checkRelease=releaseHint(ui.stageBrief,()=>mode==='home'&&activeBook&&!pauseActive&&!isBuying&&!isSettling&&!pendingRetryCtx&&portraitDragId===null&&!anyModalOpen())
   function tick(now) {
     requestAnimationFrame(tick);
     if (document.hidden) return;
+    if(mode==='home') checkRelease(now)
     syncCanvasSize(false);
     const rawMs = lastTs ? (now - lastTs) : 0;
     lastTs = now;
@@ -1968,7 +1983,7 @@ async function initShiokazeV5() {
       await prepareStage(1);
       renderer.render(runScene, runCamera);
       const before = { g: renderer.info.memory.geometries, t: renderer.info.memory.textures };
-      const order = [2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4, 1];
+      const order = Array.from({length:20},(_,i)=>(i+1)%cities.length+1);
       for (const stId of order) {
         await prepareStage(stId);
         renderer.render(runScene, runCamera);

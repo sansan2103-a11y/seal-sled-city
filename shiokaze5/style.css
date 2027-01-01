@@ -199,18 +199,20 @@ html.shiokaze5-mode body {
 }
 
 /* 4ステージ選択バー（ホーム上部・アザラシ顔の上） */
+.sk5-home-cta [hidden] { display:none!important }
 .sk5-stagebar {
   position: absolute;
   top: calc(max(8px, env(safe-area-inset-top)) + 108px);
   left: 8px;
   right: 8px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 5px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
   pointer-events: auto;
 }
 
 .sk5-stage-tab {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;

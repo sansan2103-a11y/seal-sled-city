@@ -63,7 +63,7 @@ varying vec3 P,N;
 uniform sampler2D atlas,grain;
 uniform vec3 sled;
 uniform vec3 haze;
-uniform float farFog,lengthM,night;
+uniform float farFog,lengthM,night,amusement;
 void main(){
  vec2 p=vec2(P.x,-P.z);
  float dst=distance(P,cameraPosition);
@@ -105,13 +105,22 @@ void main(){
  col*=mix(vec3(.91,.78,.87),vec3(.37,.57,.86),night);
  col+=mix(vec3(.21,.074,.016),vec3(.024,.043,.16),night)*(1.-min(sh,1.))*(.5+.5*banks);
  col=mix(col,haze,smoothstep(38.,farFog,dst)*.96);
+ if(amusement>.5){
+ float inside=amusement*smoothstep(704.,721.,p.y)*(1.-smoothstep(997.,1013.,p.y));
+ vec3 carpet=mix(vec3(.10,.022,.132),vec3(.036,.08,.15),banks);
+ float braid=1.-smoothstep(.075,.22,abs(abs(p.x)-21.55));
+ float pool=pow(max(0.,cos(p.y*.34)),4.)*exp(-abs(p.x)*.14);
+ carpet+=vec3(.08,.035,.11)*banks+.28*vec3(.41,.91,.82)*pool+vec3(.69,.33,.06)*braid;
+ carpet=mix(carpet,col,ice*.70);
+ col=mix(col,carpet*(1.-.68*sh),inside);
+ }
  gl_FragColor=vec4(col,1.);
  #include <colorspace_fragment>
 }`
 export function groundArt(T,lite,course,fog){
  const {ground,goal}=course
  const grain=frost(T,lite?256:512),mask=atlas(T,lite?2:Math.min(4,Math.floor(4096/(goal+56))),course)
- const uniforms={lengthM:{value:goal+56},night:{value:course.theme==="night"?1:0},atlas:{value:mask},grain:{value:grain},sled:{value:new T.Vector3()},haze:{value:new T.Color(fog)},farFog:{value:lite?255:302}}
+ const uniforms={amusement:{value:course.id===5?1:0},lengthM:{value:goal+56},night:{value:course.theme==="night"?1:0},atlas:{value:mask},grain:{value:grain},sled:{value:new T.Vector3()},haze:{value:new T.Color(fog)},farFog:{value:lite?255:302}}
  const material=new T.ShaderMaterial({uniforms,vertexShader:vert,fragmentShader:frag})
  const group=new T.Group()
  for(let d=-20;d<(goal+36);d+=48){

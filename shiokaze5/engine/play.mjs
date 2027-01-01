@@ -10,6 +10,7 @@ export function stats(u={}) {
 
 export function createRide(c){
  const {ground,GOAL,EDGE,features,obstacles,surface,terrain,traffic}=c
+const reach=obstacles.reduce((v,o)=>Math.max(v,o.l+1.05),6)
 function start(u={},pull=1,aim=0){
   const s=stats(u)
   return {stageId:c.id,s,tick:0,d:0,x:0,dx:0,y:0,dy:0,air:false,v:s.launch*(.40+.60*clip(pull,0,1)),
@@ -59,7 +60,7 @@ function step(r, steer=0, fire=false, emit=()=>{}) {
   }
   // Minimum obstacle depth is 1.5 m, max step 0.37 m. Small props absorb momentum only once.
   for(const ob of obstacles){
-    if(ob.d>r.d+6)break
+    if(ob.d>r.d+reach)break
     if(Math.abs(ob.d-r.d)>ob.l+1.05||Math.abs(ob.x-r.x)>ob.w+.73||r.hit.has(ob))continue
     if(r.y-z>ob.h)continue
     r.hit.add(ob)

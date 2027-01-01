@@ -1,7 +1,7 @@
 import {clip,ellipse,terrain} from '../core/map.mjs'
 // [half-width, half-length, height] in metres. Gimmicks use the same shape in QA and play.
 export const solids={house:[4.4,4.8,6.7],pine:[.84,.85,6.2],crate:[1.9,1.12,1.98],bank:[2.4,1.46,.95],wall:[3,3,5.8]}
-export const fleet={tram:[8,1.48,3.48,'市電'],plow:[4,1.65,3,'除雪車'],cab:[2.6,1.13,1.95,'タクシー']}
+export const fleet={cup:[2.7,1.6,2.8,'回転カップ'],boo:[2.65,1.2,3.7,'おばけ'],float:[4.3,1.6,3.8,'パレード'],railcar:[7.6,1.5,3.2,'コースター'],tram:[8,1.48,3.48,'市電'],plow:[4,1.65,3,'除雪車'],cab:[2.6,1.13,1.95,'タクシー']}
 const smooth=t=>t*t*(3-2*t)
 const fade=(v,core,width)=>smooth(clip((width-Math.abs(v))/(width-core),0,1))
 export function course(data){
@@ -26,7 +26,7 @@ export function course(data){
   for(const k of surfaces)for(const p of patches[k])if(Math.abs(p[1]-d)<p[3]&&ellipse(x,d,p)<1)return k
   return 'snow'
  }
- const obstacles=[]
+ const obstacles=[...(data.barriers??[])]
  for(const [type,list] of Object.entries(data.props)){
   const [w,l,h]=solids[type]
   for(const [x,d] of list)obstacles.push({type,d,x,w,l,h})
