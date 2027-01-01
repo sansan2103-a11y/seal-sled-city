@@ -24,16 +24,22 @@ export function cake(parent){
  root.visible=false
  return root
 }
+const FLOOR_Y=.252
 const models=new WeakMap()
 export function table(view){
  if(models.has(view))return models.get(view)
- const head=view.scene.getObjectByName('Head'),smile=view.partner==='smile'
- const all=group(head,0,smile?-.037:.015,smile?-.87:-.735)
+ // Grounded in portrait world space so the dish rests solidly on the snow floor without tilting with Head.
+ const all=group(view.scene,0,0,0)
  all.name='Supper';all.visible=false
  const p=shapes(),mouth=group(all)
  p(mouth,0x4e2633,0,0,0,.087,.061,.018)
  p(mouth,0xff8193,0,-.025,-.016,.05,.023,.009)
+ mouth.visible=false
  const feed=group(all),bowl=group(feed)
+ // Soft contact shadow right on the snow floor under the dish
+ const shadowMat=new T.MeshBasicMaterial({color:0x6e90ad,transparent:true,opacity:.28,depthWrite:false})
+ const shadow=new T.Mesh(new T.CircleGeometry(.23,24),shadowMat)
+ shadow.rotation.x=-Math.PI/2;shadow.position.set(0,-.084,0);bowl.add(shadow)
  p(bowl,0xdf422b,0,-.024,0,1,1,1,new T.CylinderGeometry(.216,.145,.125,28))
  p(bowl,0xfff0c9,0,.04,0,.226,.02,.226)
  p(bowl,0x8d472b,0,.055,0,.197,.017,.191)
@@ -70,6 +76,11 @@ export function eat(view,k,t,calm){
  const o=table(view),{all,feed,bowl,pellets,fish,tail,snack,mouth,joy}=o
  const get=n=>view.scene.getObjectByName(n)
  const smile=view.partner==='smile',fav=smile?k==='snack':k==='fish'
+ const headNode=get('Head')
+ const mouthY=smile?.67:(headNode?.position.y??.8)+.01
+ const mouthZ=smile?-.88:-1.02
+ const dishZ=smile?-1.32:-1.20
+ const bowlY=FLOOR_Y+.0865
  const enter=ease(t/.32),leave=ease((t-1.84)/.32)
  const dish=enter*(1-leave),after=pulse(t,1.75,2.94)
  const active=calm?.15:1
@@ -77,37 +88,49 @@ export function eat(view,k,t,calm){
  for(const name of ['feed','fish','snack'])o[name].visible=name===k
  let chew=0,lean=0,roll=0,hug=0
  if(k==='feed'){
-  bowl.position.set(0,-.31-.23*(1-dish),-.205);bowl.scale.setScalar(Math.max(.001,dish))
+  // Bowl stays firmly planted on the snow floor (scales cleanly from bottom edge)
+  const sc=Math.max(.001,dish)
+  bowl.position.set(0,FLOOR_Y+.0865*sc,dishZ);bowl.scale.setScalar(sc)
   for(const [i,ball] of pellets.entries()){
    const u=ease((t-.45-i*.48)/.32)
    chew+=pulse(t,.58+i*.48,.97+i*.48)
-   ball.position.set((i-1)*.1*(1-u),-.21*(1-u)+.025*Math.sin(Math.PI*u),-.23+.188*u)
+   const bx=(i-1)*.095*(1-u)
+   const by=(bowlY+.07)*(1-u)+mouthY*u+.09*Math.sin(Math.PI*u)
+   const bz=dishZ*(1-u)+mouthZ*u
+   ball.position.set(bx,by,bz)
    ball.scale.setScalar(Math.max(.001,dish*(1-u**4)))
   }
-  lean=.14*dish+.13*chew;roll=.045*Math.sin(t*8)*dish;hug=.4*dish
+  lean=.11*dish+.08*chew;roll=.045*Math.sin(t*8)*dish;hug=.4*dish
  }else if(k==='fish'){
   const first=ease((t-.55)/.48),last=ease((t-1.23)/.5)
   const size=enter*(1-first*.38)*(1-last)
-  fish.position.set(.22*size,-.27*(1-first)-.22*(1-enter),-.155+.119*last)
+  const fy=(FLOOR_Y+.16)*(1-first)+mouthY*first
+  const fz=dishZ*(1-last)+mouthZ*last
+  fish.position.set(.20*size,fy,fz)
   fish.scale.setScalar(Math.max(.001,size));fish.rotation.z=active*(.13*Math.sin(t*10)-.14*dish)
   tail.rotation.z=active*.58*Math.sin(t*22)
   chew=pulse(t,.74,1.17)+pulse(t,1.29,1.84)
-  roll=-.12*dish+.12*chew;lean=.12*chew-.1*after;hug=.64*dish
+  roll=-.11*dish+.11*chew;lean=.09*chew;hug=.64*dish
  }else{
   const bite1=ease((t-.65)/.27),bite2=ease((t-1.38)/.32)
   const bite=pulse(t,.42,1.09)+pulse(t,1.16,1.86)
-  snack.scale.setScalar(Math.max(.001,enter*(1-.4*bite1)*(1-bite2)))
-  snack.position.set(.07*Math.cos(4*t)*(1-bite),-.295-.18*(1-enter)+.227*bite,-.18+.102*bite)
-  snack.rotation.z=.1*active*Math.cos(4*t)
-  chew=bite;lean=.14*bite;roll=.11*Math.sin(t*5)*dish;hug=.43*dish+.45*bite
+  const sc=Math.max(.001,enter*(1-.4*bite1)*(1-bite2))
+  snack.scale.setScalar(sc)
+  const sy=(FLOOR_Y+.14)*(1-bite)+mouthY*bite
+  const sz=dishZ*(1-bite)+mouthZ*bite
+  snack.position.set(.06*Math.cos(4*t)*(1-bite),sy,sz)
+  snack.rotation.z=.09*active*Math.cos(4*t)
+  chew=bite;lean=.10*bite;roll=.10*Math.sin(t*5)*dish;hug=.43*dish+.45*bite
  }
  // Keep the seal's original closed smile/face during meals (no open-mouth overlay)
  mouth.visible=false
+ // Gentle forward nod (-rotation.x) toward the floor dish — never tilt backward and expose the underside!
+ const pitchScale=smile?.35:.85
  for(const name of ['Head','Goggles']){
   const n=get(name)
-  n.rotation.x+=active*(lean-.17*after)
-  n.rotation.z+=active*(roll+(fav?.17:.08)*after*Math.sin(t*8))
-  n.position.y+=active*(.022*chew+after*(fav?.072:.038))
+  n.rotation.x+=active*(-lean*pitchScale)
+  n.rotation.z+=active*(roll+(fav?.14:.07)*after*Math.sin(t*8))
+  n.position.y+=active*((smile?.012:.022)*chew+after*(fav?(smile?.032:.06):(smile?.018:.035)))
  }
  for(let i=0;i<2;i++){
   const j=i?1:-1
@@ -116,7 +139,7 @@ export function eat(view,k,t,calm){
   const heart=joy[i],w=pulse(t,1.8+i*.13,2.8+i*.13)
   heart.visible=fav&&w>.01
   heart.scale.setScalar(Math.max(.001,w*(1+i*.2)))
-  heart.position.set(j*(.42+.21*active*w),.17+active*.46*clip((t-1.8)/1.1),.16)
+  heart.position.set(j*(.46+.20*active*w),mouthY+.22+active*.44*clip((t-1.8)/1.1),mouthZ+.16)
  }
  return ()=>{all.visible=false}
 }

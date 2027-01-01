@@ -2,6 +2,7 @@ import {combine} from './batch.mjs'
 import {groundArt,sky} from './northSurface.mjs'
 import {fair,parade} from './luna.mjs'
 import {clockwork,clockTraffic} from './clocktower.mjs'
+import {palace,palaceTraffic} from './mirrorpalace.mjs'
 import {town} from './town.mjs'
 import {crossings} from './crossings.mjs'
 import {disposeModel} from '../core/visuals.mjs'
@@ -9,12 +10,13 @@ import {followCamera} from '../core/smooth.mjs'
 import {effects} from './motion.mjs'
 export function north(T,scene,camera,course,{lite=false,reduced=false}={}){
  const {ground,features}=course,night=course.theme==='night'
- const park=course.id===5,clock=course.id===6
- const manorFog=new T.Color(0x201738),belfryFog=new T.Color(0x2d1e17),fog=park?0x635997:clock?0xe3a87e:night?0x7b92d4:0xffc7aa
+ const park=course.id===5,clock=course.id===6,mirror=course.id===7
+ const manorFog=new T.Color(0x201738),belfryFog=new T.Color(0x2d1e17),hallFog=new T.Color(0x161b3d)
+ const fog=park?0x635997:clock?0xe3a87e:mirror?0x3e5596:night?0x7b92d4:0xffc7aa
  const node=new T.Group(),floor=groundArt(T,lite,course,fog)
- const city=park?fair(T,lite,course,reduced):clock?clockwork(T,lite,course,reduced):town(T,lite,course)
+ const city=park?fair(T,lite,course,reduced):clock?clockwork(T,lite,course,reduced):mirror?palace(T,lite,course,reduced):town(T,lite,course)
  const dome=sky(T,night)
- const train=park?parade(T,course,lite,reduced):clock?clockTraffic(T,course,lite,reduced):crossings(T,course)
+ const train=park?parade(T,course,lite,reduced):clock?clockTraffic(T,course,lite,reduced):mirror?palaceTraffic(T,course,lite,reduced):crossings(T,course)
  const follow=followCamera(T,camera,ground),flow=effects(T,lite,reduced,ground)
  const old={fog:scene.fog,bg:scene.background,far:camera.far,fov:camera.fov}
  scene.fog=new T.Fog(fog,lite?56:48,lite?318:329)
@@ -68,6 +70,11 @@ export function north(T,scene,camera,course,{lite=false,reduced=false}={}){
    scene.fog.color.setHex(fog).lerp(belfryFog,mood)
    scene.fog.near=(lite?56:48)-mood*22;scene.fog.far=(lite?318:329)-mood*175
    hemi.intensity=1.76-.62*mood;sun.intensity=2.05-1.05*mood
+  }else if(mirror){
+   const mood=T.MathUtils.smoothstep(v.d,926,964)*(1-T.MathUtils.smoothstep(v.d,1384,1416))
+   scene.fog.color.setHex(fog).lerp(hallFog,mood)
+   scene.fog.near=(lite?56:48)-mood*24;scene.fog.far=(lite?318:329)-mood*180
+   hemi.intensity=1.44-.42*mood;sun.intensity=1.86-.92*mood
   }
   city.update(v);floor.update(v,rider?.node.position)
   train.update(v)

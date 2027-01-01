@@ -18,6 +18,7 @@ import { cost, prize } from './core/rewards.mjs';
 import { loadSling, rocketNames, slingNames, tierFor } from './core/visuals.mjs';
 import lunaStage from './stages/luna.mjs'
 import clocktowerStage from './stages/clocktower.mjs'
+import mirrorpalaceStage from './stages/mirrorpalace.mjs'
 import {releaseHint} from './ui/release.mjs'
 import { installCloudSync } from './ui/cloud.mjs';
 import { stage as loadNorthStage } from './stages/index.mjs';
@@ -62,6 +63,7 @@ const SURFACE_LABELS = {
   slush: { text: '💧 濡れ雪', cls: 'surf-slush' }
 };
 const STAGE_META = {
+  7: {id:7,title:mirrorpalaceStage.title,name:mirrorpalaceStage.name,goal:mirrorpalaceStage.goal,brief:mirrorpalaceStage.brief,ticks:mirrorpalaceStage.traffic.map(a=>a[1])},
   6: {id:6,title:clocktowerStage.title,name:clocktowerStage.name,goal:clocktowerStage.goal,brief:clocktowerStage.brief,ticks:clocktowerStage.traffic.map(a=>a[1])},
   5: {id:5,title:lunaStage.title,name:lunaStage.name,goal:lunaStage.goal,brief:lunaStage.brief,ticks:lunaStage.traffic.map(a=>a[1])},
   1: { id: 1, title: '横浜', name: '潮風坂', goal: 800, brief: '晴れた冬の港町。左の氷＋風鈴・右の魚・木箱を避けて進路を選ぼう', ticks: [225, 466] },
@@ -225,7 +227,7 @@ function mountDOM() {
               <img src="assets/icon-180.png?v=2" alt="" />
               <div>
                 <h2 style="margin:0;font-size:16px;">📘 冒険の書（3枠）</h2>
-                <div style="font-size:11px;color:#3d5e73;font-weight:700;">横浜→函館→札幌→旭川→遊園地→時計塔｜育成・装備・財布は全都市共通</div>
+                <div style="font-size:11px;color:#3d5e73;font-weight:700;">横浜→函館→札幌→旭川→遊園地→時計塔→鏡宮｜育成・装備・財布は全都市共通</div>
               </div>
             </div>
             <div id="sk5BooksCloudHost"></div>
@@ -810,7 +812,7 @@ async function initShiokazeV5() {
           : rec.best > 0
             ? `${rec.best}m`
             : `${m.goal}m`;
-      const numLabel = id === 6 ? '😈 いじわる' : id === 5 ? '超激ムズ' : id === 4 ? '🔥 激ムズ' : `STAGE ${id}`;
+      const numLabel = id === 7 ? '👹 鬼いじわる' : id === 6 ? '😈 いじわる' : id === 5 ? '超激ムズ' : id === 4 ? '🔥 激ムズ' : `STAGE ${id}`;
       return `<button class="sk5-stage-tab${id === currentStageId ? ' active' : ''}${id >= 4 ? ' hard-stage' : ''}${isOpen ? '' : ' locked'}" data-stage="${id}" type="button">
         <span class="sk5-stage-num">${numLabel}</span>
         <span class="sk5-stage-city">${m.title}</span>
@@ -1472,6 +1474,9 @@ async function initShiokazeV5() {
     const isGoal = r.status === 'goal';
     const earned = prize(r, activeBook?.records?.[currentStageId]);
     const causeMap = {
+      prism:'水晶の刃に衝突！',mirror:'動く鏡壁に衝突！',knight:'チェス騎士に弾かれた！',chandelier:'大シャンデリアに衝突！',
+      mirrorArch:'鏡門に衝突！',prismPillar:'おとり水晶柱に衝突！',crystalWall:'水晶壁に衝突！',mirrorGate:'反転門に衝突！',
+      hallGate:'鏡の回廊門に衝突！',hallMaze:'鏡の仕切りに衝突！',hallWall:'回廊の壁に衝突！',finishMirror:'ゴール鏡門に衝突！',
       gear:'大歯車に衝突！',pendulum:'振り子に弾かれた！',automaton:'からくり車に衝突！',bellcar:'鐘列車に衝突！',
       clockArch:'時計門に衝突！',clockPillar:'おとり中央の柱に衝突！',cogWall:'歯車壁に衝突！',gearGate:'からくり門に衝突！',
       belfryGate:'大鐘楼の門に衝突！',belfryMaze:'鐘楼の仕切りに衝突！',belfryWall:'鐘楼の壁に衝突！',finishGate:'ゴール門の柱に衝突！',
@@ -1511,6 +1516,18 @@ async function initShiokazeV5() {
     ui.resRew.innerHTML = rew;
 
     const hints = {
+      prism:'水晶の刃は素早いよ！レーダーを見て通り過ぎた直後に切り込もう',
+      mirror:'動く鏡壁は横幅が広いよ。早めに逆側の隙間へ進路を取ろう',
+      knight:'チェス騎士の背後へ滑り込むと次の反転門へ合わせやすいよ',
+      chandelier:'大シャンデリアはジャンプ台で飛び越えるか、広い切れ目を狙おう',
+      prismPillar:'中央の青い氷はおとり罠！開幕すぐ左右のシアン矢印レーンへ切ろう',
+      mirrorArch:'シアン矢印の間だけが本物の開口部。次の門の位置も早めに確認しよう',
+      crystalWall:'大きく左右に振られるので、手前から余裕を持って曲がろう',
+      mirrorGate:'左右反転シケイン！逆走ギミックの直後にすぐ切り返す意識で進もう',
+      hallGate:r.d<1200?'鏡の回廊の入口は左右2つ。中央の壁を避けよう':'鏡の回廊の出口は中央！最後の水晶の刃を抜けて中央へ戻ろう',
+      hallMaze:'鏡の回廊ではシアン矢印が頼り。ひとつ奥の門を見て早めにラインを取ろう',
+      hallWall:'回廊の内側へ早めに戻ろう',
+      finishMirror:'最後の動く鏡壁を抜けたら中央のゴール門へ飛び込もう！',
       gear:'大歯車の回転方向を見て、通り過ぎた後ろへ滑り込もう',
       pendulum:'振り子は速いよ！上のレーダーで隙間のタイミングを合わせよう',
       automaton:'からくり車の背後へ抜けると、次の門へ入りやすいよ',
