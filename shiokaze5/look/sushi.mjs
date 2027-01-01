@@ -1,303 +1,379 @@
-// Stage 12「ぐるぐる回転寿司レーン」専用3Dワールド（檜カウンター・3Dまぐろ/サーモン/たまご/エビ天皿・巨大湯呑み・醤油さし・提灯暖簾）
-import { combine } from './batch.mjs'
-
-const wood = 0xd9a76a, darkWood = 0x5a341b, lacquer = 0xc82323, gold = 0xffcb3b,
-  rice = 0xfffaf0, tunaRed = 0xd92626, salmonOrg = 0xff7b42, tamagoYel = 0xffd23f,
-  nori = 0x1a261f, matcha = 0x5fa84e, ceramic = 0x2c4a3e, white = 0xffffff,
-  plateBlue = 0x2a85d0, plateGold = 0xf2b705, steel = 0x5c6878, crimson = 0xe63946, cyan = 0x4df0e8
-
-function builder(T, lite) {
-  const cube = new T.BoxGeometry()
-  const cyl = new T.CylinderGeometry(.5, .5, 1, lite ? 8 : 14)
-  const cone = new T.CylinderGeometry(.02, .5, 1, 8)
-  const ball = new T.SphereGeometry(.5, lite ? 7 : 12, lite ? 5 : 8)
-  const cache = new Map(), source = new Set([cube, cyl, cone, ball])
-
-  function assembly() {
-    const root = new T.Group()
-    function put(g, c, x, y, z, w, h, l, rz = 0, rx = 0, ry = 0) {
-      if (!cache.has(c)) {
-        const glow = [gold, cyan, plateGold].includes(c)
-        cache.set(c, new T.MeshStandardMaterial({
-          color: c,
-          roughness: [rice, wood, matcha].includes(c) ? .55 : .36,
-          metalness: [steel, gold, plateGold].includes(c) ? .35 : .05,
-          emissive: c,
-          emissiveIntensity: c === cyan ? 1.45 : glow ? .75 : 0
-        }))
-      }
-      const o = new T.Mesh(g, cache.get(c))
-      o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.scale.set(w, h, l)
-      root.add(o)
-      return o
-    }
-    const box = (...a) => put(cube, ...a)
-    const round = (...a) => put(cyl, ...a)
-    const peak = (...a) => put(cone, ...a)
-    const orb = (...a) => put(ball, ...a)
-    function beam(c, x, y, z, u, v, w, r = .32) {
-      const vec = new T.Vector3(u - x, v - y, w - z)
-      box(c, (x + u) / 2, (y + v) / 2, (z + w) / 2, r, vec.length(), r)
-        .quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), vec.normalize())
-    }
-    function bake() {
-      for (const a of combine(T, root)) source.add(a)
-      const m = root.children[0]
-      m.geometry.computeBoundingSphere()
-      return m
-    }
-    return { box, round, peak, orb, beam, bake }
+// All moving positions are evaluated from the same clock as collisions. No timers or extra RAF.
+import {shop,ink,cream,milk,red,gold,amber,wine,teal,sea,cedar,coal,leaf,light} from './omakase.mjs?v=18'
+const S=Math.sin,C=Math.cos,pi=Math.PI
+function sceneBank(T,c,lite){
+ const root=new T.Group(),items=[]
+ function add(o,x,d,h=0,r=0,fn){
+  root.add(o);o.position.set(x,c.grade(d)+h,-d)
+  items.push({o,d,r,fn});return o
+ }
+ function update(v){
+  for(const {o,d,r,fn} of items){
+   o.visible=d+r>=v.d-17&&d-r<=v.d+(lite?166:260)
+   if(o.visible&&fn)fn(o,v)
   }
-  return { assembly, release() { for (const o of source) o.dispose() } }
+ }
+ return {add,group:root,items,update,dispose(){items.length=0}}
 }
-
-const glyphs = {
-  S: '111100111001111', U: '101101101101111', H: '101101111101101', I: '111010010010111',
-  G: '111100101101111', O: '111101101101111', A: '010101111101101', L: '100100100100111'
+function conform(o,c,d){
+ const g=o.geometry,p=g.attributes.position
+ for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+c.grade(d-p.getZ(i))-c.grade(d))
+ g.computeVertexNormals();g.computeBoundingSphere();return o
 }
-function sign(a, str, y, z, s, c) {
-  const width = Array.from(str).reduce((n, ch) => n + glyphs[ch].length / 5 + 1, 0) - 1
-  let x = -width / 2 + .5
-  a.box(darkWood, 0, y, z - .45, (width + 2.4) * s, 6.8 * s, .85)
-  for (const ch of str) {
-    const g = glyphs[ch], w = g.length / 5
-    for (let i = 0; i < g.length; i++) {
-      if (g[i] === '1') a.box(c, (x + i % w) * s, y + (2 - Math.floor(i / w)) * s, z, .88 * s, .88 * s, .3)
+export function sushiFloor(T,lite,c,reduced){
+ const bank=sceneBank(T,c,lite),kit=shop(T,lite),{build}=kit
+ const {belts,rings,plate}=c.kaiten
+ const tone=[0xe6af79,0xedba88,0xe9b579,0xf3c590,0xebba86,0xf1c18b,0xedbb7f,0xe6b481]
+ const bounds=[-48,980,1550,...c.bridges.flatMap(b=>[b.d0,b.d1]),2888].sort((a,b)=>a-b)
+ for(let i=1;i<bounds.length;i++){
+  const end=bounds[i]
+  for(let a=bounds[i-1];a<end;a+=72){
+   const b=Math.min(end,a+72),mid=(a+b)/2
+   const kitchen=mid>=980&&mid<1550,spans=c.bridges.find(q=>q.d0<mid&&q.d1>mid)?.spans??[[-42,42]]
+   if(!spans.length)continue
+   const cols=[],pos=[],idx=[],color=new T.Color()
+   function strip(x1,x2,mat,y=0){
+    const n=Math.ceil((b-a)/2),off=pos.length/3
+    for(let j=0;j<=n;j++){
+     const d=a+(b-a)*j/n
+     color.setHex(mat).multiplyScalar(.974+.026*S(d*.45+x1*.23))
+     for(const x of [x1,x2]){pos.push(x,c.grade(d)-c.grade(mid)+y,mid-d);cols.push(...color.toArray())}
+     const s=off+2*j
+     if(j<n)idx.push(s,s+1,s+2,s+2,s+1,s+3)
     }
-    x += w + 1
+   }
+   for(const [l,r] of spans){
+    for(let x=l;x<r;x+=3){
+     const e=Math.min(x+3,r)
+     strip(x,e-.042,kitchen?(x%2===0?0x98beb7:0xa8cbc3):tone[Math.abs(x+48)%8]);strip(e-.042,e,kitchen?0x638983:0xc78d5d)
+     if(!lite&&!kitchen){
+      const u=x+.24+.35*Math.abs(S(x*12))
+      strip(u,u+.048,0xd89e6d,.012)
+      strip(x+1.7,x+1.79,0xf7d09b,.012)
+     }
+    }
+    for(const x of [l+.4,r-.4])strip(x-.4,x+.4,wine,.024)
+    for(const x of [l+.91,r-.91])strip(x-.12,x+.12,gold,.028)
+   }
+   const g=new T.BufferGeometry()
+   for(const [n,u] of [['position',pos],['color',cols]])g.setAttribute(n,new T.Float32BufferAttribute(u,3))
+   g.setIndex(idx);g.computeVertexNormals()
+   bank.add(new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.39})),0,mid,0,36)
   }
-  for (const j of [-1, 1]) a.box(gold, 0, y + 3.35 * s * j, z, (width + 2.4) * s, .22, .3)
+ }
+ // Low strips follow the actual slope. Laser-cut arrows point with the conveyor.
+ for(const [a,b,sign] of belts)for(const side of [-1,1]){
+  const dir=side*sign<0?1:-1,x=side*15,col=dir>0?0x178f8a:0xa3363e
+  for(let d=a;d<b;d+=48){
+   const len=Math.min(b-d,48),m=d+len/2,o=build()
+   for(let j=0;j<len;j+=2){
+    const s=Math.min(2,len-j)
+    o.box((j%4)?col:(dir>0?0x117d76:0x922a3a),0,0,len/2-j-s/2,10,.115,s)
+   }
+   for(const k of [-1,1])for(let j=0;j<len;j+=4)o.box(gold,k*4.92,.062,len/2-j-1.98,.18,.07,Math.min(4,len-j))
+   bank.add(conform(o.bake(),c,m),x,m,0,28)
+  }
+  const a1=build()
+  for(const k of [-1,1])a1.bar(cream,0,.13,-dir*1.35,k*2.54,.13,dir*1.35,.65,.18)
+  const arrow=a1.bake()
+  const n=Math.floor((b-a)/14)
+  for(let i=0;i<n;i++)bank.add(i?arrow.clone():arrow,x,a,0,b-a,(o,v)=>{
+   const d=a+2+((i*(b-a-4)/n+(reduced?0:v.tick/120*dir*6))%(b-a-4)+(b-a-4))%(b-a-4)
+   o.position.set(x,c.grade(d),-d);o.rotation.x=Math.atan((c.grade(d+1)-c.grade(d-1))/2)
+  })
+ }
+ for(const lane of c.oncoming){
+  const a=build(),m=(lane.d0+lane.d1)/2
+  for(let d=lane.d0;d<lane.d1;d+=3){
+   const len=Math.min(lane.d1-d,3)
+   a.box(ink,0,0,m-d-len/2,7.2,.13,len)
+   for(const x of [-2.46,2.46])a.box(0x8ca0a9,x,.07,m-d-len/2,.39,.09,len)
+   if(d%2===0)a.box(gold,0,.08,m-d-len/2,.36,.095,1.5)
+  }
+  bank.add(conform(a.bake(),c,m),0,m,0,110)
+ }
+ for(const kind of ['ice','deep'])for(const [x,d,w,l] of c.patches[kind]){
+  const a=build(),ice=kind==='ice'
+  for(let j=-15;j<15;j++){
+   const t=(j+.5)/15
+   a.box(ice?(j%3?0x98ce45:0xbcdf50):(j%3?0x632619:0x702b18),0,.104,-t*l,2*w*Math.sqrt(1-t*t),.06,l/15+.02)
+   if(j%5===0)a.box(ice?light:0xa55a39,-w*.33,.155,-t*l,w*.46,.05,.27)
+  }
+  bank.add(conform(a.bake(),c,d),x,d,0,l)
+ }
+ for(const j of c.jumps){
+  const a=build()
+  for(let i=0;i<7;i++)a.box(i%2?red:0xe63c13,0,.116,i+.5,j[2]*2,.13,1)
+  for(const z of [0,3])for(const s of [-1,1])a.bar(light,0,.22,z+.3,s*3.25,.22,z+2.6,.49,.16)
+  bank.add(conform(a.bake(),c,j[0]),j[1],j[0],0,10)
+ }
+ for(const b of c.bridges.slice(0,3)){
+  const [lo,hi]=b.spans.length?[b.spans[0][1],b.spans[1][0]]:[-42,42],d=b.d0,m=(hi+lo)/2
+  const o=build()
+  for(let j=0;j<hi-lo;j++)o.box(j%2?ink:gold,lo+j+.5,.02,.65,1,.1,1.3)
+  o.box(wine,m,-1,0,hi-lo,2,1)
+  if(b.spans.length){
+   const l=b.d1-d
+   for(let i=0;i<l;i+=3)for(const x of [hi,lo])o.box(i%2?red:gold,x,-.33,-i,1,1,3)
+   for(let j=0;j<4;j++)for(const s of [-1,1]){
+    const x=m+s*(hi-lo)*.62
+    for(const z of [-1,1])o.bar(red,x+s*3,.13,12+j*7+z*2,x,.13,12+j*7,.52,.16)
+   }
+  }
+  bank.add(conform(o.bake(),c,d),0,d,0,54)
+ }
+ const tray=build()
+ tray.round(amber,0,0,0,8,.28,8);tray.round(gold,0,.14,0,7.5,.14,7.5);tray.ring(light,0,.2,0,3.55,.13)
+ for(const s of [-1,1])tray.bar(cream,s*2,.31,1,0,.31,-1,.55,.12)
+ const mesh=tray.bake()
+ for(const o of rings)for(let i=0;i<6;i++)bank.add(!i&&o===rings[0]?mesh:mesh.clone(),0,o.d,0,66,(m,v)=>{
+  const p=plate(o,i,v.tick);m.position.set(p.x,c.grade(p.d)+.14,-p.d);m.rotation.x=Math.atan((c.grade(p.d+1)-c.grade(p.d-1))*.5)
+ })
+ // Contact shadow centered on the player. Avoid the bottomless drains.
+ const shade=new T.Mesh(new T.CircleGeometry(1,22),new T.MeshBasicMaterial({transparent:true,color:0x341530,opacity:.23,depthWrite:false}))
+ bank.group.add(shade)
+ kit.dispose()
+ return {...bank,update(v){
+  bank.update(v);shade.visible=c.hasFloor(v.d,v.x)
+  shade.position.set(v.x,c.grade(v.d)+.26,-v.d);shade.rotation.x=-pi/2+Math.atan((c.grade(v.d+1)-c.grade(v.d-1))/2)
+  shade.scale.set(1.28,2,1);shade.material.opacity=.21/(1+Math.max(0,v.height||0))
+ }}
 }
-
-export function sushiWorld(T, lite, c, reduced) {
-  const { assembly, release } = builder(T, lite)
-  const group = new T.Group(), pieces = [], anim = []
-  const place = (o, x, d, h = 0, range = 0, near = 6) => {
-    o.position.set(x, c.ground(d, x) + h, -d)
-    group.add(o)
-    pieces.push({ o, d, range, near })
-    return o
-  }
-
-  // 1. 回転寿司カウンターの木製側面＆朱漆ガードエッジ
-  for (const b of (c.bridges ?? [])) {
-    const len = b.d1 - b.d0, midD = (b.d0 + b.d1) / 2
-    if (!b.spans.length) {
-      const a = assembly()
-      for (const s of [-1, 1]) {
-        a.box(lacquer, s * 10, -2.5, 0, .7, 9, .7)
-        a.orb(gold, s * 10, 2.8, 0, 2.0, 2.4, 2.0) // 提灯ビーコン
-      }
-      place(a.bake(), 0, b.d0 + 2, 0, 18)
-      continue
-    }
-    const y0 = c.grade(b.d0), y1 = c.grade(b.d1), midY = c.grade(midD)
-    const a = assembly()
-    for (const [l0, r0, l1 = l0, r1 = r0] of b.spans) {
-      a.beam(darkWood, l0, y0 - midY - .9, len / 2, l1, y1 - midY - .9, -len / 2, .8)
-      a.beam(darkWood, r0, y0 - midY - .9, len / 2, r1, y1 - midY - .9, -len / 2, .8)
-      a.beam(lacquer, l0, y0 - midY + .2, len / 2, l1, y1 - midY + .2, -len / 2, .25)
-      a.beam(lacquer, r0, y0 - midY + .2, len / 2, r1, y1 - midY + .2, -len / 2, .25)
-      const steps = Math.max(2, Math.round(len / 28))
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps
-        const lx = l0 + (l1 - l0) * t, rx = r0 + (r1 - r0) * t
-        const z = len / 2 - t * len, y = c.grade(b.d0 + t * len) - midY
-        a.box(steel, (lx + rx) / 2, y - 1.2, z, Math.abs(rx - lx) + .8, .9, 1.1)
-      }
-    }
-    const o = a.bake()
-    o.position.set(0, midY, -midD)
-    group.add(o)
-    pieces.push({ o, d: midD, range: len / 2 + 12, near: len / 2 + 12 })
-  }
-
-  // 2. 巨大湯呑み・醤油さし・暖簾ゲート
-  const gateRows = new Map()
-  for (const b of c.obstacles) {
-    const a = assembly()
-    const w = b.w * 2, h = b.h, l = b.l * 2
-    if (b.type === 'teacupPillar') {
-      // 巨大な緑茶入り湯呑み！
-      a.round(ceramic, 0, h * .45, 0, w, h * .9, w)
-      a.round(matcha, 0, h * .88, 0, w * .84, .5, w * .84)
-      a.round(white, 0, h * .55, 0, w * 1.03, 1.6, w * 1.03)
-    } else if (b.type === 'soyBottle') {
-      // 赤いキャップの巨大醤油さし！
-      a.round(nori, 0, h * .38, 0, w * .92, h * .76, w * .92)
-      a.round(lacquer, 0, h * .86, 0, w * .68, h * .24, w * .68)
-      a.round(white, 0, h * .45, 0, w * .96, 2.2, w * .96)
-    } else {
-      a.box(darkWood, 0, h / 2, 0, w, h, l)
-      a.box(lacquer, 0, h - .6, 0, w + .35, .9, l + .35)
-    }
-    place(a.bake(), b.x, b.d, 0, b.w)
-    if (!['teacupPillar', 'soyBottle'].includes(b.type)) {
-      if (!gateRows.has(b.d)) gateRows.set(b.d, [])
-      gateRows.get(b.d).push(b)
-    }
-  }
-  for (const [d, row] of gateRows) {
-    row.sort((p, q) => p.x - q.x)
-    const a = assembly()
-    let has = false
-    for (let i = 0; i < row.length - 1; i++) {
-      const x0 = row[i].x + row[i].w, x1 = row[i + 1].x - row[i + 1].w
-      if (x1 - x0 < 4) continue
-      has = true
-      const cx = (x0 + x1) / 2, gw = x1 - x0
-      const topY = Math.min(row[i].h, row[i + 1].h)
-      a.box(darkWood, cx, topY + 1.2, 0, gw + 2.2, 1.4, 2.4)
-      // 暖簾（のれん）の垂れ幕
-      for (let x = x0 + 1.6; x < x1 - 1.2; x += 2.8) {
-        a.box(lacquer, x, topY - .8, 1.15, 2.2, 2.8, .22)
-        a.box(white, x, topY - .8, 1.32, 1.2, 1.0, .1)
-      }
-      for (const s of [-1, 1]) a.box(cyan, cx + s * (gw / 2 - .55), 3.4, 1.35, .42, 6.2, .18)
-    }
-    if (has) place(a.bake(), 0, d, 0, 32)
-  }
-
-  // 3. ジャンプ台（朱漆×金の寿司下駄ジャンプ台！）
-  for (const f of c.features) {
-    if (f.kind !== 'jump') continue
-    const a = assembly()
-    a.box(crimson, 0, .58, 0, f.w * 2, .62, 7.8, 0, .24)
-    a.box(gold, 0, .95, -2.9, f.w * 2 + .24, .34, 1.15)
-    for (const s of [-1, 1]) {
-      a.box(wood, s * (f.w + .3), 2.4, -2.8, .4, 4.6, .4)
-      a.orb(gold, s * (f.w + .3), 5.0, -2.8, 1.4, 1.8, 1.4)
-    }
-    a.box(gold, 0, 5.1, -2.8, f.w * 2 + .6, .45, .45)
-    place(a.bake(), f.x, f.d, 0, 12)
-  }
-
-  // 4. 沿道の巨大提灯タワー＆頭上を彩る提灯アーチ！
-  for (let d = 140; d <= 2700; d += 130) {
-    for (const s of [-1, 1]) {
-      const a = assembly()
-      a.box(darkWood, 0, 12, 0, 2.8, 42, 2.8)
-      a.orb(lacquer, 0, 25, 0, 6.2, 8.2, 6.2)
-      a.box(gold, 0, 29.5, 0, 3.8, 1.1, 3.8)
-      a.box(gold, 0, 20.5, 0, 3.8, 1.1, 3.8)
-      if (!lite) {
-        a.orb(white, 0, 13, 0, 4.2, 5.4, 4.2)
-        a.box(lacquer, 0, 15.8, 0, 2.8, .6, 2.8)
-      }
-      place(a.bake(), s * 38, d, -6, 18)
-    }
-    if (d % 260 === 140) {
-      const a = assembly()
-      a.box(darkWood, 0, 21, 0, 78, 1.2, 1.4)
-      for (let x = -28; x <= 28; x += 8) {
-        a.orb(x % 16 === 0 ? lacquer : gold, x, 18.4, 0, 2.8, 3.6, 2.8)
-      }
-      place(a.bake(), 0, d, 0, 42)
-    }
-  }
-  {
-    const a = assembly()
-    a.box(darkWood, -14, 7.5, 0, 2.2, 15, 2.2)
-    a.box(darkWood, 14, 7.5, 0, 2.2, 15, 2.2)
-    a.box(lacquer, 0, 14.5, 0, 30, 2.2, 2.6)
-    sign(a, 'SUSHI', 17.5, 1.4, .85, gold)
-    place(a.bake(), 0, 28, 0, 24)
-  }
-  {
-    const a = assembly()
-    for (const s of [-1, 1]) {
-      a.box(lacquer, s * 9, 10, 0, 3.0, 20, 3.0)
-      a.orb(gold, s * 9, 21.5, 0, 4.2, 5.2, 4.2)
-    }
-    a.box(gold, 0, 19.2, 0, 22, 2.2, 3.0)
-    sign(a, 'GOAL', 16.0, 1.7, .95, gold)
-    place(a.bake(), 0, c.goal, 0, 32)
-  }
-
-  release()
-  return {
-    group, instances: 0,
-    update(v) {
-      const far = lite ? 260 : 360
-      for (const p of pieces) p.o.visible = p.d + p.range > v.d - p.near && p.d - p.range < v.d + far
-      if (!reduced) { const t = v.tick / 120; for (const fn of anim) fn(t) }
-    },
-    dispose() {}
-  }
+function lantern(b,x,y,z,r){
+ b.round(coal,x,y+r*1.24,z,r*.13,r*2,r*.13)
+ b.orb(red,x,y,z,2*r,2.55*r,2*r)
+ for(const t of [-1,1]){
+  b.round(ink,x,y+t*1.23*r,z,r,.26*r,r)
+  for(const u of [.64,.86])b.round(wine,x,y+t*u*r,z,r*(u<.7?1.77:1.55),.092*r,r*(u<.7?1.77:1.55))
+ }
+ b.text('寿',cream,x,y,z+r*1.02,r)
 }
-
-export function sushiTraffic(T, c, lite, reduced) {
-  const { assembly, release } = builder(T, lite)
-  const node = new T.Group(), rows = []
-  const make = {
-    tuna() {
-      const a = assembly()
-      a.round(plateBlue, 0, .32, 0, 6.4, .55, 6.4)
-      a.round(white, 0, .62, 0, 5.0, .18, 5.0)
-      a.box(rice, 0, 1.35, 0, 4.2, 1.35, 2.2)
-      a.box(tunaRed, 0, 2.32, 0, 5.4, .85, 2.55)
-      return a.bake()
-    },
-    salmon() {
-      const a = assembly()
-      a.round(lacquer, 0, .32, 0, 6.4, .55, 6.4)
-      a.round(white, 0, .62, 0, 5.0, .18, 5.0)
-      a.box(rice, 0, 1.35, 0, 4.2, 1.35, 2.2)
-      a.box(salmonOrg, 0, 2.32, 0, 5.4, .85, 2.55)
-      for (const x of [-1.4, 0, 1.4]) a.box(white, x, 2.78, 0, .32, .12, 2.58)
-      return a.bake()
-    },
-    tamago() {
-      const a = assembly()
-      a.round(plateGold, 0, .32, 0, 6.0, .55, 6.0)
-      a.round(white, 0, .62, 0, 4.8, .18, 4.8)
-      a.box(rice, 0, 1.35, 0, 3.8, 1.35, 2.1)
-      a.box(tamagoYel, 0, 2.35, 0, 4.6, 1.05, 2.4)
-      a.box(nori, 0, 1.9, 0, 1.25, 2.1, 2.52) // 海苔の帯！
-      return a.bake()
-    },
-    shrimp() {
-      // 特大エビ天盛り合わせ船盛り皿！
-      const a = assembly()
-      a.box(darkWood, 0, .55, 0, 12.6, .8, 3.0)
-      a.box(gold, 0, .98, 0, 12.2, .18, 2.7)
-      for (const x of [-3.2, 3.2]) {
-        a.box(rice, x, 1.65, 0, 4.0, 1.2, 2.1)
-        a.box(tamagoYel, x, 2.55, 0, 4.8, .85, 2.2)
-        a.box(tunaRed, x + 2.6, 2.7, 0, 1.0, .7, 1.8) // エビの尻尾！
-      }
-      return a.bake()
+function flag(a,x,d,w,h,s,caption,colour){
+ a.box(cedar,x,h+1,d,w+2,.87,1)
+ const n=Math.max(3,caption.length)
+ for(let i=0;i<n;i++){
+  const q=x+((i+.5)/n-.5)*w
+  a.box(colour,q,h-s*.38,d,w/n-.2,s,.62)
+  a.box(gold,q,h-s*.82,d+.34,w/n-.26,.12,.12)
+ }
+ a.text(caption,cream,x,h-s*.32,d+.47,w/n*.79)
+}
+export function sushiWorld(T,lite,c,reduced){
+ const kit=shop(T,lite),{build}=kit,bank=sceneBank(T,c,lite),{add}=bank
+ const sections=[['満腹すし丸',80],['注文特急',452],['まぐろ',730],['厨房',990],['板前',1215],['特急',1550],['回収口',1840],['わさび',2080],['お会計',2390],['大漁',2640],['船盛',2810]]
+ for(const [title,d] of sections){
+  const a=build(),row=c.obstacles.filter(o=>o.d===d)
+  for(const o of row){
+   const w=o.w,x=o.x
+   a.box(cedar,x,4,0,2*w,14,3.4);a.box(ink,x,5,1.72,1.82*w,10,.14)
+   for(let j=0;j<Math.ceil(w/1.42);j++){
+    const X=x+(j+.5)*2*w/Math.ceil(w/1.42)-w
+    a.box(j%3?0xb55a37:0xc97441,X,5,1.86,.48,10,.33)
+   }
+   for(const s of [-1,1]){
+    const X=x+s*(w-.65)
+    a.box(wine,X,5.45,2,1.19,11,.46)
+    a.box(gold,X,5,2.33,.17,10,.17)
+    for(const y of [2.45,4.13])a.bar(light,X-s*1.23,y,2.47,X,3.27,2.47,.41)
+   }
+   if(w>3)lantern(a,x,6,3.2,1.88)
+  }
+  a.box(coal,0,12,0,89,2.7,4);a.box(amber,0,10.68,2,88,.34,.42)
+  const color=d===990||d===1215?teal:d%3===0?wine:red
+  for(let i=1;i<row.length;i++){
+   const x0=row[i-1].x+row[i-1].w,x1=row[i].x-row[i].w
+   flag(a,(x0+x1)/2,1,x1-x0,11,3.4,d===80?'すし丸':d===2810?'大漁':'寿司',color)
+  }
+   a.box(0xefad59,0,17,.2,39,9.2,2);a.box(0xffe9bb,0,17,1.37,37.6,8.1,.52)
+  a.text(title,wine,0,17,1.88,6.9)
+  for(let i=0;i<4;i++)a.box(i%2?ink:teal,0,22.4+i*.57,0,51-i*3,.84,10-i*1.4)
+  for(const s of [-1,1])lantern(a,24*s,16.2,3,2.7)
+  add(a.bake(),0,d,0,0,(m,v)=>{if(v.d>d+2)m.visible=false})
+ }
+ for(const o of c.obstacles.filter(o=>['teacupPillar','soyBottle'].includes(o.type))){
+  const a=build(),w=o.w*2
+  if(o.type==='teacupPillar'){
+   a.round(teal,0,4.2,0,w,8.8,w);a.round(leaf,0,8.65,0,w*.91,.17,w*.91)
+   for(const h of [.35,.8,7.74,8.39])a.ring(gold,0,h,0,w*.49,.14)
+   a.text('茶',cream,0,4.4,w/2+.12,w*.56)
+   if(!lite)for(let i=0;i<4;i++)a.orb(cream,(i-1.6)*.63,9.3+i*.92,0,.56+i*.19,1.65,.56)
+  }else{
+   a.round(coal,0,3,0,w,6,w);a.orb(coal,0,5.8,0,w,3,w)
+   a.round(red,0,7.72,0,w*.59,2.48,w*.59)
+   a.round(cream,0,3.4,0,w*1.01,3.9,w*1.01);a.text('醤油',wine,0,3.4,w*.52,w*.39)
+   a.bar(red,0,7.6,0,w*.41,8.53,0,1.48)
+  }
+  add(a.bake(),o.x,o.d,0,0,(m,v)=>{if(v.d>o.d+3)m.visible=false})
+ }
+ // Wall bays, booth seating and a moving parade of dishes outside the playable deck.
+ const props=['tuna','tamago','salmon','ikura','shrimp'].map(k=>kit.dish(k))
+ // House specials on raised shelves over blocked parts of the counter.
+ for(const [i,[,d]] of sections.entries()){
+  const row=c.obstacles.filter(o=>o.d===d)
+  for(const o of row){
+   if(o.w<5.2||Math.abs(o.x)<18)continue
+   const X=o.x+(o.x>29?-3:o.x< -29?3:0),size=Math.min(2.8,(o.w-.35)/3.22)
+   const m=props[(i+(X>0?2:0))%5].clone()
+   m.scale.setScalar(size);m.rotation.y=X>0?-.28:.28
+   add(m,X,d-2,10.9,9)
+  }
+ }
+ // Oversized dishes on passing side belts.
+ const bays=[]
+ for(let i=0;i<5;i++){
+  const a=build(),wall=[wine,teal,ink,teal,red][i]
+  for(const s of [-1,1]){
+   if(i===2){
+    for(const z of [-12,12]){
+     a.box(0x537071,40*s,20,z,7,17,17)
+     a.box(0x85a6a0,39*s,13,z,12,3,21)
+     for(let j=0;j<5;j++)a.box(ink,32.8*s,13,z+j*3-6,.21,1.8,.55)
     }
+   }
+   a.box(wall,s*56,8,0,1,65,49)
+   a.box(0xfad7a1,53*s,13,0,1,18,45)
+   a.box(cedar,52*s,13,0,.75,1,46)
+   for(let j=-4;j<=4;j++)a.box(cedar,52*s,14,j*5,.77,20,.64)
+   a.box(coal,43*s,.6,0,2,1.36,48)
+   a.box(red,43*s,1.29,0,2,.23,48)
+   a.box(cedar,48*s,2.32,0,9,1.1,48)
+   a.box(ink,48*s,3,0,8,.43,48)
+   a.box(wall,47*s,25,0,18,5,49)
+   if(i!==2)for(const z of [-12,12])lantern(a,40*s,19,z,2.7)
+   a.box(coal,48*s,16,23,4,44,3);a.box(gold,46*s,15,23,.46,23,.46)
+   if(!lite){
+    for(let j=0;j<3;j++)a.box(cream,39*s,24-j*1.45,0,.4,.21,47)
+    a.round(red,39*s,18,9,1,2.5,1)
+   }
   }
-  const proto = Object.fromEntries(Object.entries(make).map(([k, fn]) => [k, fn()]))
-  for (const row of c.traffic) {
-    const items = []
-    const count = Math.ceil(96 / row.period) + 2
-    for (let i = 0; i < count; i++) {
-      const m = proto[row.type].clone()
-      m.position.set(0, row.base, -row.d)
-      if (row.speed < 0) m.rotation.y = Math.PI
-      node.add(m); items.push(m)
-    }
-    rows.push({ row, items })
+  a.box(i===2?0xaf5b39:0x733c32,0,34,0,116,2,49)
+  for(let j=-4;j<=4;j++)a.box(cedar,j*11,32.5,0,1,1.7,49)
+  a.box(coal,0,30,1,110,3,2)
+  a.box(light,0,28.37,2,94,.49,1)
+  bays.push(a.bake())
+ }
+ for(let i=0;i<61;i++){
+  const d=i*48
+  const id=d<460?0:d<978?1:d<1550?2:d<2380?3:4
+  const wall=bays[id].clone()
+  wall.rotation.x=Math.atan((c.grade(d+24)-c.grade(d-24))/48)
+  add(wall,0,d,0,32)
+  for(const s of [-1,1]){
+   const o=props[(i+2+s)%5].clone();o.scale.setScalar(2.4)
+   add(o,s*48,d,3.35,32,(m,v)=>{
+    const at=d+(reduced?0:22*S(v.tick*.003)*s)
+    m.position.set(s*48,c.grade(at)+3.32,-at);m.rotation.y=-s*1.08
+   })
   }
-  release()
-  return {
-    node,
-    update(v) {
-      const t = v.tick / 120, far = lite ? 240 : 330
-      for (const { row, items } of rows) {
-        const show = row.d > v.d - 16 && row.d < v.d + far
-        const p = row.period, shift = ((row.phase + row.speed * t) % p + p) % p
-        const start = shift + Math.floor((-48 - shift) / p) * p
-        for (let i = 0; i < items.length; i++) {
-          const m = items[i]; m.visible = show
-          if (!show) continue
-          m.position.x = start + i * p
-          if (!reduced && row.type !== 'shrimp') m.rotation.y = t * 1.4 + i
-        }
-      }
-    },
-    dispose() {}
+ }
+ // Two return chutes. One large lacquer boat is the landing platform.
+ for(const g of c.bridges.slice(0,2)){
+  const a=build(),l=g.spans[0][1],r=g.spans[1][0]
+  a.box(coal,(l+r)/2,-15,0,r-l,1,g.d1-g.d0)
+  a.box(red,(l+r)/2,-5.7,-(g.d1-g.d0)/2,r-l,7,1)
+  a.text('回収口',cream,(l+r)/2,-5.2,-(g.d1-g.d0)/2+.65,4)
+  add(a.bake(),0,(g.d0+g.d1)/2,0,25)
+ }
+ for(let i=0;i<6;i++){
+  const d=2714+i*24,o=build()
+  for(const s of [-1,1]){
+   o.box(wine,s*27,-3,0,1.1,10,24.2);o.box(gold,s*27,2,0,1.25,.48,24.2)
+   o.box(cedar,s*31,-2,0,8,4.5,24.2)
+   const p=props[(i+2+s)%5].clone();p.scale.setScalar(2.34);add(p,s*32,d,.26,8)
   }
+  add(conform(o.bake(),c,d),0,d,0,14)
+ }
+ const seaBed=build()
+ for(let i=0;i<24;i++)seaBed.box(i%2?0x267d91:0x3096a7,0,-11,69-i*6.2,100,2,6.3)
+ add(seaBed.bake(),0,2744,0,90)
+ const mast=build()
+ for(const x of [-24,24]){
+  mast.round(cedar,x,9,0,1.42,25,1.42)
+  mast.box(cream,x,14,0,5.8,17,1)
+  mast.text('大',red,x,17.5,.58,5);mast.text('漁',red,x,11,.58,5)
+  mast.orb(gold,x,23,0,2,2,2)
+ }
+ add(mast.bake(),0,2764,0,8)
+ const sail=build()
+ sail.round(cedar,0,18,0,1.4,42,1.4)
+ sail.box(cream,0,22,0,29,26,1)
+ sail.round(red,0,22,1,20,.58,20,0,pi/2)
+ sail.text('大漁',cream,0,22,1.5,8.2)
+ add(sail.bake(),0,2868,0,34)
+ for(const b of c.kaiten.knives){
+  const a=build()
+  a.box(0x9baec3,0,2.69,0,18,4.9,1.33);a.box(milk,0,.36,0,18,.72,1.35)
+  a.box(ink,0,5.17,0,18,.43,1.46);a.box(coal,0,9,0,1.73,8,1.22)
+  a.text('板前',ink,3.8,2.8,.72,2.37)
+  for(const x of [-7,-6,-5])a.orb(gold,x,4.1,.69,.48,.48,.12)
+  const blade=a.bake();blade.name='knife'
+  add(blade,b.x,b.d,0,0,(m,v)=>{
+   m.position.y=c.grade(b.d)+c.kaiten.lift(b,v.tick)*8
+   if(v.d>b.d+1.75)m.visible=false
+  })
+  const q=build();q.box(ink,0,16,0,20,3,1)
+  for(const x of [-8.9,8.9])q.box(gold,x,12,0,.25,6,.25)
+  add(q.bake(),b.x,b.d,0)
+  const pulse=build()
+  pulse.box(milk,0,.09,0,18,.13,1.4)
+  for(let j=-1;j<=1;j++)pulse.orb(milk,j*5,16,1,2.35,2.35,.87)
+  add(pulse.bake(),b.x,b.d,0,0,(m,v)=>{
+   m.material.color.setHex(({open:0x23f88b,amber:0xffba22,red:0xff2712})[c.kaiten.knifeLight(b,v.tick)])
+  })
+ }
+ kit.dispose()
+ return {...bank,instances:bank.items.length}
+}
+export function sushiTraffic(T,c,lite,reduced){
+ const kit=shop(T,lite),node=new T.Group(),rows=[],lanes=[]
+ const protos=Object.fromEntries(['tuna','salmon','tamago','shrimp'].map(k=>[k,kit.dish(k)]))
+ const twin=kit.build()
+ twin.box(wine,0,.14,0,12.9,.27,3.15)
+ const ship=new T.Group();ship.add(twin.bake())
+ for(const j of [-1,1]){
+  const plate=protos.shrimp.clone();plate.scale.z=.51;plate.scale.y=.94;plate.position.set(3.17*j,.18,0);ship.add(plate)
+ }
+ protos.shrimp=ship
+ const car=kit.build()
+ car.box(teal,0,1.4,-.72,5.38,2.42,10.1);car.orb(milk,0,1.33,3.9,5.33,2.46,4.2)
+ car.box(red,0,1.14,0,5.4,.48,10.2);car.orb(ink,0,2.04,4.06,4.32,1.27,3.11)
+ for(const x of [-1.72,1.72])car.orb(light,x,1.18,5.24,.78,.68,.42)
+ car.text('特急',cream,0,2.16,5.69,.79)
+ const order=car.bake()
+ for(const a of c.traffic){
+  const g=new T.Group(),n=Math.ceil((42+a.w)/a.period)+1
+  for(let i=-n;i<=n;i++){
+   const o=protos[a.type].clone();if(a.type!=='shrimp')o.scale.z=.45
+   o.name=a.type;g.add(o)
+  }
+  node.add(g);rows.push({a,g,n})
+ }
+ for(const a of c.oncoming){
+  const g=new T.Group(),n=Math.ceil((a.d1-a.d0)/a.spacing)+1
+  for(let i=0;i<=n;i++){const o=order.clone();o.name='order';g.add(o)}
+  node.add(g);lanes.push({a,g})
+ }
+ kit.dispose()
+ return {node,update(v){
+  const far=lite?160:245
+  for(const {a,g,n} of rows){
+   g.visible=a.d-v.d>=-2.58&&a.d-v.d<far
+   if(!g.visible)continue
+   const x=a.phase+a.speed*v.tick/120,centre=x-a.period*Math.round(x/a.period)
+   g.children.forEach((o,i)=>{
+    o.position.set(centre+(i-n)*a.period,a.base,-a.d)
+    o.visible=Math.abs(o.position.x)<42+a.w
+   })
+  }
+  for(const {a,g} of lanes){
+   g.visible=a.d1>v.d-8&&a.d0<v.d+far
+   if(!g.visible)continue
+   const p=a.phase-a.speed*v.tick/120,start=p+Math.ceil((a.d0-a.l-1.05-p)/a.spacing)*a.spacing
+   g.children.forEach((o,i)=>{
+    const d=start+i*a.spacing
+    o.visible=d<=a.d1+a.l+1.05&&d-v.d<far&&d>=v.d-7.05
+    o.position.set(a.x,c.grade(d),-d);o.rotation.x=Math.atan((c.grade(d+1)-c.grade(d-1))/2)
+   })
+  }
+ },dispose(){rows.length=0;lanes.length=0}}
 }

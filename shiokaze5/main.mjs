@@ -1,5 +1,5 @@
 import {upgradeText} from './ui/upgrade-view.mjs';
-import {roll,withTreat} from './engine/treat.mjs?v=14'
+import {roll,withTreat} from './engine/treat.mjs?v=18'
 import {marker} from './look/treat.mjs'
 import {installCare,animateCare} from './ui/care.mjs?v=13'
 import {tune,level} from './engine/raise.mjs'
@@ -21,24 +21,24 @@ import ninjacastleStage from './stages/ninjacastle.mjs'
 import abyssStage from './stages/abyss.mjs'
 import skycastleStage from './stages/skycastle.mjs'
 import skybridgeStage from './stages/skybridge.mjs'
-import sushiStage from './stages/sushi.mjs'
+import sushiStage from './stages/sushi.mjs?v=18'
 import magmaStage from './stages/magma.mjs'
 import cyberStage from './stages/cyber.mjs'
 import galaxyStage from './stages/galaxy.mjs'
 import highwayStage from './stages/highway.mjs'
 import schoolStage from './stages/school.mjs'
 import marketStage from './stages/market.mjs'
-import sentoStage from './stages/sento.mjs'
+import sentoStage from './stages/sento.mjs?v=18'
 import kitchenStage from './stages/kitchen.mjs'
-import { makeUraCourse } from './engine/ura.mjs?v=14'
-import { loadGhost, createRecorder, saveBestGhost, sampleGhost } from './engine/ghost.mjs?v=11'
+import { makeUraCourse } from './engine/ura.mjs?v=18'
+import { loadGhost, createRecorder, saveBestGhost, sampleGhost } from './engine/ghost.mjs?v=18'
 import { makeGhostSeal } from './look/ghost.mjs?v=11'
-import {releaseHint} from './ui/release.mjs?v=17'
+import {releaseHint} from './ui/release.mjs?v=18'
 import { installCloudSync } from './ui/cloud.mjs?v=14';
-import { stage as loadNorthStage } from './stages/index.mjs?v=14';
-import { advice } from './engine/course.mjs?v=14';
+import { stage as loadNorthStage } from './stages/index.mjs?v=18';
+import { advice } from './engine/course.mjs?v=18';
 import { winter } from './look/index.mjs?v=10';
-import { north } from './look/north.mjs?v=15';
+import { north } from './look/north.mjs?v=18';
 import { pup } from './look/pup.mjs';
 import { partnerOf, savePartner, partnerPortrait, partnerRider } from './look/companions.mjs?v=11';
 import { installPicker } from './ui/partners.mjs?v=13';
@@ -49,7 +49,7 @@ import { wallet } from './ui/wallet.mjs';
 import { makeProbe } from './qa/probe.mjs';
 import { plans as yokohamaPlans } from './qa/drive.mjs';
 import { showcase as yokohamaShowcase } from './qa/showcase.mjs';
-import { driver as northDriver, routes as northRoutes } from './test/routes.mjs';
+import { driver as northDriver, routes as northRoutes } from './test/routes.mjs?v=18';
 import { demos as northDemos } from './test/config.mjs';
 import {
   cities, check, readBook, changeBook, unlocked,
@@ -1584,6 +1584,7 @@ async function initShiokazeV5() {
     const isGoal = r.status === 'goal';
     const earned = prize(r, activeBook?.records?.[currentStageId]);
     const causeMap = {
+      knife:'包丁に止められた！',order:'注文特急に衝突！',
       rollingpin:'巨大めん棒に轢かれた！',fryingpan:'目玉焼きフライパンに衝突！',giantplate:'巨大ディナー皿に衝突！',butterstick:'滑るバター棒に衝突！',toastcart:'トースター列に衝突！',
       cuttingWall:'巨大まな板バリケードに衝突！',souppotPillar:'煮込み大鍋に衝突！',kitchenGate:'キッチン門に衝突！',finishKitchen:'キッチンゴール門に衝突！',
       kerorin:'ケロリン桶に衝突！',hinokibath:'檜風呂桶に衝突！',rubberduck:'巨大アヒルに弾かれた！',soapbar:'つるつる石けんに衝突！',towelcart:'タオル台車に衝突！',
@@ -1602,7 +1603,7 @@ async function initShiokazeV5() {
       magmaArch:'黒曜石門に衝突！',lavaPillar:'溶岩柱に衝突！',finishMagma:'火山ゴール門に衝突！',
       tuna:'まぐろ皿にぶつかった！',salmon:'サーモン皿にぶつかった！',tamago:'たまご皿にぶつかった！',shrimp:'特大エビ天皿に衝突！',
       sushiArch:'暖簾ゲートに衝突！',teacupPillar:'巨大湯呑みに衝突！',soyBottle:'巨大醤油さしに衝突！',finishSushi:'お会計ゴール門に衝突！',
-      fall:'奈落へ落下！',drone:'天空ドローンに衝突！',starbird:'星くず鳥に弾かれた！',railbeam:'宙吊り列車に衝突！',
+      fall:currentStageId===12?'お皿と一緒に落下！':'奈落へ落下！',drone:'天空ドローンに衝突！',starbird:'星くず鳥に弾かれた！',railbeam:'宙吊り列車に衝突！',
       bridgeArch:'宙橋門に衝突！',voidPillar:'断崖の柱に衝突！',finishBridge:'宙橋ゴール門に衝突！',
       cloud:'雷雲に打たれた！',griffin:'風見鳥に弾かれた！',balloon:'飛行船玉に衝突！',airship:'天空戦艦に衝突！',
       skyArch:'天空門に衝突！',skyPillar:'待ち伏せ雷柱に衝突！',cloudWall:'雲海壁に衝突！',templeGate:'神殿門に衝突！',
@@ -1634,7 +1635,7 @@ async function initShiokazeV5() {
       ui.resSub.textContent = `${(r.tick / 120).toFixed(2)} 秒 ・ ${r.ura ? '🌙裏(風鈴0)' : `風鈴 🔔${r.bells}`} ・ 拾った数 ${r.fish}`;
     } else {
       ui.resHead.textContent = `${dispDist} m / ${meta.goal} m`;
-      ui.resSub.textContent = `${titlePrefix}${meta.title}：${causeMap[r.cause] || '停止'}`;
+      ui.resSub.textContent = `${titlePrefix}${meta.title}：${(currentStageId===19&&r.cause==='fall'?'湯船に落ちた！':causeMap[r.cause]) || '停止'}`;
     }
 
     // 最高記録ゴースト更新＆裏ステージ完走記録
@@ -1681,6 +1682,7 @@ async function initShiokazeV5() {
     ui.resRew.innerHTML = rew;
 
     const hints = {
+      knife:'黄は切り下ろす合図。包丁の横を抜けるか緑の間にくぐろう',order:'中央の特急線は加速するよ。前照灯が見えたら横に出よう',
       rollingpin:'正面から転がる巨大めん棒！早めに隣のテーブルレーンへ移ろう',
       fryingpan:'目玉焼きフライパンは幅が広いよ！オリーブオイルの上は早めに切ろう',
       giantplate:'回転する巨大お皿の後ろへ滑り込むと安定するよ',
@@ -1695,10 +1697,10 @@ async function initShiokazeV5() {
       rubberduck:'跳ねる巨大アヒルちゃんの後ろへ滑り込もう！',
       soapbar:'つるつる石けんは速いよ！動きを読んで背後へ抜けよう',
       towelcart:'タオル台車は長いよ！手前のすのこジャンプ台で飛び越えるのが安全',
-      faucetWall:'洗い場カランの左右にある石けん泡レーンを狙おう',
+      faucetWall:'放水の方向を見て、蛇口の横に早めに寄ろう',
       lockerPillar:'木製ロッカーの左右をすり抜けよう！',
-      sentoGate:'シアン矢印ののれんゲートをくぐり抜けよう',
-      finishSento:'富士山ペンキ絵のゴール門へ一直線！',
+      sentoGate:'水色の矢印を目印に、暖簾の間へ！',
+      finishSento:'着地したら月見湯の中央へ戻ろう！',
       shopcart:'正面から突っ込んでくる買い物カートを早めに隣レーンへ避けよう！',
       palletjack:'段ボール山積みの特売パレットは長いよ！早めに隣の通路へ移ろう',
       basketcar:'かご台車の後ろへ抜けると商品棚の間も通りやすいよ',
@@ -1742,11 +1744,11 @@ async function initShiokazeV5() {
       salmon:'サーモン皿は回転しながら横切るよ。早めに逆側へ避けよう',
       tamago:'たまご皿の後ろを抜けて次のレーンへ合わせよう',
       shrimp:'特大エビ天皿は長いよ！赤いジャンプ台で一気に飛び越えよう',
-      sushiArch:'暖簾のあいだ（シアン矢印）が通り道だよ',
+      sushiArch:'暖簾のあいだ（金色の矢印）が通り道だよ',
       teacupPillar:'巨大な湯呑み！左右の回転レーンへ向かって早めに避けよう',
       soyBottle:'巨大な醤油さし！左右へかわして次のカウンターへ',
       finishSushi:'最後のお会計レーンを駆け抜けてゴールしよう！',
-      fall:'光る橋のフチ（シアン＆黄色）と、大渓谷の赤いジャンプ台をしっかり先読みして進路を合わせよう！',
+      fall:currentStageId===12?'回収口の外側へ。船盛りの直前は左右の赤い台に合わせよう':'光る橋のフチ（シアン＆黄色）と、大渓谷の赤いジャンプ台をしっかり先読みして進路を合わせよう！',
       drone:'天空ドローンは橋を横切るよ。通り過ぎた背後へタイミングよく抜けよう',
       starbird:'星くず鳥の背後へ入ると次のカーブも落ちにくいよ',
       railbeam:'宙吊り列車は手前のジャンプ台で飛び越えるか、広い切れ目を狙おう',
@@ -1833,7 +1835,7 @@ async function initShiokazeV5() {
     };
     ui.resHint.textContent = isGoal
       ? '完走おめでとう！別ルートや装備強化でさらにタイムを縮められるよ'
-      : (hints[r.cause] || '進路を変えて別のルートを試してみよう');
+      : ((currentStageId===19&&r.cause==='fall'?(r.d>3150?'最後は朱色のジャンプ台へ':r.d<1200?'青い縁の曲がりに合わせて早めに外へ':'金の桶の中心か、左右の縁を選ぼう'):hints[r.cause]) || '進路を変えて別のルートを試してみよう');
 
     // 次ステージが既に開放済みなら次へ進むボタン表示
     if (isGoal && currentStageId < cities.length && activeBook && unlocked(currentStageId + 1, activeBook.records)) {

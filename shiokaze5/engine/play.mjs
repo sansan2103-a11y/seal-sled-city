@@ -1,4 +1,4 @@
-import {contact,deltaDOncoming} from './course.mjs?v=14'
+import {contact,deltaDOncoming} from './course.mjs?v=18'
 import {clip} from '../core/map.mjs'
 export const DT=1/120
 const level=n=>clip(Math.floor(Number(n)||1),1,100)
@@ -41,8 +41,11 @@ function step(r, steer=0, fire=false, emit=()=>{}) {
   }
   const intent=clip(steer+r.aim*clip(1-old/64,0,1),-1,1)
   const rolling=pace(r.v)
-  const tx=intent*Math.min(21,rolling*.64)
+  const tide=c.kaiten&&!r.air?c.kaiten.current(r.x,r.d,r.tick):null
+  const tx=intent*Math.min(21,rolling*.64)+(tide?.turn??0)
   r.dx+=(tx-r.dx)*(1-Math.exp(-dt/(r.air ? .32 : r.surface==='ice' ? .23 : .125)))
+  const water=c.onsen&&!r.air?c.onsen.flow(r):null
+  if(water)r.dx+=water.turn*(1-Math.exp(-dt/(r.surface==='ice'?.23:.125)))
   r.x=clip(r.x+r.dx*dt,-EDGE,EDGE)
   if(Math.abs(r.x)===EDGE)r.dx=0
   const ds=Math.min(GOAL-old,Math.sqrt(Math.max(.38*rolling**2,rolling**2-Math.min(r.dx**2,.62*rolling**2)))*dt)
@@ -54,14 +57,16 @@ function step(r, steer=0, fire=false, emit=()=>{}) {
   // acceleration a second time. In flight y is in world coordinates.
   const friction=r.air ? .11 : r.s.drag*terrain[r.surface]+.00039*r.v*r.v+.20*Math.abs(intent)
   let energy=r.v*r.v/2-friction*length
+  if(tide)energy+=length*(tide.acc+(r.surface==='ice'?1.8:r.surface==='deep'?-3.7:0))
   if(!r.air)energy+=9.81*(ground(old,oldX)-z)
+  if(water)energy+=water.acc*length
   if(r.burn>0){energy+=r.spent/90;r.burn--}
   r.v=Math.min(44,Math.sqrt(Math.max(0,2*energy)))
   function stop(cause,kind,ob){
     r.cause=cause;r.status='stop';r.burn=0;r.v=0;r.dx=0;r.tick++
     emit(kind,r,ob);emit('stop',r)
   }
-  const onFloor=hasFloor(r.d,r.x)
+  const onFloor=hasFloor(r.d,r.x)||Boolean(c.onsen?.support(r))
   if(!r.air&&!onFloor){r.air=true;r.dy=Math.min(r.dy,-1.5)}
   if(r.air) {
     r.y+=r.dy*dt-9*dt*dt;r.dy-=18*dt
@@ -77,6 +82,8 @@ function step(r, steer=0, fire=false, emit=()=>{}) {
     if(ob.type==='bank'){r.v*=.55;emit('bump',r,ob)}
     else {stop(ob.type,'crash',ob);return}
   }
+  const blade=c.kaiten?.cut(r,z)
+  if(blade){stop('knife','crash',blade);return}
   // Oncoming highway vehicles approaching straight toward the sled along lanes.
   for(const lane of oncoming){
     if(r.d<lane.d0||r.d>lane.d1)continue

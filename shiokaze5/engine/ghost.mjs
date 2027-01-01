@@ -28,7 +28,8 @@ function writeStore(obj, storage = globalThis.localStorage) {
 }
 
 export function ghostKey(slot, stageId, ura = false) {
-  return `${slot}_${stageId}_${ura ? 'u' : 'n'}`
+  if(Number(stageId)===19)return `${slot}_19_${ura?'u':'n'}_tsukimi1`
+  return `${slot}_${stageId}_${ura ? 'u' : 'n'}`+(Number(stageId)===12?'_sushimaru1':'')
 }
 
 export function loadGhost(slot, stageId, ura = false, storage = globalThis.localStorage) {

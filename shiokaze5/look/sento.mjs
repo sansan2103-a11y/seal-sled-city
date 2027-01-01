@@ -1,376 +1,331 @@
-// Stage 19「あべこべ大銭湯・スライダー」専用3Dワールド＆昭和銭湯ギミックビルダー
-// 富士山のペンキ絵・のれんアーチ・洗い場カラン＆鏡・木製ロッカー・対向ケロリン桶＆檜風呂桶・巨大アヒル・石けん・タオル台車
-import { combine } from './batch.mjs'
-
-const tileAqua = 0x62cbe0, tileWhite = 0xf4fafc, hinoki = 0xd8a160, darkWood = 0x7c4c23,
-  kerorinYel = 0xffd21f, kerorinRed = 0xd92b2b, duckYel = 0xffe033, beakOrg = 0xff7b1c,
-  soapPink = 0xff9ec4, norenBlue = 0x1d4e89, norenRed = 0xc82e36, chrome = 0xd5e1ea,
-  fujiBlue = 0x2665b8, fujiSnow = 0xffffff, steamWhite = 0xf8feff, gold = 0xffcf40,
-  cyan = 0x42f0ff, darkEye = 0x1b2430, lampWarm = 0xfff2c6, towelMint = 0x52c7a5
-
-function builder(T, lite) {
-  const cube = new T.BoxGeometry()
-  const cyl = new T.CylinderGeometry(.5, .5, 1, lite ? 8 : 14)
-  const cone = new T.CylinderGeometry(.08, .5, 1, lite ? 8 : 14)
-  const ball = new T.SphereGeometry(.5, lite ? 8 : 14, lite ? 6 : 10)
-  const cache = new Map(), source = new Set([cube, cyl, cone, ball])
-  const glows = new Set([lampWarm, cyan, gold, steamWhite])
-
-  function assembly() {
-    const root = new T.Group()
-    function put(g, c, x, y, z, w, h, l, rz = 0, rx = 0, ry = 0) {
-      if (!cache.has(c)) {
-        const isGlow = glows.has(c)
-        cache.set(c, new T.MeshStandardMaterial({
-          color: c,
-          roughness: [hinoki, darkWood, norenBlue, norenRed].includes(c) ? .62 : .30,
-          metalness: c === chrome ? .65 : .06,
-          emissive: c,
-          emissiveIntensity: c === lampWarm ? 1.45 : c === cyan ? 1.45 : c === steamWhite ? .35 : isGlow ? .65 : 0
-        }))
-      }
-      const o = new T.Mesh(g, cache.get(c))
-      o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.scale.set(w, h, l)
-      root.add(o)
-      return o
-    }
-    const box = (...a) => put(cube, ...a)
-    const round = (...a) => put(cyl, ...a)
-    const peak = (...a) => put(cone, ...a)
-    const orb = (...a) => put(ball, ...a)
-    function beam(c, x, y, z, u, v, w, r = .32) {
-      const vec = new T.Vector3(u - x, v - y, w - z)
-      box(c, (x + u) / 2, (y + v) / 2, (z + w) / 2, r, vec.length(), r)
-        .quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), vec.normalize())
-    }
-    function bake() {
-      for (const a of combine(T, root)) source.add(a)
-      const m = root.children[0]
-      m.geometry.computeBoundingSphere()
-      return m
-    }
-    return { box, round, peak, orb, beam, bake }
+// All moving positions are evaluated from the same clock as collisions. No timers or extra RAF.
+import {workshop,ink,cream,milk,red,gold,amber,wine,teal,sea,cedar,coal,leaf,light} from './yuProps.mjs?v=18'
+const S=Math.sin,C=Math.cos,pi=Math.PI
+function sceneBank(T,c,lite){
+ const root=new T.Group(),items=[]
+ function add(o,x,d,h=0,r=0,fn){
+  root.add(o);o.position.set(x,c.grade(d)+h,-d)
+  items.push({o,d,r,fn});return o
+ }
+ function update(v){
+  for(const {o,d,r,fn} of items){
+   o.visible=d+r>=v.d-17&&d-r<=v.d+(lite?166:260)
+   if(o.visible&&fn)fn(o,v)
   }
-  return { assembly, release() { for (const o of source) o.dispose() } }
+ }
+ return {add,group:root,items,update,dispose(){items.length=0}}
 }
-
-const glyphs = {
-  Y: '101101010010010', U: '101101101101111', S: '111100111001111',
-  P: '111101111100100', A: '010101111101101', G: '111100101101111',
-  O: '111101101101111', L: '100100100100111', F: '111100110100100',
-  J: '001001001101111', I: '111010010010111'
+function conform(o,c,d){
+ const g=o.geometry,p=g.attributes.position
+ for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+c.grade(d-p.getZ(i))-c.grade(d))
+ g.computeVertexNormals();g.computeBoundingSphere();return o
 }
-function sign(a, str, y, z, s, c) {
-  const width = Array.from(str).reduce((n, ch) => n + glyphs[ch].length / 5 + 1, 0) - 1
-  let x = -width / 2 + .5
-  a.box(norenBlue, 0, y, z - .45, (width + 2.4) * s, 6.8 * s, .85)
-  for (const ch of str) {
-    const g = glyphs[ch], w = g.length / 5
-    for (let i = 0; i < g.length; i++) {
-      if (g[i] === '1') a.box(c, (x + i % w) * s, y + (2 - Math.floor(i / w)) * s, z, .88 * s, .88 * s, .3)
-    }
-    x += w + 1
+const lake=0x128cb1,aqua=0x52f3ea,pearl=0xeaffef,indigo=0x204d8b,plum=0x7b3152
+export function sentoFloor(T,lite,c){
+ const bank=sceneBank(T,c,lite),kit=workshop(T,lite),{build}=kit
+ const bounds=[...new Set([-55,901,1784,2310,3050,...c.bridges.flatMap(o=>[o.d0,o.d1]),3396])].sort((a,b)=>a-b)
+ const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.34})
+ for(let i=1;i<bounds.length;i++)for(let a=bounds[i-1];a<bounds[i];a+=54){
+  const b=Math.min(bounds[i],a+54),d=(a+b)/2,g=new T.BufferGeometry(),pos=[],cols=[],idx=[],tone=new T.Color()
+  const rim=c.bridges.find(r=>r.d0<d&&r.d1>d)
+  const sauna=d>1784&&d<2310,out=d>2310
+  function quad(x,y,u,v,from,to,color,h=0,k=1){
+   const n=pos.length/3
+   tone.setHex(color).multiplyScalar(k)
+   for(const [p,t] of [[x,from],[y,from],[u,to],[v,to]]){pos.push(p,c.grade(t)-c.grade(d)+h,d-t);cols.push(tone.r,tone.g,tone.b)}
+   idx.push(n,n+1,n+2,n+2,n+1,n+3)
   }
-  for (const j of [-1, 1]) a.box(hinoki, 0, y + 3.35 * s * j, z, (width + 2.4) * s, .28, .35)
+  const steps=Math.ceil((b-a)/2.75)
+  for(let j=0;j<steps;j++){
+   const f=a+j*(b-a)/steps,t=a+(j+1)*(b-a)/steps
+   if(rim){
+    for(let x=-43;x<43;x+=2){
+     const q=.89+.15*S(x*.52+f*.16)+.13*C(f*.86-x*.45)
+     quad(x,x+2,x,x+2,f,t,q>1.1?0x49ced3:out?0x14527c:lake,-2.5,q)
+    }
+   }
+   for(const [l,r,L=l,R=r] of rim?.spans||[[-42,42]]){
+    const q=rim?(f-rim.d0)/(rim.d1-rim.d0):0,z=rim?(t-rim.d0)/(rim.d1-rim.d0):0
+    const x=l+(L-l)*q,y=r+(R-r)*q,u=l+(L-l)*z,v=r+(R-r)*z
+    const count=Math.ceil((r-l)/(sauna?2.25:3))
+    for(let n=0;n<count;n++){
+     const h=n/count,w=(n+1)/count
+     const tint=sauna?(n%2?0xd68b55:0xe39d67):out?((n+j)%3?0x8faec5:0xa6bcd2):rim?0xffffff:((n+j)%2?0xb7e0df:0xd1eeea)
+     quad(x+h*(y-x),x+w*(y-x),u+h*(v-u),u+w*(v-u),f,t,tint,0,.96+.04*S(n*11+j*7))
+     quad(x+h*(y-x),x+h*(y-x)+.063,u+h*(v-u),u+h*(v-u)+.063,f,t,sauna?cedar:0x7fa2aa,.009)
+    }
+    if(!sauna)quad(x,y,x+(u-x)*.027,y+(v-y)*.027,f,f+.027*(t-f),0x82abb9,.011)
+    for(const [p,e,s] of [[x,u,1],[y,v,-1]]){
+     const stripe=(w,o,c,h)=>quad(p+s*o,p+s*(o+w),e+s*o,e+s*(o+w),f,t,c,h)
+     stripe(.78,0,j%2?indigo:teal,.023);stripe(.27,.76,rim?gold:cream,.025)
+    }
+   }
+  }
+  for(const [key,arr] of [['position',pos],['color',cols]])g.setAttribute(key,new T.Float32BufferAttribute(arr,3))
+  g.setIndex(idx);g.computeVertexNormals();bank.add(new T.Mesh(g,paint),0,d,0,30)
+  if(rim){
+   const o=build()
+   for(let j=0;j<32;j++)o.box(j%2?aqua:milk,40*S(j*71.8),0,(b-a)*.45*C(j*12.25),1.6+S(j),.05,.23)
+   bank.add(conform(o.bake(),c,d),0,d,-2.36,40,(m,v)=>{m.position.x=.72*S(v.tick*.016)})
+  }
+ }
+ for(const [a,b,x,y] of c.onsen.streams){
+  const o=build(),d=(a+b)/2
+  for(let k=a;k<b;k+=2){
+   const e=Math.min(b-k,2),u=x+(y-x)*(k+.5*e-a)/(b-a)
+   o.box(k%4<2?0x18a7ba:0x129dae,u,.065,d-k-.5*e,10,.06,e+.002)
+   for(const s of [-1,1]){
+    o.box(aqua,u+4.76*s,.1,d-k-.5*e,.23,.06,e)
+    if((k-a)%14===4)o.bar(milk,u,.153,d-k-1.56,u+2.8*s,.153,d-k+1,.52,.10)
+   }
+  }
+  bank.add(conform(o.bake(),c,d),0,d,0,(b-a)/2)
+ }
+ for(const kind of ['ice','deep'])for(const [x,d,w,l] of c.patches[kind]){
+  const a=build(),ice=kind==='ice'
+  for(let j=-18;j<18;j++){
+   const t=(j+.5)/18
+   a.box(ice?(j%3?0x73dfef:0xb2fffe):(j%3?0x484886:0x5d55a1),0,.141,-t*l,2*w*Math.sqrt(1-t*t),.064,l/18+.01)
+   if(j%3===0)a.orb(ice?milk:0xa690df,2*S(j),.24,-t*l,.72,.28,.84)
+  }
+  bank.add(conform(a.bake(),c,d),x,d,0,l)
+ }
+ for(const [d,x,w] of c.jumps){
+  const a=build()
+  for(let i=0;i<7;i++)a.box(i%2?red:0xf04e25,0,.15,i+.5,w*2,.19,1)
+  for(const z of [0,3])for(const s of [-1,1])a.bar(light,0,.29,z+.3,s*3.25,.29,z+2.6,.49,.16)
+  bank.add(conform(a.bake(),c,d),x,d,0,10)
+ }
+ for(const q of c.onsen.tubs){
+  const obj=kit.sculpt('goldTub')
+  bank.add(obj,q.x,q.a,0,q.b-q.a+10,(m,v)=>{
+   const d=Math.max(q.a,Math.min(q.b,v.bathDeck===q.a?v.d:q.a))
+   m.position.set(c.onsen.tubX(q,d),c.grade(d)-.025,-d)
+   m.rotation.x=Math.atan((c.grade(d+1)-c.grade(d-1))/2)
+  })
+  const a=build()
+  for(let k=2;k<=36;k+=6)for(const s of [-1,1])a.bar(gold,0,.13,k,s*3,.13,k+3,.68,.14)
+  bank.add(conform(a.bake(),c,q.a),q.x,q.a,0,39)
+ }
+ kit.dispose()
+ return bank
 }
-
-export function sentoWorld(T, lite, c) {
-  const { assembly, release } = builder(T, lite)
-  const group = new T.Group(), pieces = []
-  const place = (o, x, d, h = 0, range = 0, near = 8) => {
-    o.position.set(x, c.ground(d, x) + h, -d)
-    group.add(o)
-    pieces.push({ o, d, range, near })
-    return o
+export function sentoTraffic(T,c,lite,reduced){
+ const kit=workshop(T,lite),node=new T.Group(),rows=[]
+ const types=Object.fromEntries(['soapbar','rubberduck','towelcart','duckling'].map(k=>[k,kit.sculpt(k)]))
+ for(const a of c.traffic){
+  const n=Math.ceil(48/a.period)+1,g=new T.Group()
+  for(let j=-n;j<=n;j++){
+   const m=types[a.type==='rubberduck'&&a.d===641?'duckling':a.type].clone()
+   m.rotation.y=a.type==='rubberduck'&&a.speed<0?pi:0;g.add(m)
   }
-
-  // 1. 銭湯の浴槽フチ手すり＆深湯船の湯気ビーコン
-  for (const b of (c.bridges ?? [])) {
-    const len = b.d1 - b.d0, midD = (b.d0 + b.d1) / 2
-    if (!b.spans.length) {
-      const a = assembly()
-      for (const s of [-1, 1]) {
-        a.box(hinoki, s * 12, -2.5, 0, .85, 9, .85)
-        a.orb(steamWhite, s * 12, 2.8, 0, 2.6, 2.2, 2.6)
-      }
-      // 深湯船の青いお湯面＋ぷかぷか湯気！
-      a.box(tileAqua, 0, -5.5, -14, 54, .8, 28)
-      place(a.bake(), 0, b.d0 + 2, 0, 20)
-      continue
-    }
-    const y0 = c.grade(b.d0), y1 = c.grade(b.d1), midY = c.grade(midD)
-    const a = assembly()
-    for (const [l0, r0, l1 = l0, r1 = r0] of b.spans) {
-      a.beam(tileWhite, l0, y0 - midY + .55, len / 2, l1, y1 - midY + .55, -len / 2, .85)
-      a.beam(tileWhite, r0, y0 - midY + .55, len / 2, r1, y1 - midY + .55, -len / 2, .85)
-      a.beam(tileAqua, l0, y0 - midY + 1.0, len / 2, l1, y1 - midY + 1.0, -len / 2, .24)
-      a.beam(tileAqua, r0, y0 - midY + 1.0, len / 2, r1, y1 - midY + 1.0, -len / 2, .24)
-    }
-    const o = a.bake()
-    o.position.set(0, midY, -midD)
-    group.add(o)
-    pieces.push({ o, d: midD, range: len / 2 + 14, near: len / 2 + 14 })
+  node.add(g);rows.push({a,n,g})
+ }
+ kit.dispose()
+ return {node,update(v){
+  for(const {a,n,g} of rows){
+   g.visible=a.d-v.d>=-a.l-1.06&&a.d-v.d<(lite?175:235)
+   if(!g.visible)continue
+   const x=a.phase+a.speed*v.tick/120
+   g.children.forEach((m,i)=>{
+    m.position.set(x+a.period*(i-n-Math.round(x/a.period)),a.base,-a.d)
+    m.visible=Math.abs(m.position.x)<42+a.w
+    if(!reduced&&a.type==='rubberduck')m.rotation.z=.045*S(v.tick*.043+i)
+   })
   }
-
-  // 2. 洗い場カラン壁・木製ロッカー柱・のれんゲート
-  const gateRows = new Map()
-  for (const b of c.obstacles) {
-    const a = assembly()
-    const w = b.w * 2, h = b.h, l = b.l * 2
-    if (b.type === 'faucetWall') {
-      // 昭和銭湯のタイル洗い場（鏡・赤青カラン蛇口・黄色い風呂イス＆ケロリン桶！）
-      a.box(tileWhite, 0, h / 2, 0, w, h, l * .65)
-      a.box(tileAqua, 0, .9, l * .36, w, 1.4, .55)
-      const stations = Math.max(2, Math.round(w / 3.4))
-      for (let i = 0; i < stations; i++) {
-        const sx = -w / 2 + (i + .5) * (w / stations)
-        a.box(chrome, sx, 2.9, l * .36, 1.5, 2.1, .16) // 洗い場ミラー
-        a.box(kerorinRed, sx - .45, 1.65, l * .48, .3, .3, .35) // お湯カラン
-        a.box(norenBlue, sx + .45, 1.65, l * .48, .3, .3, .35) // 水カラン
-        a.box(kerorinYel, sx, .42, l * .75, 1.2, .85, .95) // 黄色い風呂イス
-      }
-    } else if (b.type === 'lockerPillar') {
-      // 脱衣所の木製ロッカー柱（格子扉＆番号札！）
-      a.box(hinoki, 0, h / 2, 0, w, h, l)
-      a.box(darkWood, 0, h / 2, l / 2 + .08, w * .92, h * .88, .15)
-      for (let r = 0; r < 3; r++) {
-        a.box(hinoki, 0, 1.1 + r * 1.35, l / 2 + .18, w * .76, 1.0, .1)
-        a.box(gold, w * .28, 1.1 + r * 1.35, l / 2 + .24, .35, .35, .08)
-      }
-    } else {
-      a.box(hinoki, 0, h / 2, 0, w, h, l)
-      a.box(b.type === 'finishSento' ? gold : norenBlue, 0, h - .6, 0, w + .35, .9, l + .35)
-    }
-    place(a.bake(), b.x, b.d, 0, b.w)
-    if (!['faucetWall', 'lockerPillar'].includes(b.type)) {
-      if (!gateRows.has(b.d)) gateRows.set(b.d, [])
-      gateRows.get(b.d).push(b)
-    }
-  }
-  for (const [d, row] of gateRows) {
-    row.sort((p, q) => p.x - q.x)
-    const a = assembly()
-    let has = false
-    for (let i = 0; i < row.length - 1; i++) {
-      const x0 = row[i].x + row[i].w, x1 = row[i + 1].x - row[i + 1].w
-      if (x1 - x0 < 4) continue
-      has = true
-      const cx = (x0 + x1) / 2, gw = x1 - x0
-      const topY = Math.min(row[i].h, row[i + 1].h)
-      a.box(darkWood, cx, topY + 1.1, 0, gw + 2.0, 1.5, 2.4)
-      // 青と赤の「ゆ」のれん垂れ幕！
-      const col = (d % 2 === 0) ? norenBlue : norenRed
-      for (let x = x0 + 1.8; x < x1 - 1.4; x += 3.0) {
-        a.box(col, x, topY - .9, 1.15, 2.3, 2.8, .22)
-        a.box(tileWhite, x, topY - .9, 1.32, 1.2, 1.1, .1)
-      }
-      for (const s of [-1, 1]) a.box(cyan, cx + s * (gw / 2 - .5), 3.4, 1.35, .42, 6.2, .18)
-    }
-    if (has) place(a.bake(), 0, d, 0, 34)
-  }
-
-  // 3. 檜すのこジャンプ台
-  for (const f of c.features) {
-    if (f.kind !== 'jump') continue
-    const a = assembly()
-    a.box(hinoki, 0, .58, 0, f.w * 2, .62, 7.8, 0, .24)
-    a.box(kerorinYel, 0, .95, -2.9, f.w * 2 + .24, .34, 1.15)
-    for (const s of [-1, 1]) {
-      a.box(norenRed, s * (f.w + .3), 2.4, -2.8, .38, 4.6, .38)
-      a.orb(lampWarm, s * (f.w + .3), 5.0, -2.8, 1.4, 1.4, 1.4)
-    }
-    a.box(gold, 0, 5.1, -2.8, f.w * 2 + .6, .45, .45)
-    place(a.bake(), f.x, f.d, 0, 12)
-  }
-
-  // 4. 沿道のタイル銭湯壁・木造屋根梁・丸い湯気ランプ・巨大な富士山のペンキ絵！
-  for (let d = 88; d < c.goal - 90; d += 88) {
-    for (const s of [-1, 1]) {
-      const a = assembly()
-      a.box(tileWhite, 0, 10, 0, 4.0, 24, 42)
-      a.box(tileAqua, -s * 2.1, 4.5, 0, .35, 9.0, 40)
-      a.box(hinoki, -s * 2.1, 15.5, 0, .4, 1.2, 41)
-      // 洗い場カラン列
-      for (const z of [-12, 0, 12]) {
-        a.box(chrome, -s * 2.25, 4.8, z, .22, 2.8, 2.2)
-        a.orb(lampWarm, -s * 2.5, 19.2, z, 2.0, 2.0, 2.0)
-      }
-      place(a.bake(), s * 36.5, d, -2, 26)
-    }
-    // 頭上の銭湯木造梁＆のれんアーチ
-    if (d % 176 === 88) {
-      const a = assembly()
-      a.box(darkWood, 0, 23.0, 0, 74, 1.5, 2.0)
-      for (const x of [-18, 0, 18]) a.orb(lampWarm, x, 20.6, 0, 2.4, 2.4, 2.4)
-      for (let x = -28; x <= 28; x += 8) {
-        a.box(x < 0 ? norenBlue : norenRed, x, 20.8, 1.1, 4.2, 2.6, .2)
-        a.box(tileWhite, x, 20.8, 1.25, 1.8, 1.1, .1)
-      }
-      place(a.bake(), 0, d, 0, 38)
-    }
-  }
-
-  // 象徴的な「富士山のペンキ絵」巨大モニュメント（中盤＆ゴール奥！）
-  for (const fd of [1620, c.goal + 24]) {
-    const a = assembly()
-    a.box(tileAqua, 0, 28, 0, 76, 36, 2.5)
-    a.peak(fujiBlue, 0, 26, 1.8, 52, 26, 3.0) // 富士山本体
-    a.peak(fujiSnow, 0, 34.5, 2.1, 20, 9.5, 3.2) // 雪化粧の山頂
-    a.orb(kerorinRed, 22, 39, 2.2, 7.5, 7.5, 1.6) // 朝日！
-    a.orb(steamWhite, -20, 34, 2.2, 13, 4.2, 1.6)
-    a.orb(steamWhite, 14, 30, 2.2, 11, 3.6, 1.6)
-    place(a.bake(), 0, fd, 0, 52)
-  }
-
-  for (const [d, txt] of [[28, 'SPA'], [1250, 'FUJI']]) {
-    const a = assembly()
-    a.box(darkWood, -16, 7.5, 0, 2.0, 15, 2.0)
-    a.box(darkWood, 16, 7.5, 0, 2.0, 15, 2.0)
-    a.box(hinoki, 0, 14.5, 0, 34, 2.0, 2.4)
-    sign(a, txt, 17.5, 1.35, .9, kerorinYel)
-    place(a.bake(), 0, d, 0, 26)
-  }
-  {
-    const a = assembly()
-    for (const s of [-1, 1]) {
-      a.box(norenRed, s * 10, 10, 0, 3.0, 20, 3.0)
-      a.orb(gold, s * 10, 21.5, 0, 3.8, 3.8, 3.8)
-    }
-    a.box(norenBlue, 0, 19.2, 0, 24, 2.6, 3.0)
-    sign(a, 'GOAL', 16.0, 1.7, .95, kerorinYel)
-    place(a.bake(), 0, c.goal, 0, 34)
-  }
-
-  release()
-  return {
-    group, instances: 0,
-    update(v) {
-      const far = lite ? 260 : 360
-      for (const p of pieces) p.o.visible = p.d + p.range > v.d - p.near && p.d - p.range < v.d + far
-    },
-    dispose() {}
-  }
+ },dispose(){rows.length=0}}
 }
-
-export function sentoTraffic(T, c, lite, reduced) {
-  const { assembly, release } = builder(T, lite)
-  const node = new T.Group(), crossRows = [], oncomingRows = []
-
-  const makeOncoming = {
-    kerorin() {
-      // 昭和銭湯の王道・黄色い巨大ケロリン桶（赤いロゴ帯＆泡付き！）
-      const a = assembly()
-      a.round(kerorinYel, 0, .95, 0, 3.8, 1.7, 3.8)
-      a.round(kerorinRed, 0, 1.0, 0, 3.92, .42, 3.92)
-      a.round(tileAqua, 0, 1.72, 0, 3.2, .18, 3.2) // 中のお湯
-      a.orb(steamWhite, -.7, 2.0, .5, 1.1, .7, 1.1)
-      a.orb(steamWhite, .6, 2.05, -.4, .9, .65, .9)
-      return a.bake()
-    },
-    hinokibath() {
-      // 湯気が立つ巨大檜の丸風呂桶（金属タガ付き！）
-      const a = assembly()
-      a.round(hinoki, 0, 1.35, 0, 4.4, 2.6, 4.4)
-      a.round(gold, 0, .7, 0, 4.55, .24, 4.55)
-      a.round(gold, 0, 2.05, 0, 4.55, .24, 4.55)
-      a.round(tileAqua, 0, 2.58, 0, 3.85, .18, 3.85)
-      a.orb(duckYel, .5, 2.95, .6, 1.0, .9, 1.0) // 桶に浮かぶミニアヒル
-      a.orb(steamWhite, -.8, 3.1, -.4, 1.4, 1.0, 1.4)
-      return a.bake()
+export function sentoWorld(T,lite,c,reduced){
+ const bank=sceneBank(T,c,lite),{add}=bank,kit=workshop(T,lite),{build,sculpt}=kit
+ const beams=0x762b21,wood=0xba6139,slate=0x273b60
+ const lantern=sculpt('lantern'),duck=sculpt('rubberduck'),baby=sculpt('duckling'),bottle=sculpt('milk')
+ function lightPost(b,x,y,z){
+  b.box(slate,x,y,z,1.68,4.68,1.5)
+  b.box(light,x,y,z,1.76,3.91,1.6)
+  for(const a of [-1,1])b.box(ink,x+a*.72,y,z, .09,4,1.72)
+ }
+ const titles={73:'月見湯',401:'洗い場',692:'あひる湯',924:'大浴場',1270:'桶舟',1784:'サウナ',2054:'蒸気湯',2310:'露天風呂',2610:'金の桶舟',3050:'月見の湯',3300:'月見湯'}
+ for(const [d0,title] of Object.entries(titles)){
+  const d=Number(d0),b=build(),sky=d>=2310,colour=d===1784||d===2054?wine:sky?plum:indigo
+  for(const o of c.obstacles.filter(q=>q.d===d)){
+   const {w,x}=o
+   b.box(beams,x,5.8,0,2*w,11.6,3.2)
+   const n=Math.max(1,Math.round(w/2.6))
+   for(let i=0;i<n;i++){
+    const u=x+w*((i+.5)*2/n-1)
+    b.box(colour,u,6.34,1.61,2*w/n-.13,10.6,.16)
+    b.box(cream,u,2.06,1.71,2*w/n-.13,.19,.12)
+    if(!lite)b.box(gold,u,2.47,1.7,2*w/n-.13,.09,.12)
+    if(n%2&&i===(n-1)/2||n%2===0&&(i===0||i===n-1))b.text('湯',milk,u,7.15,1.76,Math.min(3.7,1.65*w/n))
+   }
+   for(const s of [-1,1]){
+    b.box(wood,x+s*(w-.27),5.84,1.6,.56,11.65,.67)
+    b.box(gold,x+s*(w-.27),1,1.6,.64,.7,.76)
+   }
+  }
+  b.box(beams,0,12.25,0,92,1.5,4)
+  b.box(ink,0,13.34,0,94,.8,6.6)
+  b.box(gold,0,13.8,0,94,.22,6.66)
+  b.box(slate,0,14.4,0,91,1,3.6)
+  for(const k of [-1,1])b.bar(slate,43*k,13.48,0,48*k,15.15,0,1.3,6.5)
+  const breadth=Math.max(24,title.length*5.23+3)
+  b.box(beams,0,16.55,2.88,breadth+1.5,8.4,1)
+  b.box(light,0,16.55,3.43,breadth,7.45,.24)
+  b.text(title,wine,0,16.55,3.63,5.1)
+  const doors=c.obstacles.filter(q=>q.d===d)
+  for(let i=1;i<doors.length;i++){
+   const x=(doors[i-1].x+doors[i-1].w+doors[i].x-doors[i].w)/2
+   for(const j of [-1,1])b.bar(aqua,x,11.5,2.2,x+2*j,12.8,2.2,.55,.34)
+  }
+  add(b.bake(),0,d,0,16)
+  for(const side of [-1,1]){
+   const l=lantern.clone();l.scale.setScalar(1.74);add(l,side*(breadth/2+4.2),d-3,15.6,15)
+  }
+  if([73,692,2310,3300].includes(d)){
+   const friend=(d===692?baby:duck).clone();friend.scale.setScalar(3.1);friend.rotation.y=-1.07
+   add(friend,-28,d,14.9,15)
+  }
+ }
+ for(const o of c.obstacles.filter(q=>!titles[q.d])){
+  const b=build(),w=o.w,h=o.h
+  b.box(o.type==='lockerPillar'?cedar:milk,0,h*.5,0,w*2,h,4.8)
+  for(let i=-w+1;i<w;i+=2)for(let j=1;j<=5;j+=2){
+   b.box(o.type==='lockerPillar'?wood:j===3?lake:0x9ccfd9,i,j,2.42,1.88,j===5?1.25:1.89,.16)
+   if(o.type==='lockerPillar')b.box(gold,i+.56,j,2.57,.34,.21,.18)
+  }
+  if(o.type==='faucetWall'){
+   for(const k of [-1,1]){
+    b.round(k<0?red:indigo,k*2.22,3.5,2.63,1.56,.71,1.56,0,pi/2)
+    b.bar(milk,k*2.22-.36,3.5,3.11,k*2.22+.36,3.5,3.11,.18)
+   }
+   b.round(slate,0,3,2.76,1.29,1.22,1.29,0,pi/2)
+   b.round(0x6a8592,0,2.34,3.26,1.1,2.21,1.1)
+   b.round(cream,0,1.32,3.26,1.31,.32,1.31)
+  }
+  add(b.bake(),o.x,o.d,0,8)
+ }
+ // Recessed wash stations, kiln, then cedar roofs, glowing windows and snow.
+ for(let d=-5;d<3410;d+=48){
+  const b=build(),out=d>=2320,sauna=d>1770&&!out
+  for(const s of [-1,1]){
+   if(!out){
+    b.box(sauna?wood:0xa5d5d7,45*s,13,0,4,54,48.1)
+    b.box(sauna?cedar:indigo,43*s,1,0,.52,3.4,48.1)
+    b.box(ink,43*s,17.2,0,1,1.8,48)
+    b.box(cedar,43*s,13,-22,2.1,36,2.3)
+    for(let j=-16;j<=16;j+=16){
+     b.box(sauna?0x6d3427:cream,43*s,9.4,j,1,11.8,13)
+     b.box(sauna?0xd05f29:0x5f9ead,42.82*s,9.4,j,1,10,11.62)
+     for(const k of [-1,1])b.box(sauna?light:pearl,42.7*s,9.4,j+3.7*k,1.1,10,.4)
     }
-  }
-
-  const makeCross = {
-    rubberduck() {
-      // 巨大ラバーダック（オレンジのくちばし＆つぶらな瞳！）
-      const a = assembly()
-      a.orb(duckYel, 0, 1.45, 0, 5.2, 2.6, 3.2) // 胴体
-      a.orb(duckYel, 1.6, 2.75, 0, 2.4, 2.3, 2.2) // 頭
-      a.box(beakOrg, 2.95, 2.6, 0, 1.25, .48, 1.1) // くちばし
-      a.orb(darkEye, 2.2, 3.05, .85, .4, .4, .4)
-      a.orb(darkEye, 2.2, 3.05, -.85, .4, .4, .4)
-      a.orb(duckYel, -2.4, 2.15, 0, 1.4, 1.1, 1.2) // しっぽ
-      return a.bake()
-    },
-    soapbar() {
-      // ピンクの巨大つるつる石けん（泡モコモコ付き！）
-      const a = assembly()
-      a.box(soapPink, 0, 1.0, 0, 5.2, 1.65, 2.6)
-      a.box(tileWhite, 0, 1.88, 0, 3.4, .22, 1.4)
-      a.orb(steamWhite, -1.9, 1.85, .8, 1.3, 1.1, 1.3)
-      a.orb(steamWhite, 1.8, 1.75, -.7, 1.2, 1.0, 1.2)
-      return a.bake()
-    },
-    towelcart() {
-      // 銭湯の大型タオル回収ワゴン（カラフルタオル山積み！）
-      const a = assembly()
-      a.box(chrome, 0, .55, 0, 13.0, .4, 2.5)
-      a.box(hinoki, 0, 1.25, 0, 12.6, 1.1, 2.3)
-      const cols = [tileWhite, towelMint, soapPink, kerorinYel, tileAqua]
-      for (let i = 0; i < 5; i++) {
-        a.box(cols[i], -4.8 + i * 2.4, 2.25, 0, 2.0, 1.25, 2.0)
-      }
-      a.box(norenRed, 6.4, 1.6, 0, .3, 2.2, 2.4)
-      return a.bake()
+    lightPost(b,42.98*s,13,-22)
+    for(let j=-20;j<=20;j+=8)b.box(sauna?beams:0x447988,s*43,27,j,1,19,.33)
+   }else{
+    b.box(slate,s*44,0,0,3,11,48.1)
+    b.box(cream,s*44,5.64,0,3.35,.52,48.1)
+    for(let k=-17;k<=17;k+=12){
+     const h=13+9*C(d*31+k)
+     for(let i=0;i<3;i++){
+      b.put(new T.ConeGeometry(7-i*1.46,h*.8,7),i===2?0x2f667f:0x1a475c,s*(54+4*S(k)),h*(.42+i*.29),k)
+      b.put(new T.ConeGeometry((7-i*1.46)*.88,h*.76,7),i===2?milk:0xbbd9ed,s*(54+4*S(k)),h*(.42+i*.29)+1.25,k)
+     }
+     b.orb(0x38567c,48*s,.25,k,9,10,11)
+     b.orb(milk,48*s,4.3,k,8,3,9)
     }
+    b.box(beams,43.5*s,5,0,1.1,13,1.1)
+    lightPost(b,43.5*s,12,0)
+   }
   }
-
-  const oProtos = { kerorin: makeOncoming.kerorin(), hinokibath: makeOncoming.hinokibath() }
-  const cProtos = { rubberduck: makeCross.rubberduck(), soapbar: makeCross.soapbar(), towelcart: makeCross.towelcart() }
-
-  for (const lane of (c.oncoming ?? [])) {
-    const count = Math.min(5, Math.ceil(340 / lane.spacing) + 2)
-    const items = []
-    for (let i = 0; i < count; i++) {
-      const m = oProtos[lane.type].clone(); m.visible = false; node.add(m); items.push(m)
-    }
-    oncomingRows.push({ lane, items })
+  if(!out){
+   b.box(sauna?0x572a24:0x214866,0,36,0,94,1,48.1)
+   b.box(cedar,0,33,0,94,2.2,2)
+   for(let k=-32;k<=32;k+=16)b.box(sauna?light:pearl,k,35,0,1.7,.29,48.2)
   }
-  for (const row of (c.traffic ?? [])) {
-    const count = Math.ceil(96 / row.period) + 2
-    const items = []
-    for (let i = 0; i < count; i++) {
-      const m = cProtos[row.type].clone()
-      m.position.set(0, row.base, -row.d)
-      if (row.speed < 0) m.rotation.y = Math.PI
-      node.add(m); items.push(m)
-    }
-    crossRows.push({ row, items })
+  add(conform(b.bake(),c,d),0,d,0,31)
+ }
+ // The far side of the pool has an original Fuji-and-sun tile mural.
+ const mural=build()
+ mural.box(0x6dc2d4,0,15,0,86,26,.86)
+ mural.round(0xff6849,-18,17,.63,17,.5,17,0,pi/2)
+ for(let i=0;i<25;i++){
+  const w=30-i*.956
+  mural.box(i>17?pearl:indigo,6,4+i*.8,1,w*2,.82,.36)
+  if(i>=13&&i<18)for(let j=-2;j<=2;j++)mural.box(pearl,6+j*3.39,4+i*.8,1.25,1+(i-13)*.58,.81,.28)
+ }
+ for(let j=0;j<6;j++)for(let i=0;i<12;i++)mural.orb(j%2?0x107499:0x0a5887,7.76*i-42+(j%2)*3,6-j,1.6+j*.21,9,2.85,.5)
+ for(let j=-40;j<=40;j+=4)mural.box(0x89b8cf,j,15,1.6,.06,26,.09)
+ const fuji=mural.bake()
+ for(const d of [73,924,1270]){
+  const m=fuji.clone();m.scale.y=.62;add(m,0,d+5,14.45,8)
+ }
+ for(const d of [1034,1130,1504,1564,2800,2883]){
+  const m=(d%3?baby:duck).clone(),s=d===1034?4.4:2.3
+  m.scale.setScalar(s);m.rotation.y=d%3?-.84:-2.32
+  add(m,d===1504?17:d===1564?-13:d===2800?-14:d===2883?11:0,d,-2.5,13,(o,v)=>{if(!reduced)o.position.y=c.grade(d)-2.56+.21*S(v.tick*.024+d)})
+ }
+ for(const d of [401,1784,3050])for(const t of [-1,1]){
+  const m=bottle.clone();m.scale.setScalar(2.54);add(m,29*t,d,14.97,9)
+ }
+ const {pulse,heat}=c.onsen
+ for(const j of c.onsen.jets){
+  const [d,s,,,lo,hi]=j,centre=(lo+hi)/2,b=build(),x=-s*43.7
+  b.round(ink,x,5.3,0,1.4,14,1.4)
+  b.round(slate,x,7,0,3.7,2.8,3.7,0,pi/2)
+  b.round(gold,x+s*1.52,7,0,3.11,.72,3.11,0,pi/2)
+  for(let k=lo+1;k<hi;k+=2)for(let z=-14;z<=14;z+=28)b.box(indigo,k,.16,z,2,.1,.5)
+  add(conform(b.bake(),c,d),0,d,0,19)
+  const jet=build()
+  for(let i=0;i<(lite?12:27);i++){
+   const z=14*S(i*12.22),h=.56+.29*C(i*7)
+   jet.bar(i%3?0x6ae6fb:pearl,x,7,0,x+s*4,.66,z*.33,.15);jet.bar(aqua,x+s*4,.66,z*.33,centre,h,z,.15)
+   jet.bar(i%4?aqua:milk,centre,h,z,x+s*(hi-lo),.47,z,.17)
   }
-
-  release()
-  return {
-    node,
-    update(v) {
-      const t = v.tick / 120, far = lite ? 240 : 320
-      for (const { lane, items } of oncomingRows) {
-        const sp = lane.spacing
-        const baseShift = (((lane.phase - lane.speed * t) % sp) + sp) % sp
-        const firstK = Math.floor((v.d - 20 - baseShift) / sp)
-        for (let i = 0; i < items.length; i++) {
-          const m = items[i], d = baseShift + (firstK + i) * sp
-          const show = d >= lane.d0 && d <= lane.d1 && d > v.d - 16 && d < v.d + far
-          m.visible = show
-          if (!show) continue
-          m.position.set(lane.x, c.ground(d, lane.x), -d)
-          if (!reduced) m.rotation.y = t * (lane.type === 'kerorin' ? 2.4 : -1.1)
-        }
-      }
-      for (const { row, items } of crossRows) {
-        const show = row.d > v.d - 16 && row.d < v.d + far
-        const p = row.period, shift = ((row.phase + row.speed * t) % p + p) % p
-        const start = shift + Math.floor((-48 - shift) / p) * p
-        for (let i = 0; i < items.length; i++) {
-          const m = items[i]; m.visible = show
-          if (!show) continue
-          m.position.x = start + i * p
-          if (!reduced && row.type === 'rubberduck') {
-            m.position.y = row.base + Math.abs(Math.sin(t * 4.2 + i)) * .45
-            m.rotation.z = Math.sin(t * 4.2 + i) * .08
-          }
-        }
-      }
-    },
-    dispose() {}
+  add(conform(jet.bake(),c,d),0,d,0,15,(m,v)=>{const u=pulse(j,v.tick).strength;m.visible=u>0&&v.d<d+14;m.scale.y=1})
+  for(const col of [light,red,indigo]){
+   const a=build()
+   for(let k=lo+4;k<hi;k+=9)for(const t of [-1,1])a.bar(col,k+2*s,.206,0,k-2*s,.206,3*t,.65,.16)
+   add(conform(a.bake(),c,d),0,d,0,18,(m,v)=>{const u=pulse(j,v.tick);m.visible=col===(u.strength?red:u.warn?light:indigo)})
   }
+ }
+ for(const q of c.onsen.vents){
+  const [d,x]=q
+  const a=build()
+  for(let k=-11;k<=11;k+=2)a.box(ink,0,.1,k,14,.12,1.5)
+  for(const s of [-1,1])a.box(red,s*6.92,.16,0,.56,.16,24)
+  add(conform(a.bake(),c,d),x,d,0,15)
+  const vapour=build()
+  for(let j=0;j<22;j++)vapour.orb(cream,5.9*S(j*8),1+j%6,10*C(j),1.6+(j%3),3.7,1.97)
+  const cloud=vapour.bake();cloud.material.transparent=true;cloud.material.depthWrite=false
+  add(cloud,x,d,0,17,(m,v)=>{
+   const h=heat(q,v.tick)
+   m.visible=h.steam>0;m.material.opacity=(reduced?.085:.18)*h.steam;m.position.y=c.grade(d)+1+(reduced?0:.76*S(v.tick*.065))
+  })
+  for(const col of [red,light]){
+   const b=build()
+   for(let k=-10;k<=10;k+=2)b.box(col,0,.18,k,14,.08,.59)
+   add(conform(b.bake(),c,d),x,d,0,15,(m,v)=>{const h=heat(q,v.tick);m.visible=col===red?!!h.steam:h.warn})
+  }
+ }
+ const skyMoon=build()
+ skyMoon.round(light,0,0,0,37,2,37,0,pi/2)
+ for(let i=0;i<32;i++)skyMoon.orb(milk,87*S(i*27),33*C(i*56),0,.67,.67,.67)
+ const luna=skyMoon.bake();luna.material.fog=false
+ add(luna,0,2850,0,680,(o,v)=>{
+  o.visible=v.d>2250;o.position.set(25+v.x*.57,c.grade(v.d)+42,-v.d-155)
+ })
+ const summit=build()
+ for(let i=-5;i<=5;i++){
+  const h=43+15*S(i*831)
+  summit.put(new T.ConeGeometry(46,h,8),0x354577,i*38,-8,-Math.abs(i%2)*27)
+  summit.put(new T.ConeGeometry(12,h*.26,8),0xb0c8ef,i*38,-8+h*.38,-Math.abs(i%2)*27)
+ }
+ add(summit.bake(),0,2850,0,710,(o,v)=>{o.visible=v.d>2240;o.position.set(0,c.grade(v.d),-v.d-143)})
+ kit.dispose()
+ const glacial=new T.Color(0xb0ddea),hot=new T.Color(0xd8875b),night=new T.Color(0x283567),smooth=T.MathUtils.smoothstep
+ return {...bank,instances:bank.items.length,atmosphere(v,scene,hemi,sun){
+  const a=smooth(v.d,1720,1810)*(1-smooth(v.d,2210,2320)),n=smooth(v.d,2210,2320)
+  scene.fog.color.copy(glacial).lerp(hot,a).lerp(night,n)
+  scene.fog.near=48-19*a;scene.fog.far=(lite?248:296)-92*a
+  hemi.intensity=1.74-.32*n-.24*a;sun.intensity=1.99-.27*n
+ }}
 }
