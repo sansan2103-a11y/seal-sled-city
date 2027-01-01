@@ -3,6 +3,7 @@ import {groundArt,sky} from './northSurface.mjs'
 import {fair,parade} from './luna.mjs'
 import {clockwork,clockTraffic} from './clocktower.mjs'
 import {palace,palaceTraffic} from './mirrorpalace.mjs'
+import {castle,castleTraffic} from './ninjacastle.mjs'
 import {town} from './town.mjs'
 import {crossings} from './crossings.mjs'
 import {disposeModel} from '../core/visuals.mjs'
@@ -10,13 +11,13 @@ import {followCamera} from '../core/smooth.mjs'
 import {effects} from './motion.mjs'
 export function north(T,scene,camera,course,{lite=false,reduced=false}={}){
  const {ground,features}=course,night=course.theme==='night'
- const park=course.id===5,clock=course.id===6,mirror=course.id===7
- const manorFog=new T.Color(0x201738),belfryFog=new T.Color(0x2d1e17),hallFog=new T.Color(0x161b3d)
- const fog=park?0x635997:clock?0xe3a87e:mirror?0x3e5596:night?0x7b92d4:0xffc7aa
+ const park=course.id===5,clock=course.id===6,mirror=course.id===7,ninja=course.id===8
+ const manorFog=new T.Color(0x201738),belfryFog=new T.Color(0x2d1e17),hallFog=new T.Color(0x161b3d),keepFog=new T.Color(0x1b1224)
+ const fog=park?0x635997:clock?0xe3a87e:mirror?0x3e5596:ninja?0x35254d:night?0x7b92d4:0xffc7aa
  const node=new T.Group(),floor=groundArt(T,lite,course,fog)
- const city=park?fair(T,lite,course,reduced):clock?clockwork(T,lite,course,reduced):mirror?palace(T,lite,course,reduced):town(T,lite,course)
+ const city=park?fair(T,lite,course,reduced):clock?clockwork(T,lite,course,reduced):mirror?palace(T,lite,course,reduced):ninja?castle(T,lite,course,reduced):town(T,lite,course)
  const dome=sky(T,night)
- const train=park?parade(T,course,lite,reduced):clock?clockTraffic(T,course,lite,reduced):mirror?palaceTraffic(T,course,lite,reduced):crossings(T,course)
+ const train=park?parade(T,course,lite,reduced):clock?clockTraffic(T,course,lite,reduced):mirror?palaceTraffic(T,course,lite,reduced):ninja?castleTraffic(T,course,lite,reduced):crossings(T,course)
  const follow=followCamera(T,camera,ground),flow=effects(T,lite,reduced,ground)
  const old={fog:scene.fog,bg:scene.background,far:camera.far,fov:camera.fov}
  scene.fog=new T.Fog(fog,lite?56:48,lite?318:329)
@@ -75,6 +76,11 @@ export function north(T,scene,camera,course,{lite=false,reduced=false}={}){
    scene.fog.color.setHex(fog).lerp(hallFog,mood)
    scene.fog.near=(lite?56:48)-mood*24;scene.fog.far=(lite?318:329)-mood*180
    hemi.intensity=1.44-.42*mood;sun.intensity=1.86-.92*mood
+  }else if(ninja){
+   const mood=T.MathUtils.smoothstep(v.d,1036,1074)*(1-T.MathUtils.smoothstep(v.d,1534,1566))
+   scene.fog.color.setHex(fog).lerp(keepFog,mood)
+   scene.fog.near=(lite?56:48)-mood*24;scene.fog.far=(lite?318:329)-mood*180
+   hemi.intensity=1.44-.45*mood;sun.intensity=1.86-.95*mood
   }
   city.update(v);floor.update(v,rider?.node.position)
   train.update(v)

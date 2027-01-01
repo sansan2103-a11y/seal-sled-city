@@ -19,6 +19,7 @@ import { loadSling, rocketNames, slingNames, tierFor } from './core/visuals.mjs'
 import lunaStage from './stages/luna.mjs'
 import clocktowerStage from './stages/clocktower.mjs'
 import mirrorpalaceStage from './stages/mirrorpalace.mjs'
+import ninjacastleStage from './stages/ninjacastle.mjs'
 import {releaseHint} from './ui/release.mjs'
 import { installCloudSync } from './ui/cloud.mjs';
 import { stage as loadNorthStage } from './stages/index.mjs';
@@ -63,6 +64,7 @@ const SURFACE_LABELS = {
   slush: { text: '💧 濡れ雪', cls: 'surf-slush' }
 };
 const STAGE_META = {
+  8: {id:8,title:ninjacastleStage.title,name:ninjacastleStage.name,goal:ninjacastleStage.goal,brief:ninjacastleStage.brief,ticks:ninjacastleStage.traffic.map(a=>a[1])},
   7: {id:7,title:mirrorpalaceStage.title,name:mirrorpalaceStage.name,goal:mirrorpalaceStage.goal,brief:mirrorpalaceStage.brief,ticks:mirrorpalaceStage.traffic.map(a=>a[1])},
   6: {id:6,title:clocktowerStage.title,name:clocktowerStage.name,goal:clocktowerStage.goal,brief:clocktowerStage.brief,ticks:clocktowerStage.traffic.map(a=>a[1])},
   5: {id:5,title:lunaStage.title,name:lunaStage.name,goal:lunaStage.goal,brief:lunaStage.brief,ticks:lunaStage.traffic.map(a=>a[1])},
@@ -227,7 +229,7 @@ function mountDOM() {
               <img src="assets/icon-180.png?v=2" alt="" />
               <div>
                 <h2 style="margin:0;font-size:16px;">📘 冒険の書（3枠）</h2>
-                <div style="font-size:11px;color:#3d5e73;font-weight:700;">横浜→函館→札幌→旭川→遊園地→時計塔→鏡宮｜育成・装備・財布は全都市共通</div>
+                <div style="font-size:11px;color:#3d5e73;font-weight:700;">横浜→函館→札幌→旭川→遊園地→時計塔→鏡宮→忍城｜育成・装備・財布は全都市共通</div>
               </div>
             </div>
             <div id="sk5BooksCloudHost"></div>
@@ -812,7 +814,7 @@ async function initShiokazeV5() {
           : rec.best > 0
             ? `${rec.best}m`
             : `${m.goal}m`;
-      const numLabel = id === 7 ? '👹 鬼いじわる' : id === 6 ? '😈 いじわる' : id === 5 ? '超激ムズ' : id === 4 ? '🔥 激ムズ' : `STAGE ${id}`;
+      const numLabel = id === 8 ? '💀 地獄' : id === 7 ? '👹 鬼いじわる' : id === 6 ? '😈 いじわる' : id === 5 ? '超激ムズ' : id === 4 ? '🔥 激ムズ' : `STAGE ${id}`;
       return `<button class="sk5-stage-tab${id === currentStageId ? ' active' : ''}${id >= 4 ? ' hard-stage' : ''}${isOpen ? '' : ' locked'}" data-stage="${id}" type="button">
         <span class="sk5-stage-num">${numLabel}</span>
         <span class="sk5-stage-city">${m.title}</span>
@@ -1327,7 +1329,12 @@ async function initShiokazeV5() {
     } else if (kind === 'bump') {
       showToast('⛄ 雪の塊に接触（減速）', 1.0);
     } else if (kind === 'trainClear') {
-      showToast(currentStageId === 1 ? '🚆 貨物電車を飛び越えた！' : '🚃 車両を飛び越えた！', 1.5);
+      // 実際にジャンプで飛び越えた場合のみ「飛び越えた！」を表示（横のすき間通過時は出さない）
+      if (currentStageId === 1) {
+        showToast('🚆 貨物電車を飛び越えた！', 1.5);
+      } else if (r.crossings?.at(-1)?.via === 'over') {
+        showToast('🚃 車両を飛び越えた！', 1.5);
+      }
     } else if (kind === 'underpass') {
       showToast(currentStageId === 1 ? '🌉 高架下をくぐり抜けた！' : '🚇 地下道をくぐり抜けた！', 1.5);
     } else if (kind === 'crash' || kind === 'trainHit') {
@@ -1474,6 +1481,9 @@ async function initShiokazeV5() {
     const isGoal = r.status === 'goal';
     const earned = prize(r, activeBook?.records?.[currentStageId]);
     const causeMap = {
+      shuriken:'大手裏剣に斬られた！',scroll:'巻物台車に衝突！',kagemusha:'影武者に阻まれた！',palanquin:'大名籠に衝突！',
+      toriiArch:'鳥居大門に衝突！',ninjaPillar:'待ち伏せ柱に衝突！',castleWall:'城壁に衝突！',shojiGate:'障子門に衝突！',
+      keepGate:'本丸門に衝突！',keepMaze:'本丸の仕切りに衝突！',keepWall:'本丸の壁に衝突！',finishKeep:'天守閣の門に衝突！',
       prism:'水晶の刃に衝突！',mirror:'動く鏡壁に衝突！',knight:'チェス騎士に弾かれた！',chandelier:'大シャンデリアに衝突！',
       mirrorArch:'鏡門に衝突！',prismPillar:'おとり水晶柱に衝突！',crystalWall:'水晶壁に衝突！',mirrorGate:'反転門に衝突！',
       hallGate:'鏡の回廊門に衝突！',hallMaze:'鏡の仕切りに衝突！',hallWall:'回廊の壁に衝突！',finishMirror:'ゴール鏡門に衝突！',
@@ -1516,6 +1526,18 @@ async function initShiokazeV5() {
     ui.resRew.innerHTML = rew;
 
     const hints = {
+      shuriken:'大手裏剣は超高速！レーダーで通過の瞬間を読んで背後へ切れ込もう',
+      scroll:'巻物台車は横幅が広いよ。逆側へ早めに避けよう',
+      kagemusha:'影武者の後ろをかすめて次の狭門へラインを合わせよう',
+      palanquin:'大名籠は赤いジャンプ台で飛び越えるのが最も安全だよ',
+      ninjaPillar:'門のすぐ奥に待ち伏せ柱！くぐる前から左右へ逃げる準備をしておこう',
+      toriiArch:'翡翠色の矢印の間だけが通り道。中央のおとりに騙されないように！',
+      castleWall:'左右への大振りが続くよ。氷の上は曲がりにくいので早めに切ろう',
+      shojiGate:'極狭の障子門！手前でしっかり姿勢を整えてまっすぐ抜けよう',
+      keepGate:r.d<1300?'本丸回廊の入口は左右2つ。中央の壁を避けよう':'本丸の出口は中央の狭門！影武者を抜けてすぐ中央へ戻そう',
+      keepMaze:'本丸内は翡翠矢印が命綱。ひとつ先の門を見て早めに曲がろう',
+      keepWall:'本丸の内側へ早めに戻ろう',
+      finishKeep:'最後の手裏剣を抜けたら天守閣の中央門へ飛び込もう！',
       prism:'水晶の刃は素早いよ！レーダーを見て通り過ぎた直後に切り込もう',
       mirror:'動く鏡壁は横幅が広いよ。早めに逆側の隙間へ進路を取ろう',
       knight:'チェス騎士の背後へ滑り込むと次の反転門へ合わせやすいよ',
