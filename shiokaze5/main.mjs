@@ -10,13 +10,14 @@ import { DT, stats, pace } from './core/ride.mjs';
 import { smoothClock } from './core/smooth.mjs';
 import { pullInput, steerInput } from './core/controls.mjs';
 import { cost, prize } from './core/rewards.mjs';
-import { loadRider, loadSling, rocketNames, slingNames, tierFor } from './core/visuals.mjs';
+import { loadSling, rocketNames, slingNames, tierFor } from './core/visuals.mjs';
 import { stage as loadNorthStage } from './stages/index.mjs';
 import { advice } from './engine/course.mjs';
 import { winter } from './look/index.mjs';
 import { north } from './look/north.mjs';
 import { pup } from './look/pup.mjs';
-import { portrait } from './look/portrait.mjs';
+import { partnerOf, savePartner, partnerPortrait, partnerRider } from './look/companions.mjs';
+import { installPicker } from './ui/partners.mjs';
 import { mount } from './look/gear.mjs';
 import { radar } from './look/radar.mjs';
 import { mixer } from './look/sound.mjs';
@@ -42,7 +43,7 @@ const SLED_NAMES = ['段ボール', '青いプラソリ', '赤白うきわ', '�
 const UPGRADE_META = [
   { key: 'slingshot', label: 'パチンコ', wallet: 'coins' },
   { key: 'sled', label: 'ソリ', wallet: 'coins' },
-  { key: 'income', label: 'コインUP', wallet: 'coins' },
+  { key: 'income', label: 'おさかなUP', wallet: 'coins' },
   { key: 'rocket', label: 'ロケット', wallet: 'diamonds' }
 ];
 const SURFACE_LABELS = {
@@ -54,7 +55,8 @@ const SURFACE_LABELS = {
 const STAGE_META = {
   1: { id: 1, title: '横浜', name: '潮風坂', goal: 800, brief: '晴れた冬の港町。左の氷＋風鈴・右の魚・木箱を避けて進路を選ぼう', ticks: [225, 466] },
   2: { id: 2, title: '函館', name: '雪灯り坂', goal: 1100, brief: '夕暮れの1,100m。市電と除雪車のすき間か、赤いジャンプ台を狙おう', ticks: [330, 667, 912] },
-  3: { id: 3, title: '札幌', name: '白銀大通り', goal: 1400, brief: '夜の1,400m。414m左・922m右の地下道やジャンプ台で連続車両を抜けよう', ticks: [414, 656, 689, 922, 1147, 1183] }
+  3: { id: 3, title: '札幌', name: '白銀大通り', goal: 1400, brief: '夜の1,400m。414m左・922m右の地下道やジャンプ台で連続車両を抜けよう', ticks: [414, 656, 689, 922, 1147, 1183] },
+  4: { id: 4, title: '旭川', name: '極寒スカイライン', goal: 1700, brief: '【激ムズ】3本の地下道と9つの交差点。氷と風鈴と点火のタイミングを極めろ', ticks: [240, 410, 665, 702, 950, 1150, 1186, 1340, 1540] }
 };
 
 const pipCountOf = (lv) => (lv >= 50 ? 5 : ((Math.max(1, lv) - 1) % 5) + 1);
@@ -84,7 +86,7 @@ function mountDOM() {
         <header class="sk5-topbar">
           <div class="sk5-top-left">
             <div class="sk5-row">
-              <div class="sk5-pill sk5-money"><img src="assets/item_coin.webp" alt="" /><span id="sk5Coins">0</span></div>
+              <div class="sk5-pill sk5-money"><img src="assets/item_fish.webp" alt="おさかな" /><span id="sk5Coins">0</span></div>
               <div class="sk5-pill sk5-money"><img src="assets/item_diamond.webp" alt="" /><span id="sk5Dias">0</span></div>
             </div>
             <div class="sk5-tag" id="sk5Tag">📘 冒険の書（v5）</div>
@@ -301,6 +303,7 @@ function mountDOM() {
             <button id="qa5Bench1" type="button" style="font-size:10px;padding:3px 5px;">計測S1横浜</button>
             <button id="qa5Bench2" type="button" style="font-size:10px;padding:3px 5px;">計測S2函館</button>
             <button id="qa5Bench3" type="button" style="font-size:10px;padding:3px 5px;">計測S3札幌</button>
+            <button id="qa5Bench4" type="button" style="font-size:10px;padding:3px 5px;">計測S4旭川</button>
             <button id="qa5RecS1" type="button" style="font-size:10px;padding:3px 5px;">録画S1(460-500)</button>
             <button id="qa5RecS2" type="button" style="font-size:10px;padding:3px 5px;">録画S2函館成功</button>
             <button id="qa5RecS2Fail" type="button" style="font-size:10px;padding:3px 5px;">録画S2市電失敗</button>
@@ -558,20 +561,57 @@ async function initShiokazeV5() {
     }
   }
 
-  let portraitLoadSeq = 0;
+  let partner = 'pup', switching = false, portraitLoadSeq = 0;
+  function buildPortrait(id) {
+    const aspect = Math.max(.2, (stageEl.clientWidth || 390) / (stageEl.clientHeight || 844));
+    return partnerPortrait(THREE, gltfLoader, id, { lite: isLite(), aspect });
+  }
   async function loadHomePortrait() {
     const seq = ++portraitLoadSeq;
     try {
-      const { scene: sealScene } = await gltfLoader.loadAsync(new URL('./models/seal.glb', import.meta.url).href);
-      if (seq !== portraitLoadSeq) return false;
-      const aspect = Math.max(0.2, (stageEl.clientWidth || 390) / (stageEl.clientHeight || 844));
-      const nextPortrait = portrait(THREE, sealScene, { lite: isLite(), aspect });
+      const next = await buildPortrait(partner);
+      if (seq !== portraitLoadSeq) { next.dispose(); return false; }
       homePortrait?.dispose();
-      homePortrait = nextPortrait;
+      homePortrait = next;
       return true;
     } catch (err) {
-      console.error('Portrait seal.glb load failed:', err);
+      console.error('Portrait GLB load failed:', err);
       return false;
+    }
+  }
+  const picker = installPicker(ui.home, () => {
+    if (switching || !activeBook || mode !== 'home' || anyModalOpen() || isBuying || isSettling) return false;
+    portraitDragId = null;
+    return true;
+  }, id => switchPartner(id, true));
+
+  // Build both views before persisting. A rejected/obsolete load leaves both old views intact.
+  async function switchPartner(id, persist) {
+    if (switching) throw Error('相棒の準備中です。');
+    const book = activeBook, slot = activeSlot, stage = currentStageId;
+    switching = true;
+    const seq = ++portraitLoadSeq;
+    let next;
+    try {
+      next = await buildPortrait(id);
+      next.resize(stageEl.clientWidth / Math.max(1, stageEl.clientHeight));
+      const ok = await ensureRunEquipment({ partner: id, beforeInstall() {
+        if (seq !== portraitLoadSeq || book !== activeBook || slot !== activeSlot || stage !== currentStageId)
+          throw Error('冒険の書を開き直してください。');
+        if (persist) savePartner(slot, book, id, readBook(slot));
+        const previous = homePortrait;
+        homePortrait = next; next = null; partner = id;
+        picker.set(id, slot);
+        portraitAngle = id === 'smile' ? -.16 : -.45;
+        previous?.dispose();
+      }});
+      if (!ok) throw Error('相棒をもう一度選んでください。');
+      if (persist) { warmStage(stage); playUiTone(780, .08); }
+    } catch (err) {
+      if (/^(相棒を保存|冒険の書を開き直して)/.test(err?.message)) throw err;
+      throw Error('相棒を読み込めません。もう一度お試しください。');
+    } finally {
+      next?.dispose(); switching = false;
     }
   }
 
@@ -609,14 +649,15 @@ async function initShiokazeV5() {
     const slT = override?.slingshot ?? getVisualTier('slingshot');
     const bare = override?.bare ?? (prefs.charMode === 'bare');
     const stId = override?.stageId ?? currentStageId;
-    const sig = `${stId}|${sledT}|${rkT}|${slT}|${bare ? 1 : 0}|${isLite() ? 1 : 0}`;
+    const target = override?.partner ?? partner;
+    const sig = `${target}|${stId}|${sledT}|${rkT}|${slT}|${bare ? 1 : 0}|${isLite() ? 1 : 0}`;
     if (!override && rider && sling && rig && face && sig === loadedSig) return true;
 
     const seq = ++equipSeq;
     const c = getCourse(stId);
     try {
       const results = await Promise.allSettled([
-        loadRider(THREE, gltfLoader, { tier: sledT, rocket: rkT, bare, groundAt: c.ground }),
+        partnerRider(THREE, gltfLoader, target, { tier: sledT, rocket: rkT, bare, groundAt: c.ground }),
         loadSling(THREE, gltfLoader, slT)
       ]);
       if (seq !== equipSeq || results.some((r) => r.status === 'rejected')) {
@@ -626,9 +667,15 @@ async function initShiokazeV5() {
       }
       const nextRider = results[0].value;
       const nextSling = results[1].value;
-      const nextFace = pup(THREE, nextRider.seal, { portrait: false, lite: isLite() });
-      nextFace.dress(!bare);
-      const nextRig = mount(THREE, nextRider, nextSling);
+      let nextFace, nextRig;
+      try {
+        nextFace = pup(THREE, nextRider.seal, { portrait: false, lite: isLite() });
+        nextFace.dress(!bare);
+        nextRig = mount(THREE, nextRider, nextSling);
+        override?.beforeInstall?.();
+      } catch (err) {
+        nextRig?.dispose(); nextRider.dispose(); nextSling.dispose(); throw err;
+      }
 
       rig?.dispose(); rider?.dispose(); sling?.dispose();
       rider = nextRider; sling = nextSling; face = nextFace; rig = nextRig;
@@ -637,6 +684,7 @@ async function initShiokazeV5() {
       ui.loadModal.classList.add('sk5-hidden');
       return true;
     } catch (err) {
+      if (override?.beforeInstall) throw err;
       console.error('v5 run GLB load failed:', err);
       if (!rider || !sling) {
         ui.loadTitle.textContent = '3Dモデルの読み込みに失敗しました';
@@ -653,7 +701,12 @@ async function initShiokazeV5() {
     currentStageId = stageId;
     rebuildWorld(stageId);
     const ok = await ensureRunEquipment({ stageId, sled: getVisualTier('sled'), rocket: getVisualTier('rocket'), slingshot: getVisualTier('slingshot'), bare: prefs.charMode === 'bare' });
-    if (ok && rider && sling && rig) {
+    if (ok) warmStage(stageId);
+    syncHud();
+    return ok;
+  }
+  function warmStage(stageId) {
+    if (rider && sling && rig) {
       const c = getCourse(stageId);
       const idle = c.start(activeBook?.upgrades || {}, 0, 0);
       idle.v = 0;
@@ -662,8 +715,6 @@ async function initShiokazeV5() {
       art.update(idle, 0, { rider, idle: true, pull: 0, aim: 0 });
       try { renderer.compile(runScene, runCamera); } catch {}
     }
-    syncHud();
-    return ok;
   }
 
   // ===== ゲーム状態 =====
@@ -718,19 +769,20 @@ async function initShiokazeV5() {
 
   function renderStageBar() {
     if (!activeBook) { ui.stageBar.innerHTML = ''; return; }
-    ui.stageBar.innerHTML = [1, 2, 3].map((id) => {
+    ui.stageBar.innerHTML = [1, 2, 3, 4].map((id) => {
       const m = STAGE_META[id];
       const isOpen = unlocked(id, activeBook.records);
       const rec = activeBook.records[id];
       const meta = !isOpen
-        ? `🔒 ${STAGE_META[id - 1].title}完走`
+        ? `🔒 ${STAGE_META[id - 1].title}`
         : rec.finishes > 0
-          ? `👑 ${(rec.bestTicks / 120).toFixed(1)}秒`
+          ? `👑 ${(rec.bestTicks / 120).toFixed(1)}s`
           : rec.best > 0
-            ? `${rec.best} / ${m.goal}m`
+            ? `${rec.best}m`
             : `${m.goal}m`;
-      return `<button class="sk5-stage-tab${id === currentStageId ? ' active' : ''}${isOpen ? '' : ' locked'}" data-stage="${id}" type="button">
-        <span class="sk5-stage-num">STAGE ${id}</span>
+      const numLabel = id === 4 ? '🔥 激ムズ' : `STAGE ${id}`;
+      return `<button class="sk5-stage-tab${id === currentStageId ? ' active' : ''}${id === 4 ? ' hard-stage' : ''}${isOpen ? '' : ' locked'}" data-stage="${id}" type="button">
+        <span class="sk5-stage-num">${numLabel}</span>
         <span class="sk5-stage-city">${m.title}</span>
         <span class="sk5-stage-meta">${meta}</span>
       </button>`;
@@ -760,9 +812,9 @@ async function initShiokazeV5() {
       const lv = activeBook.upgrades[m.key], c = cost(m.key, lv), isMax = !Number.isFinite(c);
       const val = m.wallet === 'diamonds' ? activeBook.diamonds : activeBook.coins;
       const ok = !isMax && val >= c && !isSettling && !isBuying && !pendingRetryCtx;
-      const img = m.key === 'income' ? 'assets/item_coin.webp' : tierIconPath(m.key, getVisualTier(m.key));
+      const img = m.key === 'income' ? 'assets/item_fish.webp' : tierIconPath(m.key, getVisualTier(m.key));
       const pips = Array.from({ length: 5 }, (_, i) => `<i class="${i < pipCountOf(lv) ? 'on' : ''}"></i>`).join('');
-      const icon = m.wallet === 'diamonds' ? 'assets/item_diamond.webp' : 'assets/item_coin.webp';
+      const icon = m.wallet === 'diamonds' ? 'assets/item_diamond.webp' : 'assets/item_fish.webp';
       return `<button class="sk5-upg${ok ? '' : ' disabled'}" data-key="${m.key}" type="button" ${ok ? '' : 'aria-disabled="true"'}>
         <span class="sk5-upg-lv">${lv >= 50 ? 'MAX' : `Lv.${lv}`}</span>
         <img class="sk5-upg-thumb" src="${img}" alt="" />
@@ -907,7 +959,7 @@ async function initShiokazeV5() {
           <label style="display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:800;padding:8px;border-radius:10px;border:1.5px solid #cde0ec;background:#f7fbfe;">
             <span style="display:flex;align-items:center;gap:6px;">
               <input type="radio" name="sk5LegacySrc" value="${s.key}" ${idx === 0 ? 'checked' : ''} />
-              <span>${s.label}（💰${s.summary.coins} / 💎${s.summary.diamonds} / パ${s.summary.upgrades.slingshot}・ソ${s.summary.upgrades.sled}・収${s.summary.upgrades.income}・ロ${s.summary.upgrades.rocket}）</span>
+              <span>${s.label}（🐟${s.summary.coins} / 💎${s.summary.diamonds} / パ${s.summary.upgrades.slingshot}・ソ${s.summary.upgrades.sled}・魚${s.summary.upgrades.income}・ロ${s.summary.upgrades.rocket}）</span>
             </span>
             <span style="color:#0f6c56;font-size:10.5px;padding-left:20px;">${s.transferNote}</span>
             <span style="color:#6c5432;font-size:10px;padding-left:20px;">${s.omittedNote}</span>
@@ -1011,7 +1063,7 @@ async function initShiokazeV5() {
     ui.booksList.innerHTML = slots.map((s) => {
       if (s.status === 'ok') {
         const b = s.book;
-        const badges = [1, 2, 3].map((id) => {
+        const badges = [1, 2, 3, 4].map((id) => {
           const isOpen = unlocked(id, b.records);
           const rec = b.records[id];
           const cls = rec.finishes > 0 ? 'clear' : isOpen ? 'open' : '';
@@ -1021,10 +1073,10 @@ async function initShiokazeV5() {
         return `<div class="sk5-book-slot${s.slot === activeSlot ? ' active-slot' : ''}" data-slot="${s.slot}">
           <div class="sk5-book-head">
             <span class="sk5-book-name">書${s.slot}：${b.name}</span>
-            <span style="font-size:11px;font-weight:800;color:#0e6782;">💰${b.coins.toLocaleString('ja-JP')} / 💎${b.diamonds.toLocaleString('ja-JP')}</span>
+            <span style="font-size:11px;font-weight:800;color:#0e6782;">🐟${b.coins.toLocaleString('ja-JP')} / 💎${b.diamonds.toLocaleString('ja-JP')}</span>
           </div>
           <div class="sk5-book-cities">${badges}</div>
-          <div class="sk5-book-meta">装備 Lv. パ${b.upgrades.slingshot} / ソ${b.upgrades.sled} / 収${b.upgrades.income} / ロ${b.upgrades.rocket}</div>
+          <div class="sk5-book-meta">装備 Lv. パ${b.upgrades.slingshot} / ソ${b.upgrades.sled} / 魚${b.upgrades.income} / ロ${b.upgrades.rocket}</div>
           <div class="sk5-actions" style="margin-top:7px;">
             <button class="sk5-btn sk5-btn-pri" data-bact="open" data-slot="${s.slot}" type="button" style="padding:7px;font-size:12px;">つづきから</button>
             <button class="sk5-btn sk5-btn-sec" data-bact="backup" data-slot="${s.slot}" type="button" style="padding:7px;font-size:11px;">控え保存</button>
@@ -1087,8 +1139,23 @@ async function initShiokazeV5() {
     ui.booksModal.classList.add('sk5-hidden');
     resWallet.render(activeBook);
     const nextStage = unlocked(book.last, book.records) ? book.last : 1;
-    await prepareStage(nextStage);
-    enterHome();
+    const desired = partnerOf(slot, book);
+    stageEl.inert = true;
+    try {
+      currentStageId = nextStage;
+      rebuildWorld(nextStage);
+      if (desired !== partner || !homePortrait) {
+        try {
+          await switchPartner(desired, false);
+          warmStage(nextStage);
+        } catch {
+          showAlert('相棒を読み込めなかったため、今の子で続けます。選択の記録は変えていません。');
+          await prepareStage(nextStage);
+        }
+      } else await prepareStage(nextStage);
+      picker.set(partner, slot);
+      enterHome();
+    } finally { stageEl.inert = false; }
   }
 
   // ===== 画面遷移（ホーム / Aim / 走行 / 衝突 / リザルト） =====
@@ -1116,7 +1183,8 @@ async function initShiokazeV5() {
 
   async function enterAim() {
     if (!activeBook) { openBooksModal(false); return; }
-    if (!art || artStageId !== currentStageId || !rider || !sling || !rig) {
+    if (picker.open || switching) return;
+    if (!art || artStageId !== currentStageId || !rider || !sling || !rig || !loadedSig.startsWith(partner + '|' + currentStageId + '|')) {
       const ok = await prepareStage(currentStageId);
       if (!ok) return;
     }
@@ -1313,7 +1381,7 @@ async function initShiokazeV5() {
         ui.resNextBtn.textContent = `${nextCity.title}へ進む`;
         ui.resNextBtn.classList.remove('sk5-hidden');
       } else if (firstClear) {
-        ui.resUnlock.textContent = '🎉 全3ステージ制覇おめでとう！どの街でも何度でも遊べるよ';
+        ui.resUnlock.textContent = '🎉 全4ステージ制覇（激ムズ旭川クリア）おめでとう！どの街でも何度でも遊べるよ';
         ui.resUnlock.classList.remove('sk5-hidden');
       }
       syncHud();
@@ -1375,7 +1443,7 @@ async function initShiokazeV5() {
     } else ui.resBest.classList.add('sk5-hidden');
 
     // 今回の獲得分（強化購入後も +XX のまま維持）
-    let rew = `<span class="sk5-rchip"><img src="assets/item_coin.webp" alt="" />今回 ＋${earned.coins}</span>`;
+    let rew = `<span class="sk5-rchip"><img src="assets/item_fish.webp" alt="おさかな" />今回 ＋${earned.coins}</span>`;
     if (earned.diamonds > 0) rew += `<span class="sk5-rchip"><img src="assets/item_diamond.webp" alt="" />今回 ＋${earned.diamonds}</span>`;
     if (r.bells > 0) rew += `<span class="sk5-rchip">🔔 ${r.bells}</span>`;
     if (r.fish > 0) rew += `<span class="sk5-rchip"><img src="assets/item_fish.webp" alt="" />魚 ${r.fish}</span>`;
@@ -1397,8 +1465,8 @@ async function initShiokazeV5() {
       ? '完走おめでとう！別ルートや装備強化でさらにタイムを縮められるよ'
       : (hints[r.cause] || '進路を変えて別のルートを試してみよう');
 
-    // 次ステージが既に開放済みで現在ステージが1または2ならボタン表示
-    if (isGoal && currentStageId < 3 && activeBook && unlocked(currentStageId + 1, activeBook.records)) {
+    // 次ステージが既に開放済みなら次へ進むボタン表示
+    if (isGoal && currentStageId < 4 && activeBook && unlocked(currentStageId + 1, activeBook.records)) {
       ui.resNextBtn.textContent = `${STAGE_META[currentStageId + 1].title}へ進む`;
       ui.resNextBtn.classList.remove('sk5-hidden');
     }
@@ -1417,7 +1485,7 @@ async function initShiokazeV5() {
   function cancelSteer() { steerPointerId = null; currentSteer = 0; }
 
   function anyModalOpen() {
-    return !ui.booksModal.classList.contains('sk5-hidden') ||
+    return switching || picker.open || !ui.booksModal.classList.contains('sk5-hidden') ||
       !ui.bookActModal.classList.contains('sk5-hidden') ||
       !ui.settingsModal.classList.contains('sk5-hidden') ||
       !ui.zukanModal.classList.contains('sk5-hidden') ||
@@ -1543,7 +1611,7 @@ async function initShiokazeV5() {
     e.stopPropagation();
     guardLeaveResult(async () => {
       const nextId = currentStageId + 1;
-      if (activeBook && nextId <= 3 && unlocked(nextId, activeBook.records)) {
+      if (activeBook && nextId <= 4 && unlocked(nextId, activeBook.records)) {
         playUiTone(720, 0.07);
         await prepareStage(nextId);
         enterAim();
@@ -1728,6 +1796,7 @@ async function initShiokazeV5() {
       rider.node.position.set(crashAnim.x, Math.max(c.ground(curD, crashAnim.x), crashAnim.y + hopY), -curD);
       const head = rider.seal.getObjectByName('Head');
       if (head) head.rotation.set(0.15, Math.sin(crashAnim.elapsed * 16) * 0.45, Math.cos(crashAnim.elapsed * 16) * 0.25);
+      if (head && rider.partner === 'smile') rider.seal.getObjectByName('Goggles').rotation.copy(head.rotation);
       dizzyGroup.visible = crashAnim.elapsed > 0.08;
       dizzyGroup.position.set(rider.node.position.x, rider.node.position.y + 1.55, rider.node.position.z);
       dizzyGroup.rotation.y = crashAnim.elapsed * 7.5;
@@ -1844,7 +1913,9 @@ async function initShiokazeV5() {
         ? yokohamaShowcase('east')
         : stId === 2
           ? northDriver(c, northRoutes[2].chapel, northDemos.chapel[2])
-          : northDriver(c, northRoutes[3].passage, northDemos.passage[2]);
+          : stId === 3
+            ? northDriver(c, northRoutes[3].passage, northDemos.passage[2])
+            : northDriver(c, northRoutes[4].canyon, northDemos.canyon[2]);
       const lv = stId === 1 ? 10 : stId === 2 ? 12 : 20;
       launchRide(1, 0, { customUpgrades: { slingshot: lv, sled: lv === 10 ? 11 : lv, income: 1, rocket: lv }, recordRun: false, physicsDriver: drv });
       out.textContent = `Stage ${stId} 実走計測中 (${isLite() ? 'lite' : 'full'})...`;
@@ -1853,12 +1924,13 @@ async function initShiokazeV5() {
     document.getElementById('qa5Bench1').onclick = () => runStageBench(1);
     document.getElementById('qa5Bench2').onclick = () => runStageBench(2);
     document.getElementById('qa5Bench3').onclick = () => runStageBench(3);
+    document.getElementById('qa5Bench4').onclick = () => runStageBench(4);
 
     document.getElementById('qa5Switch20').onclick = async () => {
       await prepareStage(1);
       renderer.render(runScene, runCamera);
       const before = { g: renderer.info.memory.geometries, t: renderer.info.memory.textures };
-      const order = [2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 1];
+      const order = [2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4, 1];
       for (const stId of order) {
         await prepareStage(stId);
         renderer.render(runScene, runCamera);

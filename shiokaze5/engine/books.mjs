@@ -4,7 +4,7 @@ import {cost,newRecord} from '../core/rewards.mjs'
 import {finish,unlocked,blank} from './progress.mjs'
 export {unlocked,cost}
 export const cities=[{id:1,title:'横浜',name:'潮風坂',goal:800,bells:features.filter(f=>f.kind==='bell'),fish:features.filter(f=>f.kind==='fish')},...catalog]
-export const equipment={slingshot:'パチンコ',sled:'ソリ',rocket:'ロケット',income:'コイン'}
+export const equipment={slingshot:'パチンコ',sled:'ソリ',rocket:'ロケット',income:'おさかな'}
 const fail=msg=>{throw Error(msg)}
 const natural=x=>Number.isSafeInteger(x)&&x>=0
 function key(slot){
@@ -15,7 +15,21 @@ const token=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)
 function only(obj,keys){
  return obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===keys.length&&keys.every(k=>Object.hasOwn(obj,k))
 }
-export function check(b){
+function upgradeRecords(b){
+ if(!b||typeof b!=='object'||Array.isArray(b)||!b.records||typeof b.records!=='object'||Array.isArray(b.records))return b
+ const keys=Object.keys(b.records)
+ if(keys.length>=3&&keys.length<cities.length){
+  const prefix=cities.slice(0,keys.length).map(c=>String(c.id))
+  if(prefix.every(k=>Object.hasOwn(b.records,k))){
+   const nextRecords={...b.records}
+   for(const c of cities.slice(keys.length))nextRecords[c.id]=blank()
+   return {...b,records:nextRecords}
+  }
+ }
+ return b
+}
+export function check(raw){
+ const b=upgradeRecords(raw)
  const bad=()=>fail('このデータの形式を確認できません。上書きは行いません。')
  if(!only(b,['version','name','generation','revision','updated','last','coins','diamonds','upgrades','records'])||b.version!==1||
   typeof b.name!=='string'||!b.name.trim()||b.name.length>32||typeof b.generation!=='string'||!b.generation||

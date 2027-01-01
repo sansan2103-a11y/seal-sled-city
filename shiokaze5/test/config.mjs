@@ -1,1 +1,1 @@
-export const demos={chapel:['教会通り',12,500],bay:['港通り',20,100],passage:['地下道',20,500],flight:['市電越え',16,300]}
+export const demos={chapel:['教会通り',12,500],bay:['港通り',20,100],passage:['地下道',20,500],flight:['市電越え',16,300],canyon:['地下道3連',20,400],glacier:['氷雪ジャンプ',35,300]}

@@ -71,7 +71,8 @@ html.shiokaze5-mode body {
   gap: 5px;
   pointer-events: none;
 }
-.sk5-top-right { flex-direction: row; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.sk5-top-left { min-width: 0; flex: 1 1 auto; }
+.sk5-top-right { flex-direction: row; align-items: center; flex-wrap: nowrap; flex-shrink: 0; gap: 4px; justify-content: flex-end; }
 .sk5-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 
 .sk5-pill {
@@ -79,12 +80,13 @@ html.shiokaze5-mode body {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 5px 9px;
+  padding: 5px 8px;
   border-radius: 999px;
   background: rgba(255, 252, 246, 0.93);
   color: #163042;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
+  white-space: nowrap;
   border: 1.5px solid rgba(22, 48, 66, 0.14);
   box-shadow: 0 3px 10px rgba(15, 34, 51, 0.16);
   cursor: pointer;
@@ -167,7 +169,7 @@ html.shiokaze5-mode body {
 
 .sk5-home-header {
   position: absolute;
-  top: calc(max(8px, env(safe-area-inset-top)) + 64px);
+  top: calc(max(8px, env(safe-area-inset-top)) + 72px);
   left: 12px;
   right: 116px;
   display: flex;
@@ -178,7 +180,7 @@ html.shiokaze5-mode body {
 
 .sk5-title {
   margin: 0;
-  font-size: 17px;
+  font-size: 16.5px;
   font-weight: 900;
   color: #fff;
   text-shadow: 0 2px 8px rgba(15, 34, 51, 0.55);
@@ -187,7 +189,7 @@ html.shiokaze5-mode body {
 
 .sk5-home-tools {
   position: absolute;
-  top: calc(max(8px, env(safe-area-inset-top)) + 62px);
+  top: calc(max(8px, env(safe-area-inset-top)) + 70px);
   right: 10px;
   display: flex;
   flex-direction: column;
@@ -195,15 +197,15 @@ html.shiokaze5-mode body {
   gap: 5px;
 }
 
-/* 3ステージ選択バー（ホーム上部・アザラシ顔の上） */
+/* 4ステージ選択バー（ホーム上部・アザラシ顔の上） */
 .sk5-stagebar {
   position: absolute;
-  top: calc(max(8px, env(safe-area-inset-top)) + 104px);
-  left: 10px;
-  right: 10px;
+  top: calc(max(8px, env(safe-area-inset-top)) + 108px);
+  left: 8px;
+  right: 8px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
   pointer-events: auto;
 }
 
@@ -212,8 +214,8 @@ html.shiokaze5-mode body {
   flex-direction: column;
   align-items: center;
   gap: 1px;
-  padding: 6px 4px;
-  border-radius: 12px;
+  padding: 5px 2px;
+  border-radius: 11px;
   border: 1.5px solid rgba(255, 255, 255, 0.45);
   background: rgba(15, 34, 51, 0.72);
   color: #e6f4ff;
@@ -229,14 +231,21 @@ html.shiokaze5-mode body {
   border-color: #f39c12;
   box-shadow: 0 4px 12px rgba(243, 156, 18, 0.32);
 }
+.sk5-stage-tab.hard-stage {
+  border-color: rgba(255, 118, 92, 0.72);
+}
+.sk5-stage-tab.hard-stage.active {
+  border-color: #e54e35;
+  box-shadow: 0 4px 12px rgba(229, 78, 53, 0.38);
+}
 .sk5-stage-tab.locked {
   opacity: 0.62;
   background: rgba(20, 32, 46, 0.65);
   cursor: not-allowed;
 }
-.sk5-stage-num { font-size: 9.5px; font-weight: 800; opacity: 0.8; }
-.sk5-stage-city { font-size: 13px; font-weight: 900; line-height: 1.15; }
-.sk5-stage-meta { font-size: 9.5px; font-weight: 700; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.sk5-stage-num { font-size: 8.5px; font-weight: 800; opacity: 0.82; white-space: nowrap; }
+.sk5-stage-city { font-size: 12px; font-weight: 900; line-height: 1.15; }
+.sk5-stage-meta { font-size: 8.5px; font-weight: 700; opacity: 0.88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
 .sk5-home-cta {
   position: absolute;
@@ -344,7 +353,7 @@ html.shiokaze5-mode body {
 .sk5-upg[data-key="slingshot"] .sk5-cost { background: #e54e35; }
 .sk5-upg[data-key="income"] .sk5-cost { background: #cc810d; }
 .sk5-upg[data-key="rocket"] .sk5-cost { background: #1f8ad0; }
-.sk5-cost img { width: 12px; height: 12px; }
+.sk5-cost img { width: 14px; height: 13px; object-fit: contain; }
 
 /* 狙う画面 */
 .sk5-aim { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
@@ -583,7 +592,7 @@ html.shiokaze5-mode body {
 /* トースト */
 .sk5-toast {
   position: absolute;
-  top: calc(max(8px, env(safe-area-inset-top)) + 168px);
+  top: calc(max(8px, env(safe-area-inset-top)) + 224px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 24;
@@ -657,7 +666,7 @@ html.shiokaze5-mode body {
   font-size: 11.5px;
   font-weight: 900;
 }
-.sk5-rchip img { width: 14px; height: 14px; }
+.sk5-rchip img { width: 16px; height: 14px; object-fit: contain; }
 .sk5-res-hint { margin: 5px 0 6px; padding: 6px 10px; border-radius: 11px; background: #f3f7fa; font-size: 11.5px; font-weight: 700; text-align: center; }
 .sk5-res-saveerr { margin: 6px 0; padding: 7px 10px; border-radius: 10px; background: #fff0ed; border: 1.5px solid #e54e35; color: #8c2112; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .sk5-res-upg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin: 6px 0 10px; }

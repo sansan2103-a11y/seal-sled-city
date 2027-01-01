@@ -117,7 +117,7 @@ export function validateLegacyEntry(src, raw) {
 
   // 共通の通貨・強化検証（丸め・補完を行わず型と範囲を厳密検査）
   if (!isNonNegInt(obj.coins) || !isNonNegInt(obj.diamonds)) {
-    return { ok: false, key: src.key, label: src.label, reason: 'コインまたはダイヤの値が不正です。' };
+    return { ok: false, key: src.key, label: src.label, reason: 'おさかなまたはダイヤの値が不正です。' };
   }
   if (!isPlainObj(obj.upgrades)) {
     return { ok: false, key: src.key, label: src.label, reason: '装備強化データ（upgrades）が欠落または不正です。' };
@@ -169,8 +169,8 @@ export function validateLegacyEntry(src, raw) {
       summary: { coins: obj.coins, diamonds: obj.diamonds, upgrades, rec1 },
       unlocksHakodate: hasClearFlag,
       transferNote: hasClearFlag
-        ? '引き継ぎ：コイン・ダイヤ・装備4種Lv・横浜完走記録（函館解放済）'
-        : '引き継ぎ：コイン・ダイヤ・装備4種Lv・横浜未完走ベスト距離',
+        ? '引き継ぎ：おさかな・ダイヤ・装備4種Lv・横浜完走記録（函館解放済）'
+        : '引き継ぎ：おさかな・ダイヤ・装備4種Lv・横浜未完走ベスト距離',
       omittedNote: '引き継げない項目：画質/音量設定・外見カスタム選択・旧版固有の内部リビジョン'
     };
   }
@@ -185,7 +185,7 @@ export function validateLegacyEntry(src, raw) {
     label: src.label,
     summary: { coins: obj.coins, diamonds: obj.diamonds, upgrades, rec1: blank() },
     unlocksHakodate: false,
-    transferNote: '引き継ぎ：コイン・ダイヤ・装備4種Lv（横浜は0mから開始）',
+    transferNote: '引き継ぎ：おさかな・ダイヤ・装備4種Lv（横浜は0mから開始）',
     omittedNote: '引き継げない項目：通常版のステージ進行・コース記録・外見カスタム（コース体系が異なるため）'
   };
 }
