@@ -69,7 +69,7 @@ export function changeBook(slot,expected,op,storage=globalThis.localStorage){
    switch(op.type){
     case 'erase':
      if(op.typed!==b.name)fail('名前が一致しません。')
-     storage.removeItem(k+'_beforeLuna');storage.removeItem(k+'_beforeCare');storage.removeItem(k)
+     storage.removeItem(k+'_beforeClock');storage.removeItem(k+'_beforeLuna');storage.removeItem(k+'_beforeCare');storage.removeItem(k)
      return null
     case 'care':Object.assign(n,interact(b,op));break
     case 'buy':{
@@ -93,6 +93,7 @@ export function changeBook(slot,expected,op,storage=globalThis.localStorage){
   const raw=storage.getItem(k)
   if(raw&&JSON.parse(raw).version===1&&storage.getItem(k+'_beforeCare')===null)storage.setItem(k+'_beforeCare',raw)
   if(raw&&!Object.hasOwn(JSON.parse(raw).records,5)&&storage.getItem(k+'_beforeLuna')===null)storage.setItem(k+'_beforeLuna',raw)
+  if(raw&&!Object.hasOwn(JSON.parse(raw).records,6)&&storage.getItem(k+'_beforeClock')===null)storage.setItem(k+'_beforeClock',raw)
   storage.setItem(k,serialized)
   return n
  }

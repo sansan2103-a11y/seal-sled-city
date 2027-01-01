@@ -17,6 +17,7 @@ import { pullInput, steerInput } from './core/controls.mjs';
 import { cost, prize } from './core/rewards.mjs';
 import { loadSling, rocketNames, slingNames, tierFor } from './core/visuals.mjs';
 import lunaStage from './stages/luna.mjs'
+import clocktowerStage from './stages/clocktower.mjs'
 import {releaseHint} from './ui/release.mjs'
 import { installCloudSync } from './ui/cloud.mjs';
 import { stage as loadNorthStage } from './stages/index.mjs';
@@ -61,6 +62,7 @@ const SURFACE_LABELS = {
   slush: { text: '💧 濡れ雪', cls: 'surf-slush' }
 };
 const STAGE_META = {
+  6: {id:6,title:clocktowerStage.title,name:clocktowerStage.name,goal:clocktowerStage.goal,brief:clocktowerStage.brief,ticks:clocktowerStage.traffic.map(a=>a[1])},
   5: {id:5,title:lunaStage.title,name:lunaStage.name,goal:lunaStage.goal,brief:lunaStage.brief,ticks:lunaStage.traffic.map(a=>a[1])},
   1: { id: 1, title: '横浜', name: '潮風坂', goal: 800, brief: '晴れた冬の港町。左の氷＋風鈴・右の魚・木箱を避けて進路を選ぼう', ticks: [225, 466] },
   2: { id: 2, title: '函館', name: '雪灯り坂', goal: 1100, brief: '夕暮れの1,100m。市電と除雪車のすき間か、赤いジャンプ台を狙おう', ticks: [330, 667, 912] },
@@ -223,7 +225,7 @@ function mountDOM() {
               <img src="assets/icon-180.png?v=2" alt="" />
               <div>
                 <h2 style="margin:0;font-size:16px;">📘 冒険の書（3枠）</h2>
-                <div style="font-size:11px;color:#3d5e73;font-weight:700;">横浜→函館→札幌→旭川→遊園地｜育成・装備・財布は全都市共通</div>
+                <div style="font-size:11px;color:#3d5e73;font-weight:700;">横浜→函館→札幌→旭川→遊園地→時計塔｜育成・装備・財布は全都市共通</div>
               </div>
             </div>
             <div id="sk5BooksCloudHost"></div>
@@ -808,13 +810,14 @@ async function initShiokazeV5() {
           : rec.best > 0
             ? `${rec.best}m`
             : `${m.goal}m`;
-      const numLabel = id === 5 ? '超激ムズ' : id === 4 ? '🔥 激ムズ' : `STAGE ${id}`;
+      const numLabel = id === 6 ? '😈 いじわる' : id === 5 ? '超激ムズ' : id === 4 ? '🔥 激ムズ' : `STAGE ${id}`;
       return `<button class="sk5-stage-tab${id === currentStageId ? ' active' : ''}${id >= 4 ? ' hard-stage' : ''}${isOpen ? '' : ' locked'}" data-stage="${id}" type="button">
         <span class="sk5-stage-num">${numLabel}</span>
         <span class="sk5-stage-city">${m.title}</span>
         <span class="sk5-stage-meta">${meta}</span>
       </button>`;
     }).join('');
+    ui.stageBar.querySelector('.sk5-stage-tab.active')?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' });
   }
 
   ui.stageBar.addEventListener('click', async (e) => {
@@ -1432,7 +1435,7 @@ async function initShiokazeV5() {
         ui.resNextBtn.textContent = `${nextCity.title}へ進む`;
         ui.resNextBtn.classList.remove('sk5-hidden');
       } else if (firstClear) {
-        ui.resUnlock.textContent = '🎉 全5ステージ制覇（零時のルナパーク完走）おめでとう！どの街でも何度でも遊べるよ';
+        ui.resUnlock.textContent = `🎉 全${cities.length}ステージ制覇（${STAGE_META[ctx.stageId].name}完走）おめでとう！どの街でも何度でも遊べるよ`;
         ui.resUnlock.classList.remove('sk5-hidden');
       }
       syncHud();
@@ -1469,6 +1472,9 @@ async function initShiokazeV5() {
     const isGoal = r.status === 'goal';
     const earned = prize(r, activeBook?.records?.[currentStageId]);
     const causeMap = {
+      gear:'大歯車に衝突！',pendulum:'振り子に弾かれた！',automaton:'からくり車に衝突！',bellcar:'鐘列車に衝突！',
+      clockArch:'時計門に衝突！',clockPillar:'おとり中央の柱に衝突！',cogWall:'歯車壁に衝突！',gearGate:'からくり門に衝突！',
+      belfryGate:'大鐘楼の門に衝突！',belfryMaze:'鐘楼の仕切りに衝突！',belfryWall:'鐘楼の壁に衝突！',finishGate:'ゴール門の柱に衝突！',
       cup:'カップと衝突！',boo:'おばけに捕まった！',float:'パレードと衝突！',railcar:'コースターと衝突！',
       pony:'木馬の柱に衝突！',railPost:'レールの柱に衝突！',ticket:'ゲートに衝突！',booth:'売店に衝突！',
       wheel:'観覧車の脚に衝突！',manor:'屋敷の門に衝突！',maze:'屋敷の仕切りに衝突！',hall:'屋敷の壁に衝突！',finish:'ゴールの柱に衝突！',
@@ -1505,6 +1511,18 @@ async function initShiokazeV5() {
     ui.resRew.innerHTML = rew;
 
     const hints = {
+      gear:'大歯車の回転方向を見て、通り過ぎた後ろへ滑り込もう',
+      pendulum:'振り子は速いよ！上のレーダーで隙間のタイミングを合わせよう',
+      automaton:'からくり車の背後へ抜けると、次の門へ入りやすいよ',
+      bellcar:'鐘列車は赤いジャンプ台で飛び越えるか、広い隙間を狙おう',
+      clockPillar:'中央の青い氷はいじわる罠！左右のシアン矢印のレーンへ早めに切ろう',
+      clockArch:'シアン色の矢印がある開口部だけを通れるよ。ひとつ奥の門も見ておこう',
+      cogWall:'大歯車の左右の開口部へ早めに入ろう（中央の深雪に注意）',
+      gearGate:'手前の逆走ギミックを抜けた直後にすぐ曲がれるよう姿勢を整えよう',
+      belfryGate:r.d<1050?'大鐘楼の入口は左右2つ。中央を避けよう':'大鐘楼の出口は中央！振り子を抜けて中央へ戻そう',
+      belfryMaze:'暗い鐘楼ではシアン矢印が命綱。次の門の矢印を見て早めに曲がろう',
+      belfryWall:'鐘楼の内側へ早めに戻ろう',
+      finishGate:'最後の振り子を抜けたら中央のゴール門へ一直線！',
       cup:'カップの動きを見て、通り過ぎた背後に滑り込もう',
       boo:'おばけは横に流れるよ。次の扉が見える側に寄せよう',
       float:'パレードの後ろから、次の門へ斜めに抜けよう',
@@ -2019,7 +2037,7 @@ async function initShiokazeV5() {
       await prepareStage(1);
       renderer.render(runScene, runCamera);
       const before = { g: renderer.info.memory.geometries, t: renderer.info.memory.textures };
-      const order = Array.from({length:20},(_,i)=>(i+1)%cities.length+1);
+      const order = [...Array.from({length:19},(_,i)=>(i+1)%cities.length+1), 1];
       for (const stId of order) {
         await prepareStage(stId);
         renderer.render(runScene, runCamera);

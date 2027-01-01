@@ -63,7 +63,7 @@ varying vec3 P,N;
 uniform sampler2D atlas,grain;
 uniform vec3 sled;
 uniform vec3 haze;
-uniform float farFog,lengthM,night,amusement;
+uniform float farFog,lengthM,night,amusement,clocktower;
 void main(){
  vec2 p=vec2(P.x,-P.z);
  float dst=distance(P,cameraPosition);
@@ -114,13 +114,22 @@ void main(){
  carpet=mix(carpet,col,ice*.70);
  col=mix(col,carpet*(1.-.68*sh),inside);
  }
+ if(clocktower>.5){
+ float inside=clocktower*smoothstep(854.,874.,p.y)*(1.-smoothstep(1232.,1250.,p.y));
+ vec3 floorTone=mix(vec3(.18,.10,.055),vec3(.12,.068,.045),banks);
+ float brassTrim=1.-smoothstep(.08,.24,abs(abs(p.x)-22.5));
+ float glow=pow(max(0.,cos(p.y*.28)),4.)*exp(-abs(p.x)*.12);
+ floorTone+=vec3(.07,.045,.02)*banks+.26*vec3(.96,.72,.28)*glow+vec3(.78,.56,.18)*brassTrim;
+ floorTone=mix(floorTone,col,ice*.76);
+ col=mix(col,floorTone*(1.-.65*sh),inside);
+ }
  gl_FragColor=vec4(col,1.);
  #include <colorspace_fragment>
 }`
 export function groundArt(T,lite,course,fog){
  const {ground,goal}=course
  const grain=frost(T,lite?256:512),mask=atlas(T,lite?2:Math.min(4,Math.floor(4096/(goal+56))),course)
- const uniforms={amusement:{value:course.id===5?1:0},lengthM:{value:goal+56},night:{value:course.theme==="night"?1:0},atlas:{value:mask},grain:{value:grain},sled:{value:new T.Vector3()},haze:{value:new T.Color(fog)},farFog:{value:lite?255:302}}
+ const uniforms={amusement:{value:course.id===5?1:0},clocktower:{value:course.id===6?1:0},lengthM:{value:goal+56},night:{value:course.theme==="night"?1:0},atlas:{value:mask},grain:{value:grain},sled:{value:new T.Vector3()},haze:{value:new T.Color(fog)},farFog:{value:lite?255:302}}
  const material=new T.ShaderMaterial({uniforms,vertexShader:vert,fragmentShader:frag})
  const group=new T.Group()
  for(let d=-20;d<(goal+36);d+=48){

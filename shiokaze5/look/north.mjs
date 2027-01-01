@@ -1,6 +1,7 @@
 import {combine} from './batch.mjs'
 import {groundArt,sky} from './northSurface.mjs'
 import {fair,parade} from './luna.mjs'
+import {clockwork,clockTraffic} from './clocktower.mjs'
 import {town} from './town.mjs'
 import {crossings} from './crossings.mjs'
 import {disposeModel} from '../core/visuals.mjs'
@@ -8,9 +9,12 @@ import {followCamera} from '../core/smooth.mjs'
 import {effects} from './motion.mjs'
 export function north(T,scene,camera,course,{lite=false,reduced=false}={}){
  const {ground,features}=course,night=course.theme==='night'
- const park=course.id===5
- const manorFog=new T.Color(0x201738),fog=park?0x635997:night?0x7b92d4:0xffc7aa
- const node=new T.Group(),floor=groundArt(T,lite,course,fog),city=park?fair(T,lite,course,reduced):town(T,lite,course),dome=sky(T,night),train=park?parade(T,course,lite,reduced):crossings(T,course)
+ const park=course.id===5,clock=course.id===6
+ const manorFog=new T.Color(0x201738),belfryFog=new T.Color(0x2d1e17),fog=park?0x635997:clock?0xe3a87e:night?0x7b92d4:0xffc7aa
+ const node=new T.Group(),floor=groundArt(T,lite,course,fog)
+ const city=park?fair(T,lite,course,reduced):clock?clockwork(T,lite,course,reduced):town(T,lite,course)
+ const dome=sky(T,night)
+ const train=park?parade(T,course,lite,reduced):clock?clockTraffic(T,course,lite,reduced):crossings(T,course)
  const follow=followCamera(T,camera,ground),flow=effects(T,lite,reduced,ground)
  const old={fog:scene.fog,bg:scene.background,far:camera.far,fov:camera.fov}
  scene.fog=new T.Fog(fog,lite?56:48,lite?318:329)
@@ -59,6 +63,11 @@ export function north(T,scene,camera,course,{lite=false,reduced=false}={}){
    scene.fog.color.setHex(fog).lerp(manorFog,mood)
    scene.fog.near=(lite?56:48)-mood*24;scene.fog.far=(lite?318:329)-mood*183
    hemi.intensity=1.44-.46*mood;sun.intensity=1.86-1.03*mood
+  }else if(clock){
+   const mood=T.MathUtils.smoothstep(v.d,846,884)*(1-T.MathUtils.smoothstep(v.d,1224,1256))
+   scene.fog.color.setHex(fog).lerp(belfryFog,mood)
+   scene.fog.near=(lite?56:48)-mood*22;scene.fog.far=(lite?318:329)-mood*175
+   hemi.intensity=1.76-.62*mood;sun.intensity=2.05-1.05*mood
   }
   city.update(v);floor.update(v,rider?.node.position)
   train.update(v)
@@ -82,7 +91,7 @@ export function north(T,scene,camera,course,{lite=false,reduced=false}={}){
   flow.update(v,dt,camera,rider,idle)
  }
  return {node,update,reset,signal:flow.signal,instances:city.instances,dispose(){
-   floor.dispose();city.dispose();flow.dispose();disposeModel(node)
+   floor.dispose();city.dispose();train.dispose?.();flow.dispose();disposeModel(node)
    scene.fog=old.fog;scene.background=old.bg;camera.far=old.far;camera.fov=old.fov;camera.updateProjectionMatrix()
  }}
 }

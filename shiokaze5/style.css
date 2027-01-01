@@ -198,21 +198,28 @@ html.shiokaze5-mode body {
   gap: 5px;
 }
 
-/* 4ステージ選択バー（ホーム上部・アザラシ顔の上） */
+/* ステージ選択バー（6ステージ以上対応・横スクロール可能・高さ固定52px） */
 .sk5-home-cta [hidden] { display:none!important }
 .sk5-stagebar {
   position: absolute;
   top: calc(max(8px, env(safe-area-inset-top)) + 108px);
   left: 8px;
   right: 8px;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 3px;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
   pointer-events: auto;
 }
+.sk5-stagebar::-webkit-scrollbar { display: none; }
 
 .sk5-stage-tab {
-  min-width: 0;
+  flex: 0 0 65px;
+  min-width: 65px;
+  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   align-items: center;
