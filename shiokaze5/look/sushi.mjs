@@ -149,14 +149,28 @@ function lantern(b,x,y,z,r){
  b.text('寿',cream,x,y,z+r*1.02,r)
 }
 function flag(a,x,d,w,h,s,caption,colour){
- a.box(cedar,x,h+1,d,w+2,.87,1)
- const n=Math.max(3,caption.length)
- for(let i=0;i<n;i++){
-  const q=x+((i+.5)/n-.5)*w
-  a.box(colour,q,h-s*.38,d,w/n-.2,s,.62)
-  a.box(gold,q,h-s*.82,d+.34,w/n-.26,.12,.12)
+ // Keep the hem at its original clearance. The lettering sits on the player side of
+ // the lintel and gold rail (front at z=2.21). Each glyph gets its own cloth panel.
+ const mid=h-s*.38,z=d+1.47,n=caption.length,cell=Math.min(w/n,s*1.18)
+ const ribbon=(q,width)=>{
+  a.box(colour,q,mid,z,width-.14,s,.34)
+  a.box(gold,q,mid-s*.436,z+.19,width-.21,.105,.06)
  }
- a.text(caption,cream,x,h-s*.32,d+.47,w/n*.79)
+ a.box(cedar,x,mid+s*.5,z,w+.45,.23,.46)
+ for(let i=0;i<n;i++){
+  const q=x+(i-(n-1)/2)*cell
+  ribbon(q,cell)
+  a.text(caption[i],cream,q,mid+s*.023,z+.25,Math.min(s*.78,cell*.83))
+ }
+ const margin=(w-cell*n)*.5
+ if(margin>.45)for(const dir of [-1,1]){
+  const q=x+dir*(w-margin)*.5
+  ribbon(q,margin)
+  if(margin>1.65){
+   a.box(gold,q,mid,z+.205,.85,.85,.055,pi*.25)
+   a.box(colour,q,mid,z+.25,.54,.54,.05,pi*.25)
+  }
+ }
 }
 export function sushiWorld(T,lite,c,reduced){
  const kit=shop(T,lite),{build}=kit,bank=sceneBank(T,c,lite),{add}=bank

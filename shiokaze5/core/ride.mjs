@@ -1,3 +1,4 @@
+import {harbour} from '../engine/dawn.mjs?v=20'
 // Shiokaze open field. All gameplay and graphics share the same XY terrain.
 import {clip,ground,grade,GOAL,EDGE,rail,features,obstacles,surface,terrain} from './map.mjs'
 export {ground,grade,GOAL,EDGE,rail,features,obstacles,surface,terrain}
@@ -15,7 +16,7 @@ export function stats(u={}) {
 }
 export function start(u={},pull=1,aim=0){
   const s=stats(u)
-  return {s,tick:0,d:0,x:0,dx:0,y:0,dy:0,air:false,v:s.launch*(.40+.60*clip(pull,0,1)),
+  return {stageId:1,s,tick:0,d:0,x:0,dx:0,y:0,dy:0,air:false,v:s.launch*(.40+.60*clip(pull,0,1)),
     aim:clip(aim,-1,1),fuel:true,burn:0,spent:0,stuck:0,status:'run',bells:0,fish:0,mats:0,next:0,surface:'snow',hit:new Set(),rail:'approach',cause:null}
 }
 // v is stored momentum expressed as an equivalent speed. Keep the last
@@ -49,6 +50,7 @@ export function step(r, steer=0, fire=false, emit=()=>{}) {
   // acceleration a second time. In flight y is in world coordinates.
   const friction=r.air ? .11 : r.s.drag*terrain[r.surface]+.00039*r.v*r.v+.20*Math.abs(intent)
   let energy=r.v*r.v/2-friction*length
+  energy+=harbour(r)*length
   if(!r.air)energy+=9.81*(ground(old,oldX)-z)
   if(r.burn>0){energy+=r.spent/90;r.burn--}
   r.v=Math.min(44,Math.sqrt(Math.max(0,2*energy)))

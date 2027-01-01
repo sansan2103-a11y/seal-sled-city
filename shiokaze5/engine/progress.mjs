@@ -1,5 +1,5 @@
 // Pure adapter for Antigravity. Owns neither localStorage nor the existing v4 wallet.
-import {prize} from '../core/rewards.mjs?v=11'
+import {prize} from '../core/rewards.mjs?v=20'
 const natural=n=>Number.isSafeInteger(n)&&n>=0
 export function blank(){return {best:0,bestBells:0,finishes:0,bestTicks:0}}
 export function unlocked(id,records){

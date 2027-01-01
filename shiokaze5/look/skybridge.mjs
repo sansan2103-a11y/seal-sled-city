@@ -92,8 +92,8 @@ export function bridgeWorld(T, lite, c, reduced) {
       // 完全床なし大渓谷の警告ゲート（手前と奥にネオンビーコン）
       const a = assembly()
       for (const s of [-1, 1]) {
-        a.box(coral, s * 10, -2.5, 0, .6, 9, .6)
-        a.orb(amber, s * 10, 2.6, 0, 1.8, 1.8, 1.8)
+        a.box(coral, s * 31, -2.5, 0, .6, 9, .6)
+        a.orb(amber, s * 31, 2.6, 0, 1.8, 1.8, 1.8)
       }
       place(a.bake(), 0, b.d0 + 2, 0, 18)
       continue
@@ -188,10 +188,10 @@ export function bridgeWorld(T, lite, c, reduced) {
       a.orb(isMain ? gold : amber, 0, isMain ? 47 : 35, 0, 4.2, 4.2, 4.2)
       a.ring(violet, 0, -22, 0, 9.5, .55)
       if (!lite && isMain) {
-        a.beam(cyan, 0, 44, 0, -s * 14, 14, 48, .28)
-        a.beam(cyan, 0, 44, 0, -s * 14, 14, -48, .28)
+        a.beam(cyan, 0, 44, 0, -s * 8, 28, 48, .28)
+        a.beam(cyan, 0, 44, 0, -s * 8, 28, -48, .28)
       }
-      place(a.bake(), s * 40, d, -8, 48)
+      place(a.bake(), s * 46, d, -8, 48)
     }
     if (isMain) {
       const a = assembly()

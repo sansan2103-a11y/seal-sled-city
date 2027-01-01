@@ -30,26 +30,29 @@ export function cost(key,lv) {
   if(lv<=49)return prices[lv]
   return 3500+(lv-49)*105+Math.floor((lv-50)/5)*140
 }
+// Last stage in the band, first clear, repeat clear. One shared record for both modes.
+const gemBands=[[3,3,1],[5,5,2],[8,6,3],[11,8,4],[15,9,4],[19,10,5],[Infinity,12,6]]
 export function stageRewardSpec(stageId=1){
   const st=Math.max(1,Math.floor(Number(stageId)||1))
   // Modest difficulty scaling (capped for 100-stage longevity) so おさかなUP remains the main multiplier.
   const fishUnit=Math.min(13,Math.round(7+(st-1)*.45))
   const clearBonus=st===1?32:Math.min(220,32+(st-1)*12)
   const baseCap=Math.min(620,260+(st-1)*24)
-  return {stageId:st,fishUnit,clearBonus,baseCap}
+  const [,firstGems,repeatGems]=gemBands.find(row=>st<=row[0])
+  return {stageId:st,fishUnit,clearBonus,baseCap,firstGems,repeatGems}
 }
 export function prize(r,previous) {
   if(!['goal','stop'].includes(r.status))throw Error('unfinished')
   const goal=r.status==='goal'
-  const {fishUnit,clearBonus,baseCap}=stageRewardSpec(r.stageId)
+  const {fishUnit,clearBonus,baseCap,firstGems,repeatGems}=stageRewardSpec(r.stageId)
   // No repeatable flat fee. The original base is fully back by 300 m.
   const participation=Math.min(18,Math.floor(r.d*.06))
   const base=participation+Math.floor(r.d*.085)+r.fish*fishUnit+r.bells*2+(goal?clearBonus:0)
   const uraMult=r.ura?1.25:1
   // Scale cap modestly by stage while letting おさかなUP (up to x3.55 at Lv.100) shine without inflation.
   const coins=Math.round(Math.min(baseCap,base)*Math.min(3.6,r.s.pay)*uraMult)
-  // First 3 bells in a city and finish on the same ride = one gem total.
-  // No history means no bonus. Do not alter the book format.
+  // Only a known, uncleared record qualifies. Winning never stacks the bell consolation.
   const crossed=Number.isSafeInteger(previous?.bestBells)&&previous.bestBells<3&&r.bells>=3
-  return {coins,diamonds:Number(goal||crossed)}
+  const diamonds=goal?(previous?.finishes===0?firstGems:repeatGems):Number(crossed)
+  return {coins,diamonds}
 }

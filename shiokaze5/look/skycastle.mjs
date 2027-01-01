@@ -174,12 +174,12 @@ export function skyWorld(T, lite, c, reduced) {
       t.peak(gold, 0, h + 5.2, 0, 7.2, 10.5, 7.2)
       t.orb(cream, -side * 3.5, 2.2, 0, 13, 4.8, 11.5)
       t.orb(skyBlue, 0, h + 11.2, 0, 2.4, 2.4, 2.4)
-      place(t.bake(), side * 38.5, d, -1.2, 16)
+      place(t.bake(), side * 54, d, -1.2, 16)
     }
     if (d % 190 === 95) {
       const arch = assembly()
-      arch.ring(gold, 0, 14, 0, 36, .75)
-      arch.ring(skyBlue, 0, 14, 1.4, 34, .35)
+      arch.ring(gold, 0, 14, 0, 49, .75)
+      arch.ring(skyBlue, 0, 14, 1.4, 47, .35)
       for (const bx of [-18, 0, 18]) arch.orb(lightning, bx, 32, 0, 2.2, 2.2, 2.2)
       place(arch.bake(), 0, d, 0, 42)
     }

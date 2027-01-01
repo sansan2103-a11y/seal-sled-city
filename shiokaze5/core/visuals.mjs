@@ -1,7 +1,7 @@
 // Inject the same Three.js instance and matching GLTFLoader as the app.
 // Each returned instance owns its assets. Keep it between runs; dispose on replacement.
-import {ground,pace,rail} from './ride.mjs?v=11'
-import {MASTER_TIERS,masterSpec,baseModelTier,decorateSled,decorateRocket,decorateSling} from '../look/mastergear.mjs?v=10'
+import {ground,pace,rail} from './ride.mjs?v=20'
+import {MASTER_TIERS,masterSpec,buildSled,buildRocket,buildSling} from '../look/mastergear.mjs?v=20'
 const url=n=>new URL('../models/'+n+'.glb',import.meta.url).href
 const limit=(x,lo,hi)=>Math.max(lo,Math.min(hi,x))
 export function disposeModel(root) {
@@ -13,10 +13,13 @@ export function disposeModel(root) {
 export async function loadRider(THREE,loader,{tier=1,rocket=1,bare=false,groundAt=ground}={}) {
   const tierId=limit(Math.floor(tier),1,20)
   const rocketId=limit(Math.floor(rocket),1,20)
-  const t=baseModelTier('sled',tierId)
-  const rk=baseModelTier('rocket',rocketId)
-  const files=['seal','sled'+String(t).padStart(2,'0'),rk===1?'waterjets':'rocket'+String(rk).padStart(2,'0')]
-  const parts=await Promise.allSettled(files.map(path=>loader.loadAsync(url(path))))
+  const t=tierId, rk=rocketId
+  // Build only the selected equipment. Each promise owns its complete assembly.
+  const parts=await Promise.allSettled([
+    () => loader.loadAsync(url('seal')),
+    () => t>5 ? buildSled(THREE,t) : loader.loadAsync(url('sled'+String(t).padStart(2,'0'))),
+    () => rk>10 ? buildRocket(THREE,rk) : loader.loadAsync(url(rk===1?'waterjets':'rocket'+String(rk).padStart(2,'0')))
+  ].map(fn=>Promise.resolve().then(fn)))
   if(parts.some(p=>p.status==='rejected')){
     parts.forEach(p=>{if(p.status==='fulfilled')disposeModel(p.value.scene)})
     throw parts.find(p=>p.status==='rejected').reason
@@ -32,21 +35,38 @@ export async function loadRider(THREE,loader,{tier=1,rocket=1,bare=false,groundA
   for(const o of nozzles){
     const sign=Math.sign(o.position.x)
     if(!sign){
-      o.position.z=[0,1.88,1.86,1.95,1.96,2.24,1.88,1.85,1.88,2.01,2][t]
+      o.position.z=[0,1.88,1.86,1.95,1.96,2.24,1.88,2.028,2.078,2.02,2.031,2.11,2.22,2.33,2.21,2.15,2.16,2.13,2.21,2.09,2.19][t]
       o.position.y=t===5 ? .26 : .39
     }else{
-      o.position.x=sign*[0,.97,.999,1.15,.975,1.01,1.035,1.107,1.05,1.4,1.26][t]
-      o.position.y=t===9 ? .39 : .395
+      o.position.x=sign*[0,.97,.999,1.15,.975,1.01,1.035,1.107,1.071,1.398,1.309,1.16,1.08,1.074,1.129,1.114,1.183,1.093,1.097,1.215,1.127][t]
+      o.position.y=rk>10?.446:t===9?.39:.395
     }
     // Coaxial twin barrels have two actual emitters on each side.
   }
-  const emitters=rk===7?nozzles.flatMap(p=>[-.124,.124].map(h=>{
+  // Couple the side pods or the central booster to the seat; never suspend them in mid-air.
+  if(rk>10||t>5){
+    const bracket=new THREE.MeshStandardMaterial({color:0x364769,metalness:.23,roughness:.45})
+    const geo=new THREE.BoxGeometry()
+    const span=nozzles.find(n=>n.position.x>0)
+    const single=nozzles.find(n=>n.position.x===0)
+    if(span){
+      const bar=new THREE.Mesh(geo,bracket)
+      bar.position.set(0,.336,.237);bar.scale.set(2*span.position.x,.107,.237)
+      jets.add(bar)
+    }
+    if(single){
+      const stem=new THREE.Mesh(geo,bracket)
+      stem.position.set(0,.246,(single.position.z-.029)*.5);stem.scale.set(.212,.099,single.position.z-1.099)
+      jets.add(stem)
+    }
+  }
+  const emitters=parts[2].value.nozzles??(rk===7?nozzles.flatMap(p=>[-.124,.124].map(h=>{
     const tip=new THREE.Object3D();tip.position.y=h;p.add(tip);return tip
-  })):nozzles
-  const animSled=decorateSled(THREE,sled,tierId)
-  const animRocket=decorateRocket(THREE,jets,nozzles,rocketId)
+  })):nozzles)
+  const animSled=parts[1].value.animate
+  const animRocket=parts[2].value.animate
   function update(r,{pull=0,impact=0,time=r.tick/120}={}){
-    animSled(time);animRocket(time)
+    animSled?.(time);animRocket?.(time)
     const speed=pace(r.v),lean=limit(r.dx/8,-1,1)
     const ground=groundAt
     const grade=(ground(r.d+.4,r.x)-ground(r.d-.4,r.x))/.8
@@ -99,10 +119,10 @@ export const sledMasterNames=MASTER_TIERS.map(m=>m.name+'号')
 export const tierFor=level=>limit(Math.ceil(Math.max(1,level)/5),1,20)
 export async function loadSling(T,loader,tier=1){
  const tierId=limit(Math.floor(tier),1,20)
- const baseT=baseModelTier('slingshot',tierId)
- const {scene:node}=await loader.loadAsync(url('sling'+String(baseT).padStart(2,'0')))
+ const baseT=tierId
+ const {scene:node}=tierId>10?buildSling(T,tierId):await loader.loadAsync(url('sling'+String(baseT).padStart(2,'0')))
  const anchors=['AnchorL','AnchorR'].map(n=>node.getObjectByName(n))
- const masterBandColor=decorateSling(T,node,anchors,tierId)
+ const masterBandColor=masterSpec(tierId)?.glow
  const material=new T.MeshStandardMaterial({color:masterBandColor??(baseT===4?0x33405a:0xb4372e),roughness:.65})
  const geo=new T.CylinderGeometry(1,1,1,10)
  const bands=anchors.map(()=>{const b=new T.Mesh(geo,material);node.add(b);return b})

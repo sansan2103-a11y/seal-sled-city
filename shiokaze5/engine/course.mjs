@@ -1,3 +1,4 @@
+import {notice} from './dawn.mjs?v=20'
 import {guide} from './voyage.mjs?v=19'
 import {clip,ellipse,terrain} from '../core/map.mjs'
 // [half-width, half-length, height] in metres. Gimmicks use the same shape in QA and play.
@@ -84,6 +85,7 @@ export function contact(a,x,y,tick){
  return 'gap'
 }
 export function advice(c,r){
+ if(c.dawn&&(!c.traffic[r.nextTraffic]||c.traffic[r.nextTraffic].d-r.d>59)){const line=notice(c,r);if(line)return line}
  const alert=c.kaiten?.notice(r)
  if(alert)return alert
  if(c.voyage){const tip=guide(c,r),next=c.traffic[r.nextTraffic];if(tip&&(!next||next.d-r.d>60))return tip}
