@@ -1,9 +1,10 @@
+import {eat,mealSeconds} from '../look/bites.mjs'
 import {gestures} from './touch.mjs'
 import {craft,gear,food,favorite,level,need,names,boost,hearts} from '../engine/raise.mjs'
 const art={
  fish:'<path fill="#118fb2" d="M15 21 2 12v24l13-9Q39 49 62 24 39-1 15 21"/><path fill="#c8f8f9" d="M17 25Q42 35 60 24 38 46 17 25"/><circle cx="48" cy="20" r="3" fill="#12395a"/><path d="M31 20l-7 5 9 2" fill="#ffb132"/>',
  feed:'<ellipse cx="32" cy="23" rx="27" ry="10" fill="#9b5233"/><g fill="#e79b42"><circle cx="19" cy="17" r="6"/><circle cx="38" cy="12" r="6"/><circle cx="49" cy="19" r="5"/><circle cx="29" cy="19" r="7"/></g><path fill="#f16545" d="M4 21Q32 29 60 21L53 38Q32 45 11 38Z"/><path d="M6 25Q32 33 58 25" fill="none" stroke="#fff5d7" stroke-width="4"/>',
- snack:'<path d="M9 32Q31 39 54 32L42 13 32 5 21 14Z" fill="#cf743d"/><path d="M10 29Q30 36 54 29L42 12 32 5 22 12Z" fill="#ffca6b"/><path d="M5 33Q32 40 59 33L55 40Q32 45 9 40Z" fill="#158794"/><path d="M19 18Q20 9 30 10Q37 8 43 17L40 22 33 18 29 23 24 19Z" fill="#fff"/><circle cx="32" cy="9" r="6" fill="#ed4b60"/>'
+ snack:'<path d="M13 23h38l-5 19Q32 47 18 42Z" fill="#e64665"/><path d="M22 27l2 12m8-12v13m10-13-2 12" fill="none" stroke="#ffde99" stroke-width="3"/><ellipse cx="32" cy="23" rx="21" ry="7" fill="#ffb52b"/><path d="M12 22q-1-8 9-8 0-6 11-6t11 6q10 0 9 8-19 7-40 0" fill="#fff5dc" stroke="#e4cc9d"/><circle cx="32" cy="10" r="7" fill="#e82850"/><path d="M32 5q4-7 10-3-2 4-10 3Q24 6 22 1q6-2 10 4" fill="#209c74"/>'
 }
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 64 48">'+art[k]+'</svg>'
 const num=v=>v.toLocaleString('ja-JP')
@@ -35,7 +36,7 @@ export function installCare(home,hooks){
    body.innerHTML=`<div class="cr-food">${Object.entries(food).map(([k,f])=>`<button data-act="${k}" ${(!p.meal||k==='fish'&&b.coins<10||k==='snack'&&!b.care.snacks)?'disabled':''}>
    ${favorite(id)===k?'<em>大好物</em>':''}${icon(k)}<b>${f.name}</b><small>${k==='feed'?'無料':k==='fish'?'10 消費':'残り '+b.care.snacks+'個'}</small></button>`).join('')}</div>
    <div class="cr-line"><button data-act="pet">♥ なでる</button><span>おさかな　${num(b.coins)}</span></div>
-   <p>${p.meal?'どれかひとつ選んでね':'おなかいっぱい！ 150m滑ると次のごはん'}<br>おやつは完走か、150m以上を3走で1個</p>`
+   <p>${p.meal?'どれかひとつ選んでね':'おなかいっぱい！ 150m滑ると次のごはん'}<br>おやつはコースで拾おう。出ない時もあるよ</p>`
   }else{
    body.innerHTML=Object.keys(gear).map(k=>{
     const g=craft(b,k)
@@ -46,16 +47,18 @@ export function installCare(home,hooks){
   }
  }
  function tip(){note.textContent=page?'装備の熟練度は2匹で共有':(hooks.current().book.care[hooks.current().id].pet?'頭を指でなでてみよう':'もっとなでてもいいよ！')}
+ function eating(){return motion&&Object.hasOwn(food,motion.k)&&performance.now()-motion.time<mealSeconds*1000}
  function react(k){
   motion={k,time:performance.now()};hooks.sound()
+  if(k!=='pet'){fx.innerHTML='';return}
   fx.dataset.kind=k
-  fx.innerHTML=k==='pet'?'<strong>♥</strong>':icon(k)
+  fx.innerHTML='<strong>♥</strong>'
   if(fx.animate&&!hooks.calm?.()&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
-   fx.animate(k==='pet'?[{transform:'translateY(0) scale(.4)'},{transform:'translateY(-54px) scale(1.15)'},{transform:'translateY(-79px)',opacity:0}]:[{transform:'translateY(130px) scale(1.1)'},{transform:'translateY(0) scale(.9)'},{transform:'scale(.05)',opacity:0}],{duration:820})
+   fx.animate([{transform:'translateY(0) scale(.4)'},{transform:'translateY(-54px) scale(1.15)'},{transform:'translateY(-79px)',opacity:0}],{duration:820})
   const token=motion;setTimeout(()=>{if(token===motion)fx.innerHTML=''},820)
  }
  async function act(k){
-  if(busy||!d.open)return
+  if(busy||!d.open||eating())return
   if(gesture.resting(performance.now())&&k!=='toggle'){note.textContent='ちょっと休憩中…';return}
   const {book:b,id}=hooks.current(),old=b.care[id]
   if(k==='pet'&&!old.pet){react(k);note.textContent=id==='pup'?'きゅう〜♪':'にこにこ、すりすり…';return}
@@ -66,7 +69,7 @@ export function installCare(home,hooks){
    draw()
    if(k==='toggle'){note.textContent=n.care.enabled?'追加効果を使うよ':'いつもの性能で滑るよ';return}
    react(k)
-   const line=k==='pet'?'すりすり…':k===favorite(id)?'大好き！':id==='pup'?'もぐもぐ…♪':'おいしい〜！'
+   const line=k==='pet'?'すりすり…':({feed:'もぐ、もぐ、もぐ♪',fish:'ぱくっ、ごっくん！',snack:'あま〜い！'})[k]+(k===favorite(id)?' ♥':'')
    note.textContent=line+'　♥ +'+(p.heart-old.heart)+(level(p)>level(old)?'　Lv UP！':'　EXP +'+(p.xp-old.xp))
   }catch{note.textContent='保存できませんでした。冒険の書を確認してね'}
   finally{busy=false}
@@ -82,7 +85,7 @@ export function installCare(home,hooks){
   if(el.dataset.act)act(el.dataset.act)
  })
  function respond(k){
-  if(!k||busy||!d.open)return
+  if(!k||busy||!d.open||eating())return
   if(k==='pet'){act(k);return}
   motion={k,time:performance.now()};fx.innerHTML=''
   const smile=hooks.current().id==='smile'
@@ -93,7 +96,7 @@ export function installCare(home,hooks){
   setTimeout(()=>{if(d.open&&token===motion){motion=null;note.textContent='もう平気。やさしくなでてね'}},2800)
  }
  pet.onpointerdown=e=>{
-  if(busy||!gesture.down(e.pointerId,e.clientX,e.clientY,performance.now()))return
+  if(busy||eating()||!gesture.down(e.pointerId,e.clientX,e.clientY,performance.now()))return
   pet.setPointerCapture(e.pointerId)
  }
  pet.onpointermove=e=>respond(gesture.move(e.pointerId,e.clientX,e.clientY,performance.now()))
@@ -108,9 +111,10 @@ export function animateCare(view,motion,calm,now){
  const dist=cam.position.length()
  cam.translateY(-.043*dist)
  if(aspect>.54)cam.translateZ(dist*(Math.min(aspect,1)/.54-1))
- if(!motion||calm)return
+ if(!motion)return
  const t=(now-motion.time)/1000
- if(t<0||t>1.45)return
+ if(Object.hasOwn(food,motion.k))return eat(view,motion.k,t,calm)
+ if(calm||t<0||t>1.45)return
  if(motion.k==='poke'||motion.k==='shake')return protest(view,t,motion.k==='shake')
  const k=motion.k==='pet',s=Math.sin(Math.PI*t/1.45)**2
  const get=n=>view.scene.getObjectByName(n)

@@ -1,4 +1,6 @@
 import {upgradeText} from './ui/upgrade-view.mjs';
+import {roll,withTreat} from './engine/treat.mjs'
+import {marker} from './look/treat.mjs'
 import {installCare,animateCare} from './ui/care.mjs'
 import {tune,level} from './engine/raise.mjs'
 // 潮風坂 v5（北の雪旅：横浜・函館・札幌＋冒険の書3枠）統合試作版 (?shiokaze=5)
@@ -528,6 +530,8 @@ async function initShiokazeV5() {
 
   // ===== 単一走行シーン＋単一ホームポートレートシーン =====
   const runScene = new THREE.Scene();
+  const treatMarker = marker(runScene);
+  let drop = null;
   const runCamera = new THREE.PerspectiveCamera(58, 390 / 844, 0.18, 420);
   let art = null;
   let artStageId = 0;
@@ -1178,6 +1182,7 @@ async function initShiokazeV5() {
   // ===== 画面遷移（ホーム / Aim / 走行 / 衝突 / リザルト） =====
   function enterHome() {
     mode = 'home'; pauseActive = false;
+    drop=null;treatMarker.hide();
     soundMixer?.stop();
     ride = null; sim = null; lastView = null; pendingRetryCtx = null;
     pullPointerId = null; steerPointerId = null; currentSteer = 0;
@@ -1206,6 +1211,7 @@ async function initShiokazeV5() {
       if (!ok) return;
     }
     mode = 'aim'; pauseActive = false;
+    drop=null;treatMarker.hide();
     soundMixer?.stop();
     ride = null; sim = null; lastView = null; pendingRetryCtx = null;
     steerPointerId = null; currentSteer = 0;
@@ -1251,7 +1257,13 @@ async function initShiokazeV5() {
     ride = c.start(upgrades, power, aim);
     if(recordRun && activeBook && !customUpgrades && !physicsDriver)tune(activeBook,partner,ride,power);
     ride._recordRun = recordRun;
-    sim = smoothClock(ride, physicsDriver || c, onRideEvent);
+    drop = !IS_QA && recordRun && !customUpgrades && !physicsDriver && activeBook?.care?.snacks<99 ? roll(currentStageId) : null;
+    treatMarker.hide();
+    const courseWithTreat=withTreat(physicsDriver || c,drop,()=>{
+      showToast('おやつを拾ったよ！',1.4);
+      playUiTone(990,.09);playUiTone(1320,.1,.07);
+    });
+    sim = smoothClock(ride, courseWithTreat, onRideEvent);
     lastView = ride;
     art.reset();
     art.signal('launch');
@@ -1761,6 +1773,7 @@ async function initShiokazeV5() {
       lastView = v;
 
       const c = getCourse(currentStageId);
+      treatMarker.update(drop,ride,c,isCalm());
       const stretch = releasePull * Math.max(0, 1 - v.d / 2.6) ** 2;
       rider.update(v, { pull: stretch, time: v.seconds, impact: landImpact });
       if (stretch > 0) {

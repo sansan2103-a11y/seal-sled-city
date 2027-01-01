@@ -1,6 +1,7 @@
+import {earnedTreat} from './treat.mjs'
 // All state belongs to a single adventure book. No wall clock or daily penalties.
 const buddy=()=>({xp:0,heart:0,pet:true,meal:true})
-export const fresh=()=>({pup:buddy(),smile:buddy(),snacks:2,runs:0,slingshot:0,sled:0,rocket:0,enabled:true})
+export const fresh=()=>({pup:buddy(),smile:buddy(),snacks:0,runs:0,slingshot:0,sled:0,rocket:0,enabled:true})
 const exact=(v,t)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===Object.keys(t).length&&Object.keys(t).every(k=>Object.hasOwn(v,k))
 const nat=n=>Number.isSafeInteger(n)&&n>=0
 const good=p=>exact(p,buddy())&&nat(p.xp)&&nat(p.heart)&&typeof p.pet==='boolean'&&typeof p.meal==='boolean'
@@ -58,7 +59,7 @@ export function afterRun(b,r){
  c.sled+=Math.floor(r.d)
  if(r.d>=300&&r.power>=.90)c.slingshot++
  if(r.d>=300&&r.fuel===false)c.rocket++
- if(c.runs%3===0||r.status==='goal')c.snacks=Math.min(99,c.snacks+1)
+ if(earnedTreat(r))c.snacks=Math.min(99,c.snacks+1)
  return c
 }
 export function boost(b,id){
