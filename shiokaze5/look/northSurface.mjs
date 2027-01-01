@@ -1,0 +1,159 @@
+// Textures are generated once. Local metre coordinates: +x right, -z downhill.
+
+const clamp=t=>Math.min(1,Math.max(0,t))
+export function rng(n){return ()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296)}
+function texture(T,bytes,w,h,tile=false){
+ const t=new T.DataTexture(bytes,w,h)
+ if(tile)t.wrapS=t.wrapT=T.RepeatWrapping
+ t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter
+ t.generateMipmaps=true;t.needsUpdate=true
+ return t
+}
+function frost(T,n){
+ const rand=rng(41),a=new Uint8Array(n*n*4),noise=new Float32Array(n*n)
+ for(let f=4,amp=.54;f<=n;f*=2,amp*=.65){
+  const vals=Float32Array.from({length:f*f},()=>rand()-.5)
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+   const x=j*f/n,y=i*f/n,u=x|0,v=y|0,s=(u+1)%f,t=(v+1)%f
+   let p=x-u,q=y-v;p=p*p*(3-2*p);q=q*q*(3-2*q)
+   noise[i*n+j]+=amp*((vals[v*f+u]*(1-p)+vals[v*f+s]*p)*(1-q)+(vals[t*f+u]*(1-p)+vals[t*f+s]*p)*q)
+  }
+ }
+ const count=6,sites=Array.from({length:count**2},()=>[rand()*.9,rand()*.9])
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+  const k=i*n+j,N=noise[k],x=j*count/n+.22*N,y=i*count/n+.14*noise[(k+139)%noise.length]
+  let d=9,b=9
+  for(let cy=Math.floor(y)-1;cy<=Math.floor(y)+1;cy++)for(let cx=Math.floor(x)-1;cx<=Math.floor(x)+1;cx++){
+   const h=sites[((cy+count)%count)*count+(cx+count)%count]
+   const z=(cx+h[0]-x)**2+(cy+h[1]-y)**2
+   if(z<d){b=d;d=z}else if(z<b)b=z
+  }
+  a[4*k]=255*clamp(.5+N*1.65);a[4*k+1]=rand()*255
+  a[4*k+2]=255*clamp(1-(Math.sqrt(b)-Math.sqrt(d))*66)
+  a[4*k+3]=rand()>.985?255:0
+ }
+ return texture(T,a,n,n,true)
+}
+function atlas(T,res,{patches,obstacles,goal}){
+ const w=104*res,h=(goal+56)*res,a=new Uint8Array(w*h*4)
+ function stamp(x,d,rx,rd,ch,strength=1,slant=0){
+  for(let i=Math.max(0,Math.floor((d+20-rd)*res));i<Math.min(h,(d+20+rd)*res);i++){
+   const dz=((i+.5)/res-20-d)/rd,c=x+dz*slant
+   for(let j=Math.max(0,Math.floor((c+52-rx)*res));j<Math.min(w,(c+52+rx)*res);j++){
+    const dx=((j+.5)/res-52-c)/rx,l=1-Math.sqrt(dx*dx+dz*dz),k=4*(i*w+j)+ch
+    a[k]=Math.max(a[k],255*strength*clamp(ch===3?l*2.7:l*Math.min(rx,rd)*1.7+.5))
+   }
+  }
+ }
+ for(const [ch,type] of ['ice','deep','slush'].entries())for(const p of patches[type])stamp(...p,ch)
+ for(const {x,d,type,w,l,h} of obstacles){
+  const rad=type==='pine'?1.92:w
+  stamp(x,d,rad*1.48,l*1.58+.6,3,.71)
+  stamp(x+h*.37,d-h*.21,rad*1.5,l+h*.36,3,.63,-.65*h)
+ }
+
+ return texture(T,a,w,h)
+}
+const vert=`
+varying vec3 P,N;
+void main(){P=position;N=normal;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}
+`
+const frag=`
+varying vec3 P,N;
+uniform sampler2D atlas,grain;
+uniform vec3 sled;
+uniform vec3 haze;
+uniform float farFog,lengthM,night;
+void main(){
+ vec2 p=vec2(P.x,-P.z);
+ float dst=distance(P,cameraPosition);
+ vec4 a=texture2D(grain,p/16.);
+ vec4 b=texture2D(grain,(p+4.2)/3.8);
+ vec4 c=texture2D(grain,p/32.+.41);
+ vec2 uv=(p+vec2(52.,20.)+.34*(a.rr-.5)+.07*(b.rr-.5))/vec2(104.,lengthM);
+ vec4 m=texture2D(atlas,uv);
+ float ice=smoothstep(.06,.94,m.r);
+ float deep=smoothstep(.05,.95,m.g);
+ float speck=(b.g-.5)*.16;
+ float banks=clamp((.7*c.r+.3*a.r),0.,1.);
+ vec3 V=normalize(cameraPosition-P);
+ vec3 L=normalize(vec3(-.72,.95,-.46));
+ vec3 n=normalize(N+vec3(a.r-.5,0.,c.r-.5)*(.1+deep*.3)+vec3(b.g-.5,0.,b.r-.5)*.062);
+ float diffuse=dot(n,L);
+ vec3 lo=vec3(.46,.69,.94), hi=vec3(1.,.982,.947);
+ vec3 snow=mix(lo,hi,clamp(.46+(diffuse-.58)*1.15+.49*(banks-.5),0.,1.));
+ snow+=.08*(a.r-.5)+.055*(b.r-.5)+speck;
+ snow=mix(snow,vec3(.36,.46,.73)+.22*banks+.13*(a.r-.5)+speck,deep);
+ vec3 R=reflect(-V,n);
+ float fres=pow(1.-clamp(dot(n,V),0.,1.),3.);
+ float gloss=pow(max(0.,dot(R,normalize(vec3(-.19,.44,-1.)))),78.);
+ float line=a.b*smoothstep(.26,.64,c.r);
+ vec3 blue=mix(vec3(.006,.15,.45),vec3(.11,.73,.98),banks*.77+.21*a.r);
+ blue=mix(blue,vec3(.72,.97,1.),.46*fres+.08*max(0.,R.y));
+ blue+=vec3(.38,.34,.28)*(line+.25*c.b+.16*b.r)+.55*gloss;
+ blue+=.42*(1.-ice);
+ vec3 col=mix(snow,blue,ice);
+ col=mix(col,vec3(.17,.31,.44)+.19*a.r+.14*b.r,m.b);
+ float edge=smoothstep(41.3,42.7,abs(p.x));col=mix(col,vec3(.39,.62,.83),edge*.68);
+ vec2 dp=p-sled.xy;
+ float contact=exp(-dot(dp*vec2(.81,.68),dp*vec2(.81,.68))*1.26);
+ float shadowLobe=exp(-dot(dp-vec2(.68,-.45),dp-vec2(.68,-.45))*.65);
+ float sh=max(.7*m.a,(.66*contact+.36*shadowLobe)/(1.+.65*sled.z));
+ col*=mix(vec3(1.),vec3(.17,.36,.60),min(sh,1.));
+ float spark=smoothstep(.45,.97,a.a)*smoothstep(.22,.65,b.r)*(1.-smoothstep(7.,19.,dst));
+ col+=spark*(1.-sh)*.92;
+ col*=mix(vec3(.91,.78,.87),vec3(.37,.57,.86),night);
+ col+=mix(vec3(.21,.074,.016),vec3(.024,.043,.16),night)*(1.-min(sh,1.))*(.5+.5*banks);
+ col=mix(col,haze,smoothstep(38.,farFog,dst)*.96);
+ gl_FragColor=vec4(col,1.);
+ #include <colorspace_fragment>
+}`
+export function groundArt(T,lite,course,fog){
+ const {ground,goal}=course
+ const grain=frost(T,lite?256:512),mask=atlas(T,lite?2:Math.min(4,Math.floor(4096/(goal+56))),course)
+ const uniforms={lengthM:{value:goal+56},night:{value:course.theme==="night"?1:0},atlas:{value:mask},grain:{value:grain},sled:{value:new T.Vector3()},haze:{value:new T.Color(fog)},farFog:{value:lite?255:302}}
+ const material=new T.ShaderMaterial({uniforms,vertexShader:vert,fragmentShader:frag})
+ const group=new T.Group()
+ for(let d=-20;d<(goal+36);d+=48){
+  const len=Math.min(48,(goal+36)-d),g=new T.PlaneGeometry(104,len,104,len)
+  const v=g.attributes.position
+  for(let i=0;i<v.count;i++){
+   const x=v.getX(i),z=d+len/2+v.getY(i)
+   v.setXYZ(i,x,ground(z,Math.max(-42,Math.min(x,42))),-z)
+  }
+  g.computeVertexNormals()
+  const normal=g.attributes.normal,vec=new T.Vector3()
+  for(let i=0;i<v.count;i++){
+   const x=v.getX(i),z=-v.getZ(i)
+   if(z===d||z===d+len){
+    vec.set(ground(z,x-.5)-ground(z,x+.5),1,ground(z+.5,x)-ground(z-.5,x)).normalize()
+    normal.setXYZ(i,vec.x,vec.y,vec.z)
+   }
+  }
+  const o=new T.Mesh(g,material);o.userData.mid=d+len/2;group.add(o)
+ }
+ return {group,update(v,pos){const d=pos?-pos.z:v.d,x=pos?pos.x:v.x
+    uniforms.sled.value.set(x,d,Math.max(0,v.y-ground(v.d,v.x)))
+    for(const o of group.children)o.visible=o.userData.mid>d-50&&o.userData.mid<d+uniforms.farFog.value+35
+ },dispose(){mask.dispose();grain.dispose()}}
+}
+export function sky(T,night){
+ const sky=new T.Mesh(new T.SphereGeometry(360,36,20),new T.ShaderMaterial({
+ side:T.BackSide,depthWrite:false,
+ vertexShader:`varying vec3 D;void main(){D=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec3 D;
+ void main(){
+ vec3 d=normalize(D);
+ float t=pow(clamp(d.y*1.95+.14,0.,1.),.62);
+ vec3 c=${night?'mix(vec3(.23,.35,.73),vec3(.006,.009,.064),t)':'mix(vec3(1.,.51,.32),mix(vec3(.47,.24,.48),vec3(.071,.082,.29),smoothstep(.43,1.,t)),smoothstep(.23,.78,t))'};
+ vec2 cell=floor(d.xy*290.);
+ float star=fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.5453);
+ c+=vec3(.46,.67,1.)*step(.995,star)*t*(1.-smoothstep(.08,.37,length(fract(d.xy*290.)-.5)));
+ float glow=max(0.,dot(d,normalize(vec3(-.108,.158,-1.))));
+ c+=${night?"vec3(.54,.86,1.)":"vec3(1.,.72,.42)"}*(.46*pow(glow,47.)+.53*pow(glow,560.)+smoothstep(.9993,.99945,glow));
+ gl_FragColor=vec4(c,1.);
+ #include <colorspace_fragment>
+ }`}))
+ sky.renderOrder=-20;sky.frustumCulled=false
+ return sky
+}

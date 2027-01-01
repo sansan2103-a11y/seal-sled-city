@@ -1,0 +1,64 @@
+import {clip,ellipse,terrain} from '../core/map.mjs'
+// [half-width, half-length, height] in metres. Gimmicks use the same shape in QA and play.
+export const solids={house:[4.4,4.8,6.7],pine:[.84,.85,6.2],crate:[1.9,1.12,1.98],bank:[2.4,1.46,.95],wall:[3,3,5.8]}
+export const fleet={tram:[8,1.48,3.48,'市電'],plow:[4,1.65,3,'除雪車'],cab:[2.6,1.13,1.95,'タクシー']}
+const smooth=t=>t*t*(3-2*t)
+const fade=(v,core,width)=>smooth(clip((width-Math.abs(v))/(width-core),0,1))
+export function course(data){
+ const {profile,goal:GOAL,patches,drifts}=data,EDGE=42
+ function grade(d){
+  for(let i=1;i<profile.length;i++)if(d<=profile[i][0]){
+   const [a,h]=profile[i-1],[b,j]=profile[i]
+   return h+(j-h)*smooth(clip((d-a)/(b-a),0,1))
+  }
+  return profile.at(-1)[1]
+ }
+ const tunnels=data.tunnels.map(([d,x,width,len,depth])=>({d,x,width,len,depth,deck:grade(d)}))
+ function ground(d,x=0){
+  let y=grade(d)
+  for(const p of drifts)if(Math.abs(d-p[1])<p[3])y+=p[4]*Math.max(0,1-ellipse(x,d,p))**2
+  for(const t of tunnels)if(Math.abs(d-t.d)<t.len)
+   y-=t.depth*fade(d-t.d,7,t.len)*fade(x-t.x,t.width/2-5,t.width/2)
+  return y
+ }
+ const surfaces=['slush','deep','ice']
+ function surface(x,d){
+  for(const k of surfaces)for(const p of patches[k])if(Math.abs(p[1]-d)<p[3]&&ellipse(x,d,p)<1)return k
+  return 'snow'
+ }
+ const obstacles=[]
+ for(const [type,list] of Object.entries(data.props)){
+  const [w,l,h]=solids[type]
+  for(const [x,d] of list)obstacles.push({type,d,x,w,l,h})
+ }
+ for(const t of tunnels)for(const side of [-1,1])obstacles.push({type:'pier',d:t.d,x:t.x+side*(t.width/2-1.6),w:1,l:3.5,h:7})
+ obstacles.sort((a,b)=>a.d-b.d)
+ const features=[]
+ for(const [kind,list,width] of [['bell',data.bells,2.95],['fish',data.fish,3.1],['jump',data.jumps,4]])
+  for(const [d,x,w=width,kick=0] of list)features.push({d,x,w,kind,kick})
+ features.sort((a,b)=>a.d-b.d)
+ const traffic=data.traffic.map(([type,d,speed,phase,period])=>{
+  const [w,l,h,label]=fleet[type]
+  return {type,d,speed,phase,period,w,l,h,label,base:grade(d),tunnel:tunnels.find(t=>t.d===d)}
+ }).sort((a,b)=>a.d-b.d)
+ return {...data,GOAL,EDGE,ground,grade,terrain,surface,features,obstacles,traffic,tunnels}
+}
+// Signed horizontal separation to nearest periodic vehicle, including when travelling left.
+export function deltaX(a,x,tick){
+ const dx=x-a.phase-a.speed*tick/120
+ return dx-a.period*Math.round(dx/a.period)
+}
+export function contact(a,x,y,tick){
+ const t=a.tunnel
+ if(t&&Math.abs(x-t.x)<t.width/2){
+  if(y+2.25<=a.base-.5)return 'under'
+  if(y<a.base)return 'pier'
+ }
+ if(Math.abs(deltaX(a,x,tick))<=a.w+.73)return y>a.base+a.h?'over':a.type
+ return 'gap'
+}
+export function advice(c,r){
+ const a=c.traffic[r.nextTraffic]
+ if(!a||a.d-r.d>Math.min(124,Math.max(65,r.v*3.5)))return ''
+ return a.label+' '+(a.speed>0?'→':'←')+'  '+Math.max(0,Math.round(a.d-r.d))+' m'+(a.tunnel?'　地下道 '+(a.tunnel.x<0?'左':'右'):'')
+}

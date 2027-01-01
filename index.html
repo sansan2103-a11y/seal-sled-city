@@ -196,6 +196,13 @@
     </div>
   </div>
 
-  <script type="module" src="game.js"></script>
+  <script type="module">
+    const params = new URLSearchParams(location.search);
+    if (params.get('shiokaze') === '5') {
+      import('./shiokaze5/main.mjs');
+    } else {
+      import('./game.js');
+    }
+  </script>
 </body>
 </html>

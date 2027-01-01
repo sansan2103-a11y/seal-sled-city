@@ -1,0 +1,80 @@
+import {catalog} from '../stages/index.mjs'
+import {features} from '../core/map.mjs'
+import {cost,newRecord} from '../core/rewards.mjs'
+import {finish,unlocked,blank} from './progress.mjs'
+export {unlocked,cost}
+export const cities=[{id:1,title:'横浜',name:'潮風坂',goal:800,bells:features.filter(f=>f.kind==='bell'),fish:features.filter(f=>f.kind==='fish')},...catalog]
+export const equipment={slingshot:'パチンコ',sled:'ソリ',rocket:'ロケット',income:'コイン'}
+const fail=msg=>{throw Error(msg)}
+const natural=x=>Number.isSafeInteger(x)&&x>=0
+function key(slot){
+ if(![1,2,3].includes(slot))fail('冒険の書を選び直してください。')
+ return 'seal_sled_city_north5_book_'+slot
+}
+const token=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)
+function only(obj,keys){
+ return obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===keys.length&&keys.every(k=>Object.hasOwn(obj,k))
+}
+export function check(b){
+ const bad=()=>fail('このデータの形式を確認できません。上書きは行いません。')
+ if(!only(b,['version','name','generation','revision','updated','last','coins','diamonds','upgrades','records'])||b.version!==1||
+  typeof b.name!=='string'||!b.name.trim()||b.name.length>32||typeof b.generation!=='string'||!b.generation||
+  ![b.revision,b.updated,b.coins,b.diamonds].every(natural)||b.updated>8640000000000000||
+  !only(b.upgrades,Object.keys(equipment))||Object.values(b.upgrades).some(n=>!natural(n)||n<1||n>50)||
+  !only(b.records,cities.map(c=>c.id))||!cities.some(c=>c.id===b.last))bad()
+ for(const c of cities){
+  const r=b.records[c.id]
+  if(!only(r,Object.keys(blank()))||!Object.values(r).every(natural)||r.best>c.goal||r.bestBells>c.bells.length||
+   Boolean(r.finishes)!==Boolean(r.bestTicks)||Boolean(r.finishes)!==(r.best===c.goal)||
+   (!unlocked(c.id,b.records)&&Object.values(r).some(n=>n)))bad()
+ }
+ if(!unlocked(b.last,b.records))bad()
+ return b
+}
+export function makeBook(name){
+ return check({version:1,name:name.trim(),generation:token(),revision:0,updated:Date.now(),last:1,coins:0,diamonds:0,upgrades:newRecord().upgrades,records:Object.fromEntries(cities.map(c=>[c.id,blank()]))})
+}
+export function readBook(slot,storage=globalThis.localStorage){
+ const s=storage.getItem(key(slot))
+ return s===null?null:check(JSON.parse(s))
+}
+export function changeBook(slot,expected,op,storage=globalThis.localStorage){
+ const k=key(slot)
+ function commit(){
+  const b=readBook(slot,storage)
+  if((b?.generation??null)!==(expected?.generation??null)||(b?.revision??null)!==(expected?.revision??null))fail('ほかの画面でデータが変わりました。冒険の書から開き直してください。')
+  let n
+  if(!b){
+   if(op.type==='create')n=makeBook(op.name)
+   else if(op.type==='restore')n={...check(op.data),revision:0,generation:token(),updated:Date.now()}
+   else fail('空き枠です。')
+  }else{
+   n={...b,updated:Date.now(),revision:b.revision+1}
+   switch(op.type){
+    case 'erase':
+     if(op.typed!==b.name)fail('名前が一致しません。')
+     storage.removeItem(k)
+     return null
+    case 'buy':{
+     const lv=b.upgrades[op.item],wallet=op.item==='rocket'?'diamonds':'coins',price=cost(op.item,lv)
+     if(b[wallet]<price)fail('強化できません。')
+     n.upgrades={...b.upgrades,[op.item]:lv+1};n[wallet]-=price;break
+    }
+    case 'finish':{
+     const c=cities.find(t=>t.id===op.ride.stageId)
+     if(!c||op.demo)fail('保存対象外です。')
+     const result=finish(c,op.ride,b.records)
+     n.records=result.records;n.coins+=result.payout.coins;n.diamonds+=result.payout.diamonds
+     n.last=result.first&&cities.some(t=>t.id===c.id+1)?c.id+1:c.id
+     break
+    }
+    default:fail('この操作はできません。')
+   }
+  }
+  storage.setItem(k,JSON.stringify(check(n)))
+  return n
+ }
+ // Use Web Locks only on real browser storage; in-memory QA storage stays fully isolated.
+ const useLock=storage===globalThis.localStorage&&globalThis.navigator?.locks?.request
+ return useLock?globalThis.navigator.locks.request(k,async()=>commit()):Promise.resolve().then(commit)
+}
