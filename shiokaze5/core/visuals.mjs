@@ -1,7 +1,7 @@
 // Inject the same Three.js instance and matching GLTFLoader as the app.
 // Each returned instance owns its assets. Keep it between runs; dispose on replacement.
 import {ground,pace,rail} from './ride.mjs?v=23'
-import {MASTER_TIERS,masterSpec,buildSled,buildRocket,buildSling} from '../look/mastergear.mjs?v=20'
+import {MASTER_TIERS,masterSpec,buildSled,buildRocket,buildSling} from '../look/mastergear.mjs?v=24'
 const url=n=>new URL('../models/'+n+'.glb',import.meta.url).href
 const limit=(x,lo,hi)=>Math.max(lo,Math.min(hi,x))
 export function disposeModel(root) {
@@ -40,6 +40,13 @@ export async function loadRider(THREE,loader,{tier=1,rocket=1,bare=false,groundA
     }else{
       o.position.x=sign*[0,.97,.999,1.15,.975,1.01,1.035,1.107,1.071,1.398,1.309,1.16,1.08,1.074,1.129,1.114,1.183,1.093,1.097,1.215,1.127][t]
       o.position.y=rk>10?.446:t===9?.39:.395
+      // Keep the new fan intakes clear of the wing and its nacelle.
+      if(t===11||t===17){
+        o.position.z+=t===11?.46:.61
+        if(rk>10)o.position.y=.418
+      }
+      if(t===19)o.position.y=.556
+      if(t===20)o.position.x=sign*1.21
     }
     // Coaxial twin barrels have two actual emitters on each side.
   }
@@ -51,7 +58,7 @@ export async function loadRider(THREE,loader,{tier=1,rocket=1,bare=false,groundA
     const single=nozzles.find(n=>n.position.x===0)
     if(span){
       const bar=new THREE.Mesh(geo,bracket)
-      bar.position.set(0,.336,.237);bar.scale.set(2*span.position.x,.107,.237)
+      bar.position.set(0,t===19?.395:.336,t===17?.64:t===11?.51:.237);bar.scale.set(2*span.position.x,.107,.237)
       jets.add(bar)
     }
     if(single){
@@ -113,9 +120,9 @@ export function makeTrain(THREE){
   return {node:root,update,dispose:()=>disposeModel(root)}
 }
 
-export const rocketNames=['水ロケット','しましま花火','赤い消火器','エアタンク','単発ロケット','ターボファン','ツインターボ','蒸気ボイラー','トリプルジェット','レトロ宇宙船',...MASTER_TIERS.map(m=>m.name+'噴射')]
-export const slingNames=['小枝パチンコ','革巻き木製','青竹和風','赤鉄パイプ','バネ強化木工','ミントスポーツ','消防レッド油圧','からくり歯車','蒸気ボイラー','サーカス星飾り',...MASTER_TIERS.map(m=>m.name+'発射台')]
-export const sledMasterNames=MASTER_TIERS.map(m=>m.name+'号')
+export const rocketNames=['水ロケット','しましま花火','赤い消火器','エアタンク','単発ロケット','ターボファン','ツインターボ','蒸気ボイラー','トリプルジェット','レトロ宇宙船',...MASTER_TIERS.map(m=>m.rocket)]
+export const slingNames=['小枝パチンコ','革巻き木製','青竹和風','赤鉄パイプ','バネ強化木工','ミントスポーツ','消防レッド油圧','からくり歯車','蒸気ボイラー','サーカス星飾り',...MASTER_TIERS.map(m=>m.slingshot)]
+export const sledMasterNames=MASTER_TIERS.map(m=>m.sled)
 export const tierFor=level=>limit(Math.ceil(Math.max(1,level)/5),1,20)
 export async function loadSling(T,loader,tier=1){
  const tierId=limit(Math.floor(tier),1,20)

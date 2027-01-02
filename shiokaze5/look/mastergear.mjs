@@ -1,77 +1,21 @@
-// Lv.51〜100 • 独立した30機種。色はシリーズで共通。座標はメートル、進行方向は−Z。
-export const MASTER_TIERS = Object.freeze([
-  // Tier 11 (Lv.51+)
-  {
-    tier: 11, name: 'クロックワーク',
-    primary: 0xd49b38, accent: 0x5c3a21, glow: 0xffd15c, metal: .55, rough: .32,
-    flame: [0xd48018, 0xffd15c, 0xfff8d6],
-    css: 'linear-gradient(135deg,#fff3cc,#d49b38)', badge: '⚙11', motif: 'gear'
-  },
-  // Tier 12 (Lv.56+)
-  {
-    tier: 12, name: 'クリスタルプリズム',
-    primary: 0x7ce6ff, accent: 0x3b66d4, glow: 0x56f5ee, metal: .42, rough: .18,
-    flame: [0x2b6bff, 0x56f5ee, 0xe8ffff],
-    css: 'linear-gradient(135deg,#e0fcff,#53b8f5)', badge: '💎12', motif: 'crystal'
-  },
-  // Tier 13 (Lv.61+)
-  {
-    tier: 13, name: '紅蓮シノビ',
-    primary: 0x261a24, accent: 0xd92e2e, glow: 0xffa630, metal: .48, rough: .34,
-    flame: [0xb80f24, 0xff4526, 0xffe4b8],
-    css: 'linear-gradient(135deg,#ff9a8b,#8a1c28)', badge: '⚔13', motif: 'ninja'
-  },
-  // Tier 14 (Lv.66+)
-  {
-    tier: 14, name: '深海アビス',
-    primary: 0x123e68, accent: 0x1ac4cf, glow: 0x4df5f0, metal: .38, rough: .26,
-    flame: [0x0062d6, 0x2df5f0, 0xe6ffff],
-    css: 'linear-gradient(135deg,#7ef7f2,#104272)', badge: '🌊14', motif: 'abyss'
-  },
-  // Tier 15 (Lv.71+)
-  {
-    tier: 15, name: '天空セラフィム',
-    primary: 0xfff4de, accent: 0xffc83d, glow: 0xffe96e, metal: .45, rough: .24,
-    flame: [0xf59f00, 0xffe96e, 0xffffff],
-    css: 'linear-gradient(135deg,#fffbe6,#f5b935)', badge: '🪽15', motif: 'wings'
-  },
-  // Tier 16 (Lv.76+)
-  {
-    tier: 16, name: '桜吹雪・雅',
-    primary: 0xffb3cd, accent: 0xd9487b, glow: 0xffd6e6, metal: .32, rough: .28,
-    flame: [0xd9387b, 0xff8fbd, 0xfff0f7],
-    css: 'linear-gradient(135deg,#ffe6f0,#f26d9b)', badge: '🌸16', motif: 'sakura'
-  },
-  // Tier 17 (Lv.81+)
-  {
-    tier: 17, name: 'オーロラノヴァ',
-    primary: 0x26c4a0, accent: 0x7a4be8, glow: 0x6dffde, metal: .52, rough: .22,
-    flame: [0x7a3ee8, 0x4dffda, 0xf0fffc],
-    css: 'linear-gradient(135deg,#6dffde,#7a4be8)', badge: '✨17', motif: 'halo'
-  },
-  // Tier 18 (Lv.86+)
-  {
-    tier: 18, name: 'メテオブレイズ',
-    primary: 0x29202a, accent: 0xff5722, glow: 0xffb830, metal: .58, rough: .3,
-    flame: [0xc92a1d, 0xff8811, 0xfff4c2],
-    css: 'linear-gradient(135deg,#ffb830,#c62828)', badge: '☄18', motif: 'delta'
-  },
-  // Tier 19 (Lv.91+)
-  {
-    tier: 19, name: 'ギャラクシー',
-    primary: 0x22265c, accent: 0x9b66f5, glow: 0xffe066, metal: .56, rough: .22,
-    flame: [0x6438e0, 0xd47eff, 0xfff5b8],
-    css: 'linear-gradient(135deg,#9b66f5,#1c2159)', badge: '🌌19', motif: 'orbit'
-  },
-  // Tier 20 (Lv.96〜100)
-  {
-    tier: 20, name: 'ロイヤルエンペラー',
-    primary: 0xfffaf0, accent: 0xffc82e, glow: 0x66f8ff, metal: .65, rough: .18,
-    flame: [0x3ee8ff, 0xffd43b, 0xffffff],
-    css: 'linear-gradient(135deg,#fff9db,#ffd43b,#56f0e8)', badge: '👑20', motif: 'crown'
-  }
-])
-
+// A new vehicle every five levels. Visible trim has no effect on the physics.
+const fleet=[
+ ['郵便飛行機','管制塔','空冷プロペラ',0xffb82c,0xa8342b,0x344659],
+ ['水上バス','港の係船柱','船外モーター',0x208e9c,0xfaf0d7,0xc6422c],
+ ['寝台特急','踏切信号機','電動ファン',0x28508c,0xf6e8bc,0xb33627],
+ ['救助艇','救命ポール','救助用ブースター',0xd84431,0xfff4d6,0x203e53],
+ ['葉巻レーサー','ピットジャッキ','直列エンジン',0x23735b,0xf9e8ba,0x85432c],
+ ['南極観測車','雪上クレーン','暖機ボイラー',0xf17a24,0x354857,0x17678d],
+ ['銀色の旅客機','搭乗タラップ','双発タービン',0xb3c7d2,0x24639d,0xb23423],
+ ['しんかい艇','潜望鏡','深海スクリュー',0xf2be33,0x21546d,0x37465c],
+ ['スペースシャトル','整備用やぐら','補助ロケット',0xf8f5ed,0x293444,0xbb5425],
+ ['空飛ぶ円盤','通信アンテナ','円盤エンジン',0x92c5c9,0xb3392c,0x324e6c]
+]
+export const MASTER_TIERS=Object.freeze(fleet.map(([sled,slingshot,rocket,primary,accent,glow],i)=>({
+ tier:i+11,name:sled,sled,slingshot,rocket,primary,accent,glow,metal:.12,rough:.48,
+ badge:String(i+11),css:'linear-gradient(160deg,#fffdf5,#dcebf0)',
+ flame:[[0xe66427,0xffaf42,0xfff3ce],[0x367acf,0x72d4ef,0xedfcff],[0xee8c33,0xffce71,0xffffeb]][i%3]
+})))
 export function masterSpec(tier) {
   const t = Math.floor(Number(tier) || 1)
   return t >= 11 && t <= 20 ? MASTER_TIERS[t - 11] : null
@@ -87,7 +31,7 @@ const brass=0xffbf42, sun=0xffefae, ice=0xe2f9ff, white=0xfffaf0, ink=0x162046, 
 function bench(T,tier){
  const spec=masterSpec(tier)??{primary:white,accent:ink,glow:sun}
  const P=spec.primary,A=spec.accent,L=spec.glow
- const m=new T.MeshStandardMaterial({vertexColors:true,metalness:.17,roughness:.32})
+ const m=new T.MeshStandardMaterial({vertexColors:true,metalness:tier>10?.12:.17,roughness:tier>10?.48:.32})
  const cube=new T.BoxGeometry(),sphere=new T.SphereGeometry(.5,11,7),gem=new T.OctahedronGeometry(.5)
  const tubes=new Map(),hues=new Map(),rings=new Map()
  const o=new T.Object3D(),n=new T.Matrix3(),point=new T.Vector3(),up=new T.Vector3(0,1,0)
@@ -97,7 +41,7 @@ function bench(T,tier){
   if(q)o.quaternion.copy(q)
   else o.rotation.set(rx,ry,rz,'YXZ')
   o.updateMatrix();n.getNormalMatrix(o.matrix)
-  if(!hues.has(color))hues.set(color,new T.Color(color).multiplyScalar(color===L?1.4:1))
+  if(!hues.has(color))hues.set(color,new T.Color(color).multiplyScalar(tier<=10&&color===L?1.4:1))
   const c=hues.get(color),a=g.attributes,start=pos.length/3
   for(let j=0;j<a.position.count;j++){
    point.fromBufferAttribute(a.position,j).applyMatrix4(o.matrix);pos.push(point.x,point.y,point.z)
@@ -130,22 +74,6 @@ function bench(T,tier){
   else put(g,c,height+thickness*.35,0,0,1,1,1,0,0,-π/2)
   g.dispose()
  }
- function cog(c,x,y,z,r,N=12){
-  ring(c,x,y,z,r*.78,r*.14,0,0,N*2)
-  for(let i=0;i<N;i++){
-   const a=i*τ/N
-   box(c,x-sin(a)*r*.94,y+cos(a)*r*.94,z,r*2.8/N,r*.28,r*.26,a)
-   if(i%3===0)beam(c,x,y,z,x-sin(a)*r*.76,y+cos(a)*r*.76,z,r*.14,r*.13)
-  }
-  rod(brass,x,y,z,r*.52,.13,r*.52,0,π/2)
- }
- function blossom(x,y,z,r,c=P){
-  for(let i=0;i<5;i++){
-   const a=i*τ/5
-   orb(c,x-sin(a)*r*.55,y+cos(a)*r*.55,z,r*.75,r*1.05,r*.38,a)
-  }
-  orb(brass,x,y,z+.12*r,.62*r,.62*r,.42*r)
- }
  function finish(name){
   const geo=new T.BufferGeometry()
   for(const [k,v] of [['position',pos],['normal',norm],['color',clr]])geo.setAttribute(k,new T.Float32BufferAttribute(v,3))
@@ -155,11 +83,11 @@ function bench(T,tier){
   return mesh
  }
  function free(){for(const g of [cube,gem,sphere,...tubes.values(),...rings.values()])g.dispose()}
- return {P,A,L,box,orb,rod,ring,beam,cut,plate,cog,blossom,finish,free}
+ return {P,A,L,box,orb,rod,ring,beam,cut,plate,finish,free}
 }
 
 export function buildSled(T,tier){
- const root=new T.Group(),k=bench(T,tier),{P,A,L,box,orb,rod,ring,beam,cut,plate,cog,blossom,finish}=k
+ const root=new T.Group(),k=bench(T,tier),{P,A,L,box,orb,rod,ring,beam,cut,plate,finish}=k
  root.name='Sled'+tier
  const clips=[]
  function skates(x,c,front=1.04,back=1.03){
@@ -250,244 +178,257 @@ export function buildSled(T,tier){
    beam(brass,s*.377,.223,-.481,s*.766,.594,-.477,.077)
   }
   for(let j=-3;j<=3;j++)rod(brass,j*.144,.294,.994,.118,.198,.118,0,π/2)
- }else if(tier===11){
-
-  skates(.48,A,.89,.96)
-  rod(A,0,.182,0,1.84,.18,2.15,0,0,0,1,36)
-  rod(sun,0,.265,0,1.69,.035,2.00,0,0,0,1,36)
-  for(let j=0;j<24;j++){
-   const a=j*τ/24
-   box(j%3?A:P,.79*sin(a),.293,.94*cos(a),j%3?.031:.073,.035,j%3?.06:.14,0,0,a)
-  }
-  for(const s of sides)beam(P,s*.55,.19,-.45,s*.71,.57,-.66,.11)
-  root.add(finish("Chronometer"))
-  for(const s of sides){
-   cog(P,0,0,0,.322);rod(A,0,0,.052,.2,.06,.2,0,π/2)
-   const w=finish('Escapement'+s)
-   w.position.set(s*.704,.51,-.66);root.add(w);clips.push(t=>w.rotation.z=s*t*1.7)
-  }
-  // Bridge over the tail
-  box(A,0,.335,.94,1.035,.22,.22)
-  for(const s of sides)ring(P,.13*s,.553,1.00,.15,.042)
-  rod(P,0,.432,.995,.082,.235)
-  for(let i=-4;i<=4;i++)box(brass,i*.115,.333,1.057,.048,.11,.023)
- }else if(tier===12){ // Ice axe with a split keel
-  skates(.54,cobalt,1.19,1)
-  plate(P,[[0,-1.49],[.85,-.47],[.71,.36],[.88,1.21],[0,.91],[-.88,1.21],[-.71,.36],[-.85,-.47]],.212,.15)
-  for(const s of sides){
-   beam(ice,0,.287,-1.46,.81*s,.287,-.45,.045)
-   for(let j=0;j<3;j++){
-    const x=s*(.65+.04*j),z=.65+j*.17
-    cut(j===1?L:j?ice:A,x,.443+.04*j,z,.29,.55+.15*j,.27,-s*.38,.21)
+ }else{
+  // Open decks keep both seals visible. Use the back of the vehicle for
+  // recognition details as that is the angle seen on the slope.
+  const glass=0x244259,al=0xb6c4c5,rubber=0x28323b
+  const lamp=(x,y,z,c)=>rod(c,x,y,z,.102,.048,.102,0,π/2)
+  const porthole=(s,x,y,z)=>{rod(al,s*x,y,z,.177,.045,.177,π/2);rod(glass,s*(x+.019),y,z,.129,.037,.129,π/2)}
+  const mirror=(c,points,y,h)=>plate(c,[...points,...points.slice().reverse().map(([x,z])=>[-x,z])],y,h)
+  const deck=(c,w,z=1.08)=>rod(c,0,.235,0,w,.145,2*z,0,0,0,1,20)
+  if(tier===11){ // short-field monoplane with airmail markings
+   skates(.38,rubber,.92,.86);deck(P,1.05,1.22)
+   orb(P,0,.287,-.47,1.15,.342,1.52)
+   mirror(P,[[1.16,-.58],[1.28,-.41],[1.23,-.04],[.54,.11]],.28,.085)
+   for(const s of sides){
+    for(const x of [.934,1.064])box(x<1?A:white,x*s,.326,-.298,.12,.018,.543)
+    box(A,s*.487,.258,.878,.55,.08,.35)
+    lamp(s*.635,.258,1.04,white)
    }
-   cut(A,s*.61,.327,-.7,.41,.24,1.07,0,-.02,-s*.44)
-  }
-  cut(ice,0,.332,1,.69,.28,.37)
- }else if(tier===13){ // Shuriken runners with lacquered tips
-  skates(.438,black,.93,1.12)
-  const blade=[[0,-1.46],[.55,-.88],[.75,-.68],[1.25,-1.08],[.765,.04],[.77,.72],[1.04,1.36],[0,.81],[-1.04,1.36],[-.77,.72],[-.765,.04],[-1.25,-1.08],[-.75,-.68],[-.55,-.88]]
-  plate(A,blade,.163,.12);plate(P,blade.map(p=>p.map(v=>v*.935)),.243,.08)
-  for(const s of sides){
-   plate(A,[[.256*s,.39],[.96*s,1.26],[.41*s,1.02]],.306,.041)
-   beam(ash,s*.67,.25,.639,-s*.434,.47,1.043,.075)
-   box(A,-s*.498,.502,1.073,.32,.114,.123,-s*.24,0,s*.32)
-  }
-  cut(L,0,.442,1.021,.31,.283,.122)
- }else if(tier===14){ // Manta, a bifurcated tail and bioluminescent spot rows
-  orb(P,0,.202,-.07,1.82,.353,2.228);orb(A,0,.144,-.07,1.63,.242,2.08)
-  for(const s of sides){
-   const wing=[[-1.08,.23],[-.72,.35],[-.11,.34],[.65,.36],[1.36,.74],[1.134,.34],[.52,.205],[-.26,.15]]
-   plate(P,wing,s*.68,.11,'zy')
-   plate(A,[[.2,.72],[.58,.894],[1.46,1.316],[.98,.644]].map(([x,z])=>[s*x,z]),.288,.072)
-   for(let i=0;i<5;i++)orb(L,s*(.49+.164*i),.346,.764+.104*i,.094,.041,.081)
-   orb(ink,s*.37,.276,-.875,.22,.16,.173);orb(L,s*.364,.3,-.941,.122,.094,.097)
-   beam(P,.29*s,.222,.713,.128*s,.355,1.51,.095)
-   cut(L,.129*s,.362,1.511,.143,.152,.337)
-  }
- }else if(tier===15){ // Feathered swan yacht
-  skates(.488,brass)
-  orb(A,0,.197,0,1.65,.246,2.38);orb(P,0,.226,0,1.688,.216,2.264)
-  for(const s of sides){
-   beam(brass,s*.61,.24,.361,s*.823,.57,.877,.091)
-   for(let j=0;j<5;j++){
-    const a=.225+j*.11
-    orb(j===1?sun:P,s*(.743+.115*j),.48+.08*j,.39+.14*j,.34,.16,.881+j*.036,-s*a,-a,-s*.615)
+   plate(A,[[.48,.24],[.8,.682],[1.026,.712],[1.1,.248]],0,.084,'zy')
+   box(white,0,.473,.916,.104,.084,.301)
+   rod(rubber,0,.37,-1.17,.35,.178,.35,0,π/2)
+   root.add(finish('Mailplane'))
+   for(const s of sides){orb(rubber,0,s*.181,0,.087,.37,.046);box(P,0,s*.311,0,.074,.054,.05)}
+   orb(al,0,0,0,.17,.17,.17)
+   const fan=finish('Propeller');fan.position.set(0,.37,-1.285);root.add(fan);clips.push(t=>fan.rotation.z=t*11)
+  }else if(tier===12){
+   for(const s of sides){
+    orb(A,s*.58,.147,0,.377,.274,2.31)
+    box(P,s*.58,.193,.08,.37,.1,1.86)
+    for(let j=0;j<3;j++)porthole(s,.755,.18,.53-.42*j)
    }
-   ring(A,s*.684,.43,.58,.139,.038)
-  }
-  beam(P,0,.265,-.90,0,.695,-1.17,.14)
-  orb(white,0,.72,-1.22,.245,.242,.284);cut(brass,0,.69,-1.391,.135,.095,.221)
-  for(const s of sides)orb(black,s*.102,.756,-1.26,.065,.058,.069)
- }else if(tier===16){ // A lacquerware fan, radial ribs and sculpted cherry flowers
-  skates(.44,ink)
-  plate(A,[[0,-1.28],[.679,-.545],[.797,.815],[0,1.072],[-.797,.815],[-.679,-.545]],.19,.142)
-  for(let j=-5;j<=5;j++){
-   const a=j*.139,b=a-.0695,h=a+.0695
-   const pt=(theta,r)=>[sin(theta)*r,cos(theta)*r-.983]
-   plate(j%2?P:0xffe2d9,[[0,-.983],pt(b,2.018),pt(a,2.06),pt(h,2.018)],.257,.058)
-   for(const r of [1.93,2.03])beam(brass,...[pt(b,r)[0],.296,pt(b,r)[1]],pt(h,r)[0],.296,pt(h,r)[1],.018)
-   beam(brass,0,.305,-.98,pt(b,2)[0],.305,pt(b,2)[1],.019)
-  }
-  for(const s of sides){
-   beam(A,s*.35,.205,.95,s*.75,.542,1.095,.066)
-   blossom(s*.72,.544,1.084,.255)
-   blossom(s*.495,.372,1.106,.16,A)
-  }
- }else if(tier===17){ // Floating aurora ribbons and suspended hull
-  orb(ink,0,.208,0,1.58,.209,2.13)
-  for(let j=0;j<3;j++)ring([A,P,L][j],0,.084+j*.074,0,.652+j*.073,.038,π/2)
-  for(const s of sides){
-   for(let j=0;j<3;j++){
-    const y=.4+j*.087
-    const p=[[-1.123,y-.1],[-.822,y+.25],[-.22,y+.17],[.65,y-.01],[1.23,y+.16],[.81,y-.074],[-.29,y+.066],[-.75,y+.16]]
-    plate([A,P,L][j],p,s*(.698+j*.037),.052,'zy')
+   mirror(P,[[.19,-1.28],[.74,-.71],[.74,1.04]],.277,.1)
+   for(const z of [-.92,.974]){
+    box(A,0,.416,z,1.12,.269,.194)
+    for(let i=-2;i<=2;i++)box(glass,i*.204,.449,z,.171,.156,.211)
+    box(P,0,.57,z,1.21,.055,.248)
    }
-   cut(L,s*.734,.79,1.152,.171,.419,.18)
+   ring(0xe65532,0,.383,1.116,.15,.046)
+   for(const s of sides)box(white,.15*s,.383,1.117,.086,.06,.099)
+  }else if(tier===13){
+   skates(.49,black);box(P,0,.245,0,1.42,.229,2.27)
+   for(const s of sides){
+    box(P,s*.661,.39,0,.112,.28,2.15)
+    box(A,s*.715,.382,0,.02,.054,2.16)
+    for(let j=-3;j<=3;j++)box(glass,s*.722,.483,.272*j,.023,.118,.21)
+    for(const z of [-.68,.68])rod(rubber,s*.598,.122,z,.237,.147,.237,π/2)
+   }
+   for(const z of [-1.054,1.054]){
+    box(P,0,.426,z,1.416,.447,.201)
+    box(al,0,.668,z,1.406,.073,.235)
+    for(const s of sides){
+     box(A,s*.366,.496,z,.466,.234,.224);box(glass,s*.366,.496,z,.415,.189,.232)
+     lamp(s*.506,.292,z*1.1,z>0?ruby:sun)
+    }
+    box(A,0,.443,z,.191,.348,.245)
+   }
+  }else if(tier===14){
+   deck(P,1.58);rod(rubber,0,.155,0,1.719,.178,2.38,0,0,0,1,24)
+   for(const s of sides){
+    orb(P,.65*s,.324,0,.291,.279,1.93)
+    for(const z of [-.55,.54])box(A,s*.649,.34,z,.273,.23,.093)
+    ring(rubber,s*.398,.504,.989,.307,.054)
+    for(let j=0;j<4;j++)orb(al,s*.398+.136*sin(j*π/2),.504+.136*cos(j*π/2),.992,.11,.335,.051,-j*π/2)
+    orb(P,s*.398,.504,1.019,.146,.146,.096)
+   }
+   box(A,0,.363,-.864,.972,.157,.281)
+   box(P,0,.457,-.864,.46,.044,.125);box(P,0,.457,-.864,.13,.044,.25)
+  }else if(tier===15){
+   deck(P,1.215);orb(P,0,.293,-.683,.871,.311,1.303)
+   box(A,0,.44,-.79,.117,.022,.439)
+   for(const s of sides){
+    for(const z of [-.81,.76]){
+     rod(rubber,s*.665,.203,z,.406,.279,.406,π/2)
+     rod(al,s*.811,.203,z,.252,.05,.252,π/2)
+     rod(P,s*.839,.203,z,.145,.045,.145,π/2)
+     beam(al,s*.184,.21,z,s*.66,.21,z,.064)
+    }
+    for(let j=0;j<3;j++)rod(al,s*(.333+j*.093),.319,1.003,.085,.245,.085,0,π/2)
+    box(A,s*.523,.428,.924,.083,.356,.111)
+   }
+   box(P,0,.59,.96,1.44,.075,.29)
+   for(const s of sides)box(A,s*.643,.639,.96,.09,.028,.291)
+   lamp(0,.35,1.089,ruby)
+  }else if(tier===16){
+   box(P,0,.301,0,1.321,.221,1.972)
+   for(const s of sides){
+    box(A,s*.596,.153,0,.343,.258,2.15)
+    for(let j=-5;j<=5;j++)box(rubber,.596*s,.154,j*.207,.368,.302,.114)
+    for(let j=-2;j<=2;j++)rod(al,.788*s,.162,j*.399,.232,.035,.232,π/2)
+    box(P,.612*s,.37,0,.393,.08,2.16)
+    box(P,s*.57,.39,.917,.303,.35,.276)
+    lamp(s*.57,.477,1.057,ruby)
+   }
+   box(A,0,.229,-1.206,1.56,.31,.084,0,-.19)
+   box(al,0,.074,-1.234,1.59,.048,.09)
+   box(P,0,.365,1.022,.841,.294,.124)
+   for(let j=-3;j<=3;j++)box(A,j*.092,.397,1.093,.055,.165,.04)
+  }else if(tier===17){
+   skates(.32,ash,.899,.778);deck(P,1.01,1.32)
+   orb(P,0,.315,-.455,1.146,.4,1.721)
+   mirror(P,[[.52,-.614],[1.42,-.005],[1.413,.229],[.42,.061]],.271,.089)
+   for(const s of sides){
+    rod(A,s*1.195,.243,-.263,.233,.56,.233,0,π/2)
+    rod(black,s*1.195,.243,-.55,.173,.031,.173,0,π/2)
+    for(let i=0;i<5;i++)orb(glass,.507*s,.295,.19*i-.58,.08,.076,.087)
+    box(A,.472*s,.317,.939,.512,.071,.25)
+   }
+   plate(A,[[.52,.26],[1.071,.789],[1.273,.789],[1.167,.279]],0,.074,'zy')
+   box(white,0,.582,1.076,.091,.101,.298)
+   orb(glass,0,.455,-.962,.689,.13,.326)
+  }else if(tier===18){
+   skates(.449,A,.916,.929);deck(P,1.467)
+   orb(P,0,.303,-.78,1.34,.559,.927)
+   orb(glass,0,.338,-1.087,.78,.345,.393)
+   for(const s of sides){
+    rod(P,.611*s,.34,0,.32,1.754,.317,0,π/2)
+    for(const z of [-.54,-.21,.12,.45])porthole(s,.764,.346,z)
+    box(A,.617*s,.314,.838,.34,.061,.437)
+   }
+   ring(A,0,.355,1.016,.301,.051)
+   for(let i=0;i<3;i++)orb(0xcd8444,.119*cos(i*τ/3),.355+.119*sin(i*τ/3),1.031,.294,.118,.071,i*τ/3+.27)
+   orb(al,0,.355,1.052,.121,.121,.11)
+  }else if(tier===19){
+   skates(.331,A,.91,.93)
+   mirror(A,[[.109,-1.34],[.464,-.966],[1.31,.459],[1.274,.629],[.442,.836]],.176,.114)
+   mirror(P,[[.108,-1.284],[.441,-.922],[1.23,.453],[.409,.745]],.259,.08)
+   orb(P,0,.31,-.599,1.07,.362,1.402)
+   orb(A,0,.424,-1,.622,.125,.35)
+   for(const s of sides){
+    rod(P,s*.413,.306,.639,.382,.765,.382,0,π/2)
+    rod(A,s*.413,.304,1.056,.233,.161,.233,0,π/2,0,1.45)
+    plate(P,[[.415,.348],[.862,.781],[1.022,.779],[.937,.314]],.41*s,.07,'zy')
+    box(A,.41*s,.675,.888,.092,.048,.179)
+   }
+  }else{
+   rod(A,0,.144,0,1.293,.236,1.476,0,0,0,1.291,28)
+   rod(al,0,.242,0,1.797,.108,2.306,0,0,0,1.04,28)
+   rod(P,0,.321,0,1.891,.091,2.42,0,0,0,.724,28)
+   ring(glass,0,.387,0,.608,.049,π/2)
+   for(let i=0;i<16;i++){
+    const a=τ*i/16
+    orb(i%2?sun:A,.911*cos(a),.271,1.16*sin(a),.122,.093,.121)
+   }
+   for(const s of sides){
+    beam(al,.52*s,.36,.6,.64*s,.669,.907,.043)
+    orb(A,.64*s,.669,.907,.145,.145,.145)
+   }
   }
-  ring(P,0,.277,1.077,.15,.034)
- }else if(tier===18){ // Jagged obsidian dragster, broken basalt edge
-  skates(.56,ash,1.11,.936)
-  plate(P,[[0,-1.45],[.786,-.64],[.796,.86],[.438,1.34],[-.438,1.34],[-.796,.86],[-.786,-.64]],.164,.17)
-  plate(A,[[0,-1.44],[.342,-.79],[0,.845],[-.342,-.79]],.267,.045)
-  for(const s of sides){
-   const p=[[-1.132,.27],[-.71,.401],[.217,.266],[1.32,.872],[.935,.273],[.57,.108],[-.74,.13]]
-   plate(A,p,s*.68,.125,'zy');plate(black,p.map(([z,y])=>[z*.925,y*.878]),s*.736,.076,'zy')
-   for(let j=0;j<2;j++)box(L,s*(.302-j*.2),.235,1.354,.164,.062,.034)
-  }
-  box(ash,0,.173,1.116,.359,.244,.33)
-  box(A,0,.465,1.158,1.36,.102,.29)
-  for(const s of sides)box(P,.49*s,.308,1.152,.067,.293,.169)
- }else if(tier===19){ // Saucer and tilted planetary orbit
-  rod(P,0,.164,0,1.327,.197,1.705,0,0,0,1.423,30)
-  orb(A,0,.24,0,1.967,.157,2.41)
-  rod(ink,0,.276,0,1.592,.063,1.748,0,0,0,1,26)
-  for(let i=0;i<16;i++){
-   const a=τ*i/16
-   orb(i%2?L:white,.923*cos(a),.272,1.138*sin(a),.123,.068,.123)
-  }
-  root.add(finish("Saturn body"))
-  orb(violet,0,.281,0,1.25,.128,1.233)
-  root.add(finish("Field"))
-  ring(brass,0,.0,0,1.165,.026)
-  orb(L,1.165,0,0,.267,.267,.267);orb(sea,-1.165,0,0,.198,.198,.198)
-  const band=finish('Saturn');band.position.y=.394;band.rotation.x=1.32;root.add(band);clips.push(t=>band.rotation.z=t*.747)
- }else{ // Ivory parade coach, gilded scrolls and ruby crown at the stern
-  skates(.601,brass,1.132,1.064)
-  rod(A,0,.193,0,1.677,.104,2.28,0,0,0,1,10)
-  rod(P,0,.258,0,1.626,.123,2.12,0,0,0,1,10)
-  for(const s of sides){
-   ring(A,s*.601,.29,-1.088,.215,.049,0,π/2)
-   for(let j=0;j<4;j++)orb(j%2?P:brass,s*.60,.263+j*.073,.42+j*.206,.323,.189,.444)
-   orb(P,s*.526,.331,-.747,.394,.236,.68)
-   cut(ruby,s*.519,.49,-.95,.187,.252,.219)
-  }
-  const crown=[[-.44,.25],[.44,.25],[.551,.737],[.238,.498],[0,.808],[-.238,.498],[-.551,.737]]
-  plate(brass,crown,1.039,.116,'xy')
-  for(const x of [0,.523,-.523])orb(L,x,x?.74:.812,1.042,.116,.116,.116)
-  box(ink,0,.301,1.096,.931,.073,.054)
-  cut(ruby,0,.475,1.109,.265,.413,.151)
  }
- if(tier!==19&&tier!==9)root.add(finish('Chassis'+tier))
+ if(tier!==11&&tier!==9)root.add(finish('Chassis'+tier))
  k.free()
  return {scene:root,animate:t=>{for(const f of clips)f(t)}}
 }
 
-// Origin of each emitter is the exhaust lip. Positive local Z points aft.
+// Local zero is the exhaust lip. Retain the double outlets for 13 and 18.
 export function buildRocket(T,tier){
- const root=new T.Group(),k=bench(T,tier),{P,A,L,box,orb,rod,ring,beam,cut,plate,cog,blossom,finish}=k
- const nozzles=[],clips=[]
- const quad=tier===13||tier===18
+ const root=new T.Group(),k=bench(T,tier),{P,A,L,box,orb,rod,ring,beam,plate,finish}=k
+ const nozzles=[],clips=[],al=0xafbdc2,steel=0x374856
+ const twin=tier===13||tier===18
  for(const side of sides){
   const unit=new T.Group();unit.name=side<0?'JetL':'JetR'
   unit.position.set(side,.404,.926)
-  // The compact geometry stays in the same attachment envelope on all 20 sleds.
-  const tube=(c,z,r,l,f=1,n=16,y=0)=>rod(c,0,y,z,r,l,r,0,π/2,0,f,n)
-  if(tier===11){
-   cog(brass,0,0,0,.268)
-   const w=finish('Governor');unit.add(w);w.position.z=-.129;clips.push(t=>w.rotation.z=t*2.26*side)
-   tube(A,-.63,.41,.93);tube(P,-.573,.464,.418)
-   for(const z of [-1.074,-.962,-.323])tube(brass,z,.479,.054)
-   orb(brass,0,0,-1.067,.394,.397,.331)
-   for(const s of sides)beam(A,.18*s,.09,-.264,.18*s,.268,-.936,.081)
-   rod(black,0,.253,-.672,.132,.193);rod(brass,0,.352,-.672,.188,.046)
-  }else if(tier===12){
-   cut(A,0,0,-.678,.627,.599,1.127)
-   for(let i=0;i<6;i++){
-    const a=i*π/3
-    cut(i%2?P:L,.19*sin(a),.19*cos(a),-.552,.18,.143,1.083)
+  const tube=(c,z,w,l,f=1,y=0,n=16)=>rod(c,0,y,z,w,l,w,0,π/2,0,f,n)
+  function rotor(y,z,r,n,c,rate){
+   for(let i=0;i<n;i++){
+    const a=i*τ/n
+    orb(c,.53*r*cos(a),.53*r*sin(a),0,r,.34*r,.047,a+.27)
    }
-   tube(white,-.251,.452,.134,1,6);tube(A,-.154,.45,.072,.816,6)
-   for(const s of sides)cut(ice,0,s*.158,-.84,.144,.24,.776)
+   orb(steel,0,0,0,r*.54,r*.54,.09)
+   const fan=finish('Impeller');unit.add(fan);fan.position.set(0,y,z);clips.push(t=>fan.rotation.z=t*rate*side)
+  }
+  if(tier===11){
+   rotor(0,-1.134,.277,3,steel,10)
+   tube(P,-.67,.407,.842);tube(A,-.292,.394,.289,.751)
+   for(let j=0;j<4;j++)tube(steel,-1.032+.068*j,.443,.032)
+   tube(white,-.458,.417,.093)
+  }else if(tier===12){
+   tube(steel,-.552,.257,.925)
+   box(P,0,.082,-.747,.401,.333,.682)
+   orb(P,0,.087,-1.076,.404,.335,.287)
+   box(A,0,.222,-.78,.42,.08,.62)
+   for(let j=0;j<3;j++)box(ink,side*.204,.085,-.866+j*.132,.026,.038,.082)
+   ring(al,0,0,-.197,.201,.031)
+   for(const s of sides)box(P,0,s*.168,-.291,.067,.197,.293)
   }else if(tier===13){
    for(const s of sides){
-    tube(P,-.541,.257,1.038,1,8,s*.142)
-    for(const z of [-.886,-.233])tube(A,z,.272,.076,1,8,s*.142)
-    tube(ash,-1.148,.259,.202,0,8,s*.142)
-    for(let i=0;i<5;i++)box(i%2?A:brass,s*.102,0,-.4-.093*i,.057,.107,.032,0,.25)
+    tube(P,-.592,.264,.851,1,s*.139)
+    tube(al,-.229,.274,.081,1,s*.139)
+    orb(A,0,s*.139,-1.01,.25,.248,.247)
    }
-   plate(ruby,[[-.6,.0],[-.196,.357],[-.239,.119],[-.053,0],[-.194,-.136],[-.258,-.298]],side*.133,.077,'zy')
+   box(P,0,0,-.673,.332,.47,.43)
+   for(const j of [-.78,-.58])box(A,0,0,j,.347,.477,.054)
   }else if(tier===14){
-   orb(P,0,0,-.657,.512,.539,1.231)
-   tube(ink,-.287,.406,.411)
-   ring(L,0,0,-.385,.194,.031)
-   for(const s of sides){
-    plate(A,[[-.7,.14],[-.178,.366],[-.294,.165],[-.193,.029],[-.56,-.015]].map(([z,y])=>[z,y*s]),.04,.091,'zy')
-    for(let j=0;j<4;j++)orb(L,s*.185,.173,-.83+.127*j,.071,.072,.069)
-   }
-   orb(white,.215*side,.051,-.936,.07,.137,.128);orb(black,.244*side,.061,-.952,.045,.068,.077)
+   tube(P,-.671,.428,.948)
+   orb(P,0,0,-1.123,.425,.423,.345)
+   for(const j of [-.922,-.501])tube(white,j,.444,.118)
+   tube(steel,-.24,.467,.112)
+   for(const j of [-.094,.094])box(steel,side*.218,j,-.709,.052,.05,.616)
+   plate(P,[[-.623,.129],[-.204,.347],[-.16,.212]],0,.06,'zy')
   }else if(tier===15){
-   tube(brass,-.439,.247,.726,1.597)
-   orb(P,0,0,-.844,.312,.395,.675)
-   for(let i=0;i<7;i++){
-    const a=i*τ/7
-    orb(i%2?P:sun,.177*sin(a),.177*cos(a),-.526,.13,.122,.679)
-   }
-   ring(A,0,0,-.204,.265,.026)
-   for(let i=0;i<3;i++)orb(P,.116*side,.184+i*.051,-.467+.135*i,.108,.11,.481,0,-.412,-side*.24)
-  }else if(tier===16){
-   tube(A,-.74,.156,.916,1.472,9)
-   for(const z of [-.9,-.782])tube(brass,z,.258,.066)
-   orb(P,0,0,-.436,.488,.482,.665)
-   for(let i=0;i<5;i++){
-    const a=i*τ/5
-    orb(i%2?P:pink,.157*sin(a),.157*cos(a),-.221,.234,.223,.325)
-   }
-   blossom(side*.06,.244,-.405,.139,white)
-  }else if(tier===17){
-   cut(L,0,0,-.624,.361,.365,.995)
-   for(let j=0;j<6;j++)ring([A,P,L][j%3],0,0,-.184-.135*j,.213+.054*sin(j*.973),.036,.23*cos(j))
-   for(const s of sides)beam(ink,.172*s,.0,-.951,.178*s,0,-.14,.049)
-  }else if(tier===18){
+   tube(P,-.719,.381,.771)
+   orb(P,0,0,-1.075,.378,.382,.467)
    for(const s of sides){
-    tube(black,-.683,.294,1.148,1,6,s*.139)
-    tube(A,-.249,.309,.067,1,6,s*.139)
+    for(let j=0;j<4;j++)rod(al,.153*s,.118,-.856+.133*j,.124,.212,.111,-s*.574)
+    rod(steel,s*.168,.166,-.5,.081,.778,.081,0,π/2)
    }
-   plate(P,[[0,.153],[-.128,.362],[-1.363,.193],[-1.051,-.23],[-.124,-.298]],side*.146,.101,'zy')
-   for(let i=0;i<5;i++)box(i%2?flame:L,.207*side,0,-.378-i*.146,.034,.356,.064,0,.463)
-   plate(A,[[-.74,.211],[-.08,.47],[-.188,.251]],0,.069,'zy')
+   tube(A,-.316,.375,.19,.792)
+  }else if(tier===16){
+   tube(A,-.701,.443,.867)
+   tube(P,-.669,.471,.498)
+   tube(al,-.229,.422,.144,.817)
+   for(const j of [-.962,-.388])tube(steel,j,.486,.085)
+   for(let j=0;j<4;j++)box(steel,side*.235,0,-.788+.087*j,.052,.181,.044)
+   box(P,0,.25,-.707,.18,.135,.43)
+  }else if(tier===17){
+   rotor(0,-1.104,.22,8,al,8)
+   tube(P,-.672,.537,.74,.884)
+   tube(ink,-1.068,.478,.066)
+   ring(al,0,0,-1.125,.245,.036)
+   tube(A,-.415,.509,.146)
+   tube(steel,-.246,.421,.212,.736)
+   box(A,0,.237,-.623,.103,.182,.364)
+  }else if(tier===18){
+   tube(P,-.816,.452,.603)
+   orb(A,0,0,-1.111,.443,.443,.319)
+   for(const s of sides){
+    tube(A,-.367,.282,.486,1,s*.14)
+    ring(al,0,s*.14,-.202,.127,.021)
+    box(P,side*.11,s*.136,-.388,.083,.134,.325)
+   }
+   for(let j=0;j<3;j++)rod(steel,side*.218,0,-.96+j*.148,.106,.05,.106,π/2)
   }else if(tier===19){
-   orb(P,0,0,-.685,.497,.493,.941)
-   tube(A,-.277,.331,.411);ring(L,0,0,-.336,.176,.021)
-   for(const s of sides)ring(s>0?A:brass,0,0,-.657,.362,.03,1.05,s*.457)
-   orb(L,.263*side,.155,-.81,.118,.119,.126)
-   cut(L,0,0,-1.16,.227,.224,.335)
+   tube(P,-.716,.353,.814)
+   tube(P,-1.176,.353,.296,.16)
+   tube(A,-.324,.403,.153,.67)
+   tube(steel,-.194,.245,.245,1.61)
+   for(const z of [-1.03,-.91,-.49])tube(A,z,.36,.057)
+   for(const s of sides)plate(A,[[-.737,.13*s],[-.28,.323*s],[-.192,.101*s]],0,.045,'zy')
   }else{
-   tube(brass,-.588,.267,.933,1.533,10)
-   tube(P,-.769,.354,.623,1.282,10);tube(A,-.36,.436,.228,1.183,10)
-   tube(ink,-.76,.423,.208);tube(brass,-1.073,.37,.079)
-   orb(L,0,0,-1.136,.256,.259,.318)
-   for(let i=0;i<8;i++){
-    const a=τ*i/8
-    cut(i%2?L:ruby,.222*sin(a),.222*cos(a),-.781,.101,.112,.147)
-    rod(A,.2*sin(a),.2*cos(a),-.162,.153,.323,.143,0,π/2,0,.11,6)
-   }
+   orb(P,0,0,-.724,.487,.481,.87)
+   tube(steel,-.443,.33,.674)
+   for(const z of [-.716,-.605,-.494])tube(al,z,.536,.052)
+   tube(A,-.246,.539,.172,.804)
+   ring(white,0,0,-.152,.208,.027)
+   orb(A,0,0,-1.118,.26,.26,.249)
   }
-  for(const s of quad?[-1,1]:[0]){
-   const y=.14*s,d=quad?.235:.342
-   tube(black,-.118,d*.84,.189,1.23,14,y)
-   tube(tier===12?white:A,-.05,d,.06,1.055,tier===12?6:16,y)
-   tube(ink,-.029,d*.765,.034,1,16,y)
-   tube(L,-.017,d*.48,.025,1,16,y)
+  for(const s of twin?[-1,1]:[0]){
+   const y=.14*s,w=twin?.237:.338
+   tube(steel,-.105,w*.85,.161,1.21,y)
+   tube(al,-.049,w,.069,1,y)
+   tube(black,-.023,w*.789,.043,1,y)
+   tube(tier%3===0?sun:0x95d0df,-.014,w*.48,.026,1,y)
    if(!s)nozzles.push(unit)
    else{const tip=new T.Object3D();unit.add(tip);tip.position.y=y;nozzles.push(tip)}
   }
@@ -497,99 +438,100 @@ export function buildRocket(T,tier){
  return {scene:root,nozzles,animate:t=>{for(const f of clips)f(t)}}
 }
 
+// Keep both pivots at the original world coordinates in every design.
 export function buildSling(T,tier){
- const scene=new T.Group(),k=bench(T,tier),{P,A,L,box,orb,rod,ring,beam,cut,plate,cog,blossom,finish}=k
+ const scene=new T.Group(),k=bench(T,tier),{P,A,L,box,orb,rod,ring,beam,plate,finish}=k
+ const al=0xb7c3c5,steel=0x354552,glass=0x26495b
  for(const s of sides){
-  const o=new T.Object3D();o.name=s<0?'AnchorL':'AnchorR';o.position.set(s*2.063,1.536,0);scene.add(o)
-  const X=x=>s*x
+  const pivot=new T.Object3D();pivot.name=s<0?'AnchorL':'AnchorR'
+  const x=s*2.063
+  pivot.position.set(x,1.536,0);scene.add(pivot)
+  const base=(c,w)=>{box(steel,x,.065,0,w,.13,.612);box(c,x,.154,0,w*.833,.119,.492)}
   if(tier===11){
-   rod(A,X(2.28),.139,0,.794,.27);rod(P,X(2.28),.245,0,.634,.119)
-   box(A,X(2.27),.873,0,.382,1.355,.292)
-   cog(P,X(2.276),.739,.184,.357)
-   cog(brass,X(2.062),1.536,0,.372)
-   cog(A,X(2.588),1.274,0,.228)
-   ring(sun,X(2.278),.74,.286,.177,.036)
+   base(A,.731)
+   rod(white,x,.68,0,.46,1.094,.46,0,0,0,.695,8)
+   for(const y of [.411,.806])rod(P,x,y,0,y<.5?.442:.391,.183,.442,0,0,0,.935,8)
+   rod(A,x,1.231,0,.753,.101,.72,0,0,0,1,8)
+   rod(glass,x,1.401,0,.586,.261,.55,0,0,0,1.161,8)
+   for(const j of [-1,1])box(white,x+j*.197,1.404,.254,.028,.285,.029)
+   rod(P,x,1.604,0,.833,.179,.787,0,0,0,.548,8)
+   orb(A,x,1.747,0,.134,.152,.134)
   }else if(tier===12){
-   for(let j=0;j<3;j++)cut([A,P,L][j],X(2.555-.196*j),.63+j*.15,0,.476,1.224+j*.316,.489,-s*(.325-.217*j))
-   rod(ice,X(2.355),.093,0,.859,.173,.697,0,0,0,.742,6)
-   cut(white,X(2.062),1.536,.134,.321,.526,.278)
+   base(P,.81);rod(P,x,.817,0,.426,1.421)
+   for(const y of [.48,.87,1.25])rod(A,x,y,0,.441,.191)
+   for(let j=0;j<3;j++)ring(0x966341,x,.312+.067*j,0,.236,.042,π/2)
+   rod(steel,x,1.524,0,.673,.183)
+   orb(al,x,1.617,0,.653,.136,.653)
   }else if(tier===13){
-   for(const x of [2.061,2.617]){
-    rod(black,X(x),.137,0,.332,.233)
-    rod(A,X(x),.912,0,.185,1.723)
-    for(const h of [.327,1.325,1.641])rod(brass,X(x),h,0,.214,.072)
+   base(steel,.592)
+   for(let i=0;i<8;i++)rod(i%2?black:0xeeb340,x,.256+i*.178,0,.194,.186)
+   for(const j of [-1,1])box(A,x,1.758,0,.875,.117,.112,j*.563)
+   for(const j of [-1,1]){
+    rod(black,x+j*.178,1.265,.1,.328,.247,.328,0,π/2)
+    rod(j===s?ruby:0x9e271c,x+j*.178,1.265,.236,.226,.059,.226,0,π/2)
    }
-   box(P,X(2.327),1.797,0,1.28,.139,.389)
-   box(A,X(2.327),1.484,0,1.09,.103,.246)
-   for(const z of sides)box(P,X(2.327)+z*.649,1.839,0,.223,.138,.384,z*.32)
-   cut(sun,X(2.323),1.525,.15,.202,.353,.103)
   }else if(tier===14){
-   orb(P,X(2.366),.121,0,.941,.241,.767)
-   for(let j=0;j<3;j++){
-    let x=X(2.124+.226*j),y=.149
-    for(let n=1;n<=7;n++){
-     const xx=X(2.126+.226*j+.197*sin(n*.876+j*.245)),yy=.15+n*(.198-j*.026)
-     beam(j===1?P:A,x,y,0,xx,yy,0,.192-.013*n)
-     orb(j===1?P:A,xx,yy,0,.203-.013*n,.204-.013*n,.204-.013*n)
-     orb(L,xx,yy,.106,.058,.064,.056);x=xx;y=yy
-    }
-    orb(j===0?white:L,x,y,0,.274,.273,.264)
+   base(A,.706);rod(al,x,.89,0,.181,1.466)
+   ring(P,x,.817,.131,.333,.097)
+   for(const j of [-1,1]){
+    box(A,x+j*.329,.817,.143,.193,.146,.203)
+    box(A,x,.817+j*.329,.143,.146,.193,.203)
    }
-   ring(A,X(2.061),1.538,0,.186,.049)
+   rod(P,x,1.489,0,.347,.311)
+   orb(P,x,1.664,0,.34,.202,.34)
   }else if(tier===15){
-   rod(brass,X(2.111),.083,0,.618,.16)
-   rod(white,X(2.111),.674,0,.24,1.139)
-   for(let j=0;j<6;j++)orb(j%2?P:sun,X(2.52-j*.078),.818+j*.163,0,.173,1.044,.161,-s*(.527-j*.053))
-   ring(brass,X(2.063),1.535,0,.24,.045)
-   cut(L,X(2.063),1.535,0,.214,.419,.192)
+   base(P,.847)
+   for(const j of [-1,1]){
+    beam(steel,x+j*.296,.17,0,x,.768,0,.112)
+    beam(P,x,.768,0,x+j*.218,1.323,0,.119)
+    rod(A,x+j*.316,.151,.268,.228,.176,.228,0,π/2)
+   }
+   rod(al,x,.81,0,.14,1.415)
+   box(P,x,1.45,0,.656,.252,.31)
+   for(const j of [-1,1])for(let i=0;i<2;i++)box(i?A:black,x+j*.216,1.392+.118*i,.16,.11,.115,.025)
+   beam(steel,x+s*.26,.193,0,x+s*.619,1.018,0,.064)
+   box(A,x+s*.633,1.058,0,.142,.23,.136,-s*.41)
   }else if(tier===16){
-   box(A,X(2.334),.148,0,.53,.284,.471)
-   beam(0x532b3a,X(2.336),.23,0,X(2.537),.869,.024,.199)
-   beam(0x532b3a,X(2.537),.869,.024,X(2.012),1.714,0,.149)
-   beam(0x532b3a,X(2.372),1.11,0,X(2.707),1.531,.02,.123)
-   beam(0x532b3a,X(2.474),.745,0,X(2.024),1,.025,.096)
-   for(const [x,y,c]of [[2.664,1.431,A],[2.498,1.626,P],[2.041,1.729,P],[2.082,1.033,A],[2.29,1.289,P]])
-    blossom(X(x),y,.106,.263,c)
+   base(A,.869)
+   const u=x+s*.264
+   beam(P,u,.178,0,u,1.617,0,.269)
+   for(let i=0;i<4;i++)box(A,u,.359+i*.249,.144,.27,.096,.041,-s*.32)
+   beam(al,u,.908,0,x-s*.219,1.487,0,.093)
+   box(P,x,1.561,0,.788,.175,.363)
+   rod(A,x,1.536,.174,.345,.154,.345,0,π/2)
   }else if(tier===17){
-   for(const [w,c] of [[.638,A],[.763,P],[.874,L]]){
-    let p
-    for(let i=0;i<=11;i++){
-     const x=X(2.016+w*sin(i*.269)),y=.059+i*.148
-     if(i)beam(c,p[0],p[1],0,x,y,0,.098)
-     p=[x,y]
-    }
+   base(A,.887)
+   for(const j of [-1,1]){
+    beam(P,x+j*.267,.155,.19,x+j*.267,1.557,-.16,.088)
+    beam(A,x+j*.267,.155,-.23,x+j*.267,1.484,-.16,.061)
    }
-   rod(ink,X(2.168),.075,0,.594,.149)
-   cut(L,X(2.063),1.536,0,.375,.514,.32)
-   for(let j=0;j<4;j++)cut(P,X(2.102),.469+.209*j,0,.14,.207,.147)
+   for(let i=0;i<6;i++)box(i===5?A:P,x,.323+.231*i,.159-.065*i,.575,.085,.277)
+   box(A,x,1.536,0,.747,.176,.353)
   }else if(tier===18){
-   plate(P,[[1.895,.025],[2.853,.025],[2.42,.675],[2.681,1.393],[2.038,1.79],[1.864,1.457],[2.142,.701]].map(([x,y])=>[X(x),y]),0,.347,'xy')
-   for(let j=0;j<4;j++)box(j%2?L:A,X(2.292),.205+j*.322,.204,.577,.114,.086,-s*.307)
-   cut(flame,X(2.09),1.512,.192,.417,.559,.299)
+   rod(A,x,.131,0,.798,.261);rod(P,x,.733,0,.422,1.152)
+   rod(al,x,1.311,0,.282,.58)
+   for(let j=0;j<3;j++)rod(A,x,.305+j*.26,0,.455,.055)
+   rod(P,x,1.548,.019,.443,.516,.451,0,π/2)
+   ring(A,x,1.548,.276,.197,.042)
+   rod(glass,x,1.548,.283,.316,.07,.316,0,π/2)
   }else if(tier===19){
-   rod(P,X(2.415),.126,0,.583,.238)
-   beam(A,X(2.414),.202,0,X(2.072),1.506,0,.084)
-   for(let j=0;j<3;j++){
-    orb([A,P,L][j],X(2.391-j*.124),.45+j*.349,0,.36-j*.063,.36-j*.063,.36-j*.063)
-   }
-   orb(P,X(2.061),1.536,0,.59,.59,.59)
-   ring(brass,X(2.061),1.536,0,.474,.04,1.198,.406)
-   ring(A,X(2.061),1.536,0,.391,.034,1.198,.406)
-   orb(L,X(2.428),1.655,.17,.142,.142,.142)
+   base(A,.781)
+   for(const j of [-1,1])box(P,x+j*.239,.864,0,.083,1.528,.212)
+   for(let i=0;i<4;i++)beam(L,x-.237,.216+i*.322,.026,x+.237,.537+i*.322,.026,.071)
+   for(const y of [.587,1.547])box(A,x,y,0,.728,.159,.371)
+   box(P,x,1.704,0,.617,.157,.306)
+   for(const j of [-1,1])orb(ruby,x+j*.22,1.811,0,.096,.115,.096)
   }else{
-   for(const [c,h,d] of [[A,.123,.736],[white,.31,.571],[brass,1.332,.592],[P,1.468,.63]])rod(c,X(2.23),h,0,d,.189,d,0,0,0,1,8)
-   rod(P,X(2.23),.803,0,.5,1.027,.5,0,0,0,.88,8)
-   for(let j=0;j<6;j++){
-    const a=τ*j/6
-    rod(brass,X(2.23+.221*sin(a)),.867,.221*cos(a),.043,.881)
-    rod(A,X(2.23+.253*sin(a)),1.706,.253*cos(a),.183,.432,.183,0,0,0,.155,6)
-    orb(ruby,X(2.23+.253*sin(a)),1.93,.253*cos(a),.116,.116,.116)
-   }
-   cut(L,X(2.23),1.859,0,.394,.633,.391)
-   cut(ruby,X(2.229),.92,.272,.218,.495,.158)
+   base(P,.786);rod(steel,x,.86,0,.258,1.481)
+   for(let i=0;i<4;i++)rod(al,x,.35+i*.124,0,.439,.06)
+   rod(P,x,1.488,-.128,.173,.352,.17,0,π/2,0,4.42)
+   ring(al,x,1.486,.062,.385,.042)
+   for(const j of [-1,1])beam(steel,x+.31*j,1.5,.051,x,1.536,.354,.039)
+   rod(A,x,1.536,.208,.104,.402,.104,0,π/2)
+   orb(A,x,1.536,.421,.148,.148,.148)
   }
-  rod(ink,X(2.063),1.536,.076,.162,.236,.162,0,π/2)
-  rod(L,X(2.063),1.536,.217,.119,.063,.119,0,π/2)
+  rod(steel,x,1.536,.178,.152,.363,.152,0,π/2)
+  rod(tier===20?A:al,x,1.536,.367,.107,.064,.107,0,π/2)
  }
  scene.add(finish('Launcher'+tier));k.free()
  return {scene}

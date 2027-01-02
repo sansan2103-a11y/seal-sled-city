@@ -1,6 +1,6 @@
 // Visual layer only. No overrides to controls, collisions, stats or timekeeping.
-import {disposeModel,loadRider} from '../core/visuals.mjs?v=23'
-import {portrait} from './portrait.mjs?v=23'
+import {disposeModel,loadRider} from '../core/visuals.mjs?v=24'
+import {portrait} from './portrait.mjs?v=24'
 export const partners = Object.freeze({
   smile: {name:'にっこり', file:'Nikkori_Seal'},
   pup: {name:'ふわふわ', file:'seal'}

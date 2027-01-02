@@ -19,7 +19,7 @@ import {sentoWorld,sentoTraffic,sentoFloor} from './sento.mjs?v=18'
 import {kitchenWorld,kitchenTraffic} from './kitchen.mjs?v=15'
 import {town} from './town.mjs'
 import {crossings} from './crossings.mjs?v=23'
-import {disposeModel} from '../core/visuals.mjs?v=23'
+import {disposeModel} from '../core/visuals.mjs?v=24'
 import {followCamera} from '../core/smooth.mjs?v=10'
 import {effects} from './motion.mjs?v=10'
 export function north(T,scene,camera,course,{lite=false,reduced=false}={}){

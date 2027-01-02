@@ -2,7 +2,7 @@ import {highlands} from './stages/precipice.mjs?v=22'
 import {fallTip} from './engine/brink.mjs?v=22'
 import {rollDiamond,withDiamond,earnedDiamond} from './engine/diamond.mjs?v=23'
 import {diamondMarker} from './look/diamond.mjs?v=21'
-import {masterThumbnail} from './look/masterthumbs.mjs?v=20'
+import {masterThumbnail} from './look/masterthumbs.mjs?v=24'
 import {upgradeText} from './ui/upgrade-view.mjs';
 import {roll,withTreat} from './engine/treat.mjs?v=23'
 import {marker} from './look/treat.mjs'
@@ -17,8 +17,8 @@ import { DT, stats, pace } from './core/ride.mjs?v=23';
 import { smoothClock } from './core/smooth.mjs?v=10';
 import { pullInput, steerInput } from './core/controls.mjs?v=23';
 import { cost, prize, stageRewardSpec } from './core/rewards.mjs?v=23';
-import { loadSling, rocketNames, slingNames, sledMasterNames, tierFor } from './core/visuals.mjs?v=23';
-import { masterSpec, baseModelTier } from './look/mastergear.mjs?v=20';
+import { loadSling, rocketNames, slingNames, sledMasterNames, tierFor } from './core/visuals.mjs?v=24';
+import { masterSpec, baseModelTier } from './look/mastergear.mjs?v=24';
 import lunaStage from './stages/luna.mjs?v=23'
 import clocktowerStage from './stages/clocktower.mjs?v=23'
 import mirrorpalaceStage from './stages/mirrorpalace.mjs?v=23'
@@ -38,15 +38,15 @@ import kitchenStage from './stages/kitchen.mjs?v=19'
 import { makeUraCourse } from './engine/ura.mjs?v=23'
 import { loadGhost, createRecorder, saveBestGhost, sampleGhost } from './engine/ghost.mjs?v=23'
 import { makeGhostSeal } from './look/ghost.mjs?v=11'
-import {releaseHint} from './ui/release.mjs?v=23'
-import { installCloudSync } from './ui/cloud.mjs?v=23';
+import {releaseHint} from './ui/release.mjs?v=24'
+import { installCloudSync } from './ui/cloud.mjs?v=24';
 import { stage as loadNorthStage } from './stages/index.mjs?v=23';
 import { advice } from './engine/course.mjs?v=23';
-import { winter } from './look/index.mjs?v=23';
-import { north } from './look/north.mjs?v=23';
+import { winter } from './look/index.mjs?v=24';
+import { north } from './look/north.mjs?v=24';
 import { pup } from './look/pup.mjs';
-import { partnerOf, savePartner, partnerPortrait, partnerRider } from './look/companions.mjs?v=23';
-import { installPicker } from './ui/partners.mjs?v=23';
+import { partnerOf, savePartner, partnerPortrait, partnerRider } from './look/companions.mjs?v=24';
+import { installPicker } from './ui/partners.mjs?v=24';
 import { mount } from './look/gear.mjs?v=9';
 import { radar } from './look/radar.mjs?v=23';
 import { mixer } from './look/sound.mjs?v=10';
@@ -118,7 +118,7 @@ function injectStyles() {
     const link = document.createElement('link');
     link.id = 'shiokaze5CssLink';
     link.rel = 'stylesheet';
-    link.href = 'shiokaze5/style.css?v=16';
+    link.href = 'shiokaze5/style.css?v=24';
     document.head.appendChild(link);
   }
 }
@@ -963,7 +963,7 @@ async function initShiokazeV5() {
       const newLv = activeBook.upgrades[key];
       if (newLv <= 100 && (newLv - 1) % 5 === 0 && newLv > 1) {
         const ms = key === 'income' ? null : masterSpec(tierFor(newLv));
-        showToast(ms ? `👑 ${meta.label}「${ms.name}」マスター3D進化！` : `✨ ${meta.label} 3D進化！`, 2.2);
+        showToast(ms ? `${meta.label}が「${ms[key]}」になったよ` : `✨ ${meta.label} 3D進化！`, 2.2);
       }
       cloudSync?.scheduleUpload();
     } catch (err) {

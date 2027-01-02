@@ -2,7 +2,7 @@ import {combine} from './batch.mjs'
 import {groundArt,sky} from './surface.mjs'
 import {port} from './port.mjs'
 import {ground,features} from '../core/map.mjs'
-import {makeTrain,disposeModel} from '../core/visuals.mjs?v=23'
+import {makeTrain,disposeModel} from '../core/visuals.mjs?v=24'
 import {followCamera} from '../core/smooth.mjs?v=10'
 import {effects} from './motion.mjs?v=10'
 export function winter(T,scene,camera,{lite=false,reduced=false}={}){
