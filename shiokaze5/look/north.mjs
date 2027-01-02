@@ -1,3 +1,4 @@
+import {cliffs,horizon} from './precipice.mjs?v=22'
 import {district,flotilla} from './dawn.mjs?v=20'
 import {routeWorld,routeFloor,routeTraffic,voyageFog} from './voyage.mjs?v=19'
 import {combine} from './batch.mjs'
@@ -26,11 +27,11 @@ export function north(T,scene,camera,course,{lite=false,reduced=false}={}){
  const {ground,features}=course,night=course.theme==='night'
  const park=course.id===5,clock=course.id===6,mirror=course.id===7,ninja=course.id===8,abyss=course.id===9,skyId=course.id===10,bridgeId=course.id===11,sushiId=course.id===12,highwayId=course.id===16,schoolId=course.id===17,marketId=course.id===18,sentoId=course.id===19,kitchenId=course.id===20,themedId=course.id>=13&&course.id<=15
  const manorFog=new T.Color(0x201738),belfryFog=new T.Color(0x2d1e17),hallFog=new T.Color(0x161b3d),keepFog=new T.Color(0x1b1224),trenchFog=new T.Color(0x091933),stormFog=new T.Color(0x241d40),voidFog=new T.Color(0x080d22)
- const baseFog=course.voyage?voyageFog(course.id):park?0x635997:clock?0xe3a87e:mirror?0x3e5596:ninja?0x35254d:abyss?0x164266:skyId?0xe89c86:bridgeId?0x121d42:sushiId?0xf5cfa0:highwayId?0x121a30:schoolId?0xf2b982:marketId?0xe8f5f2:sentoId?0xdff5fa:kitchenId?0xfaf0df:themedId?themedFog(course.id):night?0x7b92d4:0xffc7aa
+ const baseFog=course.brink?({21:0xfba180,22:0x327abc,23:0x8c51b3})[course.id]:course.voyage?voyageFog(course.id):park?0x635997:clock?0xe3a87e:mirror?0x3e5596:ninja?0x35254d:abyss?0x164266:skyId?0xe89c86:bridgeId?0x121d42:sushiId?0xf5cfa0:highwayId?0x121a30:schoolId?0xf2b982:marketId?0xe8f5f2:sentoId?0xdff5fa:kitchenId?0xfaf0df:themedId?themedFog(course.id):night?0x7b92d4:0xffc7aa
  const fog=course.isUra?new T.Color(baseFog).lerp(new T.Color(0x1a1038),.38).getHex():baseFog
- const node=new T.Group(),floor=course.voyage?routeFloor(T,lite,course,reduced):sushiId?sushiFloor(T,lite,course,reduced):groundArt(T,lite,course,fog)
- const city=course.voyage?routeWorld(T,lite,course,reduced):park?fair(T,lite,course,reduced):clock?clockwork(T,lite,course,reduced):mirror?palace(T,lite,course,reduced):ninja?castle(T,lite,course,reduced):abyss?abyssWorld(T,lite,course,reduced):skyId?skyWorld(T,lite,course,reduced):bridgeId?bridgeWorld(T,lite,course,reduced):sushiId?sushiWorld(T,lite,course,reduced):highwayId?highwayWorld(T,lite,course,reduced):schoolId?schoolWorld(T,lite,course,reduced):marketId?marketWorld(T,lite,course,reduced):sentoId?sentoWorld(T,lite,course,reduced):kitchenId?kitchenWorld(T,lite,course,reduced):themedId?themedWorld(T,lite,course,reduced):town(T,lite,course)
- const dome=sky(T,night||course.isUra||sentoId,!course.isUra&&(marketId||kitchenId))
+ const node=new T.Group(),floor=course.brink?cliffs(T,lite,course,reduced):course.voyage?routeFloor(T,lite,course,reduced):sushiId?sushiFloor(T,lite,course,reduced):groundArt(T,lite,course,fog)
+ const city=course.brink?{group:new T.Group(),instances:floor.instances,update(){},dispose(){}}:course.voyage?routeWorld(T,lite,course,reduced):park?fair(T,lite,course,reduced):clock?clockwork(T,lite,course,reduced):mirror?palace(T,lite,course,reduced):ninja?castle(T,lite,course,reduced):abyss?abyssWorld(T,lite,course,reduced):skyId?skyWorld(T,lite,course,reduced):bridgeId?bridgeWorld(T,lite,course,reduced):sushiId?sushiWorld(T,lite,course,reduced):highwayId?highwayWorld(T,lite,course,reduced):schoolId?schoolWorld(T,lite,course,reduced):marketId?marketWorld(T,lite,course,reduced):sentoId?sentoWorld(T,lite,course,reduced):kitchenId?kitchenWorld(T,lite,course,reduced):themedId?themedWorld(T,lite,course,reduced):town(T,lite,course)
+ const dome=course.brink?horizon(T,course.id):sky(T,night||course.isUra||sentoId,!course.isUra&&(marketId||kitchenId))
  const train=course.dawn&&course.id>=9?flotilla(T,course,lite,reduced):course.voyage?routeTraffic(T,course,lite,reduced):park?parade(T,course,lite,reduced):clock?clockTraffic(T,course,lite,reduced):mirror?palaceTraffic(T,course,lite,reduced):ninja?castleTraffic(T,course,lite,reduced):abyss?abyssTraffic(T,course,lite,reduced):skyId?skyTraffic(T,course,lite,reduced):bridgeId?bridgeTraffic(T,course,lite,reduced):sushiId?sushiTraffic(T,course,lite,reduced):highwayId?highwayTraffic(T,course,lite,reduced):schoolId?schoolTraffic(T,course,lite,reduced):marketId?marketTraffic(T,course,lite,reduced):sentoId?sentoTraffic(T,course,lite,reduced):kitchenId?kitchenTraffic(T,course,lite,reduced):themedId?themedTraffic(T,course,lite,reduced):crossings(T,course)
  const follow=followCamera(T,camera,ground),flow=effects(T,lite,reduced,ground)
  const old={fog:scene.fog,bg:scene.background,far:camera.far,fov:camera.fov}
@@ -73,8 +74,9 @@ export function north(T,scene,camera,course,{lite=false,reduced=false}={}){
  }
  for(const a of tempAssets)a.dispose()
  tempAssets.clear();materials.clear()
- let zoom=0
- function reset(){follow.reset();zoom=0;flow.reset()}
+ const upAxis=new T.Vector3(0,1,0)
+ let zoom=0,curvePan=0
+ function reset(){follow.reset();zoom=0;curvePan=0;flow.reset()}
  function update(v,dt,{rider,idle=false,pull=0,aim=0}={}){
   dt=Math.max(0,Math.min(dt,.08));
   if(park){
@@ -122,6 +124,19 @@ export function north(T,scene,camera,course,{lite=false,reduced=false}={}){
    if(o.visible)o.position.y=base+(reduced?0:.11*Math.sin(.036*v.tick+f.d))
   }
   follow.update(v,dt)
+  if(course.brink){
+   camera.position.y+=1.25
+   camera.rotation.x-=.063
+   // Preview only the tangent of an undivided road. No steering assistance.
+   const z=v.d+21,run=course.bridges.find(b=>z>=b.d0&&z<b.d1)
+   let turn=0
+   if(run?.spans.length===1){
+    const [l,r,m,n]=run.spans[0]
+    turn=T.MathUtils.clamp(((m+n-l-r)/2)/(run.d1-run.d0),-.4,.4)
+   }
+   curvePan+=(turn-curvePan)*(1-Math.exp(-dt/.24))
+   camera.rotateOnWorldAxis(upAxis,-curvePan*(reduced?.055:.143))
+  }
   camera.rotation.order="YXZ"
   const target=reduced?0:Math.min(8,Math.max(0,(v.v-13)*.39))+(v.burn>0?5:0)-pull*3
   zoom+=(target-zoom)*(1-Math.exp(-dt*6))

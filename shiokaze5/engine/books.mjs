@@ -1,8 +1,8 @@
-import {fresh,validCare,interact,afterRun} from './raise.mjs?v=21'
-import {catalog} from '../stages/index.mjs?v=21'
+import {fresh,validCare,interact,afterRun} from './raise.mjs?v=22'
+import {catalog} from '../stages/index.mjs?v=22'
 import {features} from '../core/map.mjs'
-import {cost,newRecord} from '../core/rewards.mjs?v=21'
-import {finish,unlocked,blank} from './progress.mjs?v=21'
+import {cost,newRecord} from '../core/rewards.mjs?v=22'
+import {finish,unlocked,blank} from './progress.mjs?v=22'
 export {unlocked,cost}
 export const cities=[{id:1,title:'横浜',name:'潮風坂',goal:800,bells:features.filter(f=>f.kind==='bell'),fish:features.filter(f=>f.kind==='fish')},...catalog]
 export const equipment={slingshot:'パチンコ',sled:'ソリ',rocket:'ロケット',income:'おさかな'}
@@ -74,7 +74,7 @@ export function changeBook(slot,expected,op,storage=globalThis.localStorage){
    switch(op.type){
     case 'erase':
      if(op.typed!==b.name)fail('名前が一致しません。')
-     storage.removeItem(k+'_beforeS20');storage.removeItem(k+'_beforeS18');storage.removeItem(k+'_beforeS16');storage.removeItem(k+'_beforeS15');storage.removeItem(k+'_beforeBridge');storage.removeItem(k+'_beforeSky');storage.removeItem(k+'_beforeAbyss');storage.removeItem(k+'_beforeNinja');storage.removeItem(k+'_beforeMirror');storage.removeItem(k+'_beforeClock');storage.removeItem(k+'_beforeLuna');storage.removeItem(k+'_beforeCare');storage.removeItem(k)
+     storage.removeItem(k+'_beforeS23');storage.removeItem(k+'_beforeS20');storage.removeItem(k+'_beforeS18');storage.removeItem(k+'_beforeS16');storage.removeItem(k+'_beforeS15');storage.removeItem(k+'_beforeBridge');storage.removeItem(k+'_beforeSky');storage.removeItem(k+'_beforeAbyss');storage.removeItem(k+'_beforeNinja');storage.removeItem(k+'_beforeMirror');storage.removeItem(k+'_beforeClock');storage.removeItem(k+'_beforeLuna');storage.removeItem(k+'_beforeCare');storage.removeItem(k)
      return null
     case 'care':Object.assign(n,interact(b,op));break
     case 'buy':{
@@ -108,6 +108,7 @@ export function changeBook(slot,expected,op,storage=globalThis.localStorage){
   if(raw&&!Object.hasOwn(JSON.parse(raw).records,16)&&storage.getItem(k+'_beforeS16')===null)storage.setItem(k+'_beforeS16',raw)
   if(raw&&!Object.hasOwn(JSON.parse(raw).records,18)&&storage.getItem(k+'_beforeS18')===null)storage.setItem(k+'_beforeS18',raw)
   if(raw&&!Object.hasOwn(JSON.parse(raw).records,20)&&storage.getItem(k+'_beforeS20')===null)storage.setItem(k+'_beforeS20',raw)
+  if(raw&&!Object.hasOwn(JSON.parse(raw).records,23)&&storage.getItem(k+'_beforeS23')===null)storage.setItem(k+'_beforeS23',raw)
   storage.setItem(k,serialized)
   return n
  }

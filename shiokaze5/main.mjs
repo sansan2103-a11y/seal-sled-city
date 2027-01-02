@@ -1,11 +1,13 @@
-import {rollDiamond,withDiamond,earnedDiamond} from './engine/diamond.mjs?v=21'
+import {highlands} from './stages/precipice.mjs?v=22'
+import {fallTip} from './engine/brink.mjs?v=22'
+import {rollDiamond,withDiamond,earnedDiamond} from './engine/diamond.mjs?v=22'
 import {diamondMarker} from './look/diamond.mjs?v=21'
 import {masterThumbnail} from './look/masterthumbs.mjs?v=20'
 import {upgradeText} from './ui/upgrade-view.mjs';
-import {roll,withTreat} from './engine/treat.mjs?v=21'
+import {roll,withTreat} from './engine/treat.mjs?v=22'
 import {marker} from './look/treat.mjs'
-import {installCare,animateCare} from './ui/care.mjs?v=13'
-import {tune,level} from './engine/raise.mjs?v=21'
+import {installCare,animateCare} from './ui/care.mjs?v=22'
+import {tune,level} from './engine/raise.mjs?v=22'
 // 潮風坂 v5（北の雪旅：全15ステージ＋裏ステージ＋ゴーストアザラシ＋冒険の書3枠）
 
 import * as THREE from './vendor/three.module.min.mjs';
@@ -14,7 +16,7 @@ import * as yokohamaPhysics from './core/ride.mjs?v=21';
 import { DT, stats, pace } from './core/ride.mjs?v=21';
 import { smoothClock } from './core/smooth.mjs?v=10';
 import { pullInput, steerInput } from './core/controls.mjs';
-import { cost, prize, stageRewardSpec } from './core/rewards.mjs?v=21';
+import { cost, prize, stageRewardSpec } from './core/rewards.mjs?v=22';
 import { loadSling, rocketNames, slingNames, sledMasterNames, tierFor } from './core/visuals.mjs?v=20';
 import { masterSpec, baseModelTier } from './look/mastergear.mjs?v=20';
 import lunaStage from './stages/luna.mjs?v=20'
@@ -33,15 +35,15 @@ import schoolStage from './stages/school.mjs?v=19'
 import marketStage from './stages/market.mjs?v=19'
 import sentoStage from './stages/sento.mjs?v=18'
 import kitchenStage from './stages/kitchen.mjs?v=19'
-import { makeUraCourse } from './engine/ura.mjs?v=21'
+import { makeUraCourse } from './engine/ura.mjs?v=22'
 import { loadGhost, createRecorder, saveBestGhost, sampleGhost } from './engine/ghost.mjs?v=20'
 import { makeGhostSeal } from './look/ghost.mjs?v=11'
-import {releaseHint} from './ui/release.mjs?v=21'
-import { installCloudSync } from './ui/cloud.mjs?v=14';
-import { stage as loadNorthStage } from './stages/index.mjs?v=21';
-import { advice } from './engine/course.mjs?v=20';
+import {releaseHint} from './ui/release.mjs?v=22'
+import { installCloudSync } from './ui/cloud.mjs?v=22';
+import { stage as loadNorthStage } from './stages/index.mjs?v=22';
+import { advice } from './engine/course.mjs?v=22';
 import { winter } from './look/index.mjs?v=20';
-import { north } from './look/north.mjs?v=20';
+import { north } from './look/north.mjs?v=22';
 import { pup } from './look/pup.mjs';
 import { partnerOf, savePartner, partnerPortrait, partnerRider } from './look/companions.mjs?v=20';
 import { installPicker } from './ui/partners.mjs?v=13';
@@ -58,7 +60,7 @@ import {
   cities, check, readBook, changeBook, unlocked,
   BOOK_SLOTS, createMemoryStorage, loadPrefs, savePrefs, inspectAllSlots,
   inspectLegacySources, detectLegacySources, adaptLegacyToBookData, parseBookBackup, exportBookJson
-} from './store.mjs?v=21';
+} from './store.mjs?v=22';
 
 const URL_PARAMS = new URLSearchParams(location.search);
 const IS_QA = URL_PARAMS.get('qa') === '1';
@@ -80,6 +82,8 @@ const SURFACE_LABELS = {
   slush: { text: '💧 濡れ雪', cls: 'surf-slush' }
 };
 const STAGE_META = {
+  ...Object.fromEntries(highlands.map(c=>[c.id,{id:c.id,title:c.title,name:c.name,goal:c.goal,brief:c.brief,
+    brink:true,badge:c.brink.badge,recLv:c.brink.recLv,ticks:[...c.jumps.map(a=>a[0]),...c.brink.forks.map(a=>a[0])]}])),
   20: {id:20,recLv:60,badge:'🍳 台所',title:kitchenStage.title,name:kitchenStage.name,goal:kitchenStage.goal,brief:kitchenStage.brief,ticks:kitchenStage.traffic.map(a=>a[1])},
   19: {id:19,recLv:58,badge:'♨ 銭湯',title:sentoStage.title,name:sentoStage.name,goal:sentoStage.goal,brief:sentoStage.brief,ticks:sentoStage.traffic.map(a=>a[1])},
   18: {id:18,recLv:56,badge:'🛒 特売',title:marketStage.title,name:marketStage.name,goal:marketStage.goal,brief:marketStage.brief,ticks:marketStage.traffic.map(a=>a[1])},
@@ -1013,7 +1017,7 @@ async function initShiokazeV5() {
     const lvTag = avgLv >= needLv ? `推奨Lv.${needLv} ✅` : `推奨Lv.${needLv}（現在平均Lv.${avgLv}）`;
     ui.title.textContent = `${isUraMode ? '🌙【裏】' : `ST.${currentStageId} `}${meta.title}・${meta.name}`;
     ui.stageBrief.textContent = isUraMode
-      ? `【${lvTag}】風鈴0・代わりにおさかな大量配置！横断＆対向速度UP・おさかな×1.25`
+      ? `【${lvTag}】${meta.brink ? '橋幅がさらに細くなる'+(currentStageId===23?'・横風も強化':'') : '風鈴0・代わりにおさかな大量配置！横断＆対向速度UP'}・おさかな×1.25`
       : `【${lvTag}】${meta.brief}`;
     ui.goBtn.textContent = isUraMode ? `🌙 ${meta.title}・裏へ出発` : `${meta.title}へ出発`;
     if (activeBook) ui.goBtn.textContent += '　💎＋' + stageRewardSpec(currentStageId)[canUra ? 'repeatGems' : 'firstGems'];
@@ -1863,6 +1867,7 @@ async function initShiokazeV5() {
       ? '完走おめでとう！別ルートや装備強化でさらにタイムを縮められるよ'
       : ((currentStageId===19&&r.cause==='fall'?(r.d>3150?'最後は朱色のジャンプ台へ':r.d<1200?'青い縁の曲がりに合わせて早めに外へ':'金の桶の中心か、左右の縁を選ぼう'):hints[r.cause]) || '進路を変えて別のルートを試してみよう');
 
+    if (r.cause==='fall' && getCourse(currentStageId).brink) ui.resHint.textContent=fallTip(getCourse(currentStageId),r);
     // 次ステージが既に開放済みなら次へ進むボタン表示
     if (isGoal && currentStageId < cities.length && activeBook && unlocked(currentStageId + 1, activeBook.records)) {
       ui.resNextBtn.textContent = `${STAGE_META[currentStageId + 1].title}へ進む`;
@@ -2242,8 +2247,8 @@ async function initShiokazeV5() {
       }
       if (currentStageId >= 2 && showTraffic) {
         const text = advice(c, v);
-        showTraffic(v, Boolean(text));
-        if (text && (!c.dawn || c.traffic[v.nextTraffic]?.d-v.d<=59) && warnedCrossing !== v.nextTraffic) {
+        showTraffic(v, !c.brink && Boolean(text));
+        if (!c.brink && text && (!c.dawn || c.traffic[v.nextTraffic]?.d-v.d<=59) && warnedCrossing !== v.nextTraffic) {
           soundMixer?.signal('crossing');
           warnedCrossing = v.nextTraffic;
         }

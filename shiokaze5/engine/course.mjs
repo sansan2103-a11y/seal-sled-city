@@ -1,3 +1,4 @@
+import {guideEdge} from './brink.mjs?v=22'
 import {notice} from './dawn.mjs?v=20'
 import {guide} from './voyage.mjs?v=19'
 import {clip,ellipse,terrain} from '../core/map.mjs'
@@ -9,6 +10,7 @@ const fade=(v,core,width)=>smooth(clip((width-Math.abs(v))/(width-core),0,1))
 export function course(data){
  const {profile,goal:GOAL,patches,drifts}=data,EDGE=42
  function grade(d){
+  if(data.brink)return -data.brink.slope*d
   for(let i=1;i<profile.length;i++)if(d<=profile[i][0]){
    const [a,h]=profile[i-1],[b,j]=profile[i]
    return h+(j-h)*smooth(clip((d-a)/(b-a),0,1))
@@ -44,10 +46,10 @@ export function course(data){
   return {type,d,speed,phase,period,w,l,h,label,base:grade(d),tunnel:tunnels.find(t=>t.d===d)}
  }).sort((a,b)=>a.d-b.d)
  const bridges=data.bridges??[]
- function hasFloor(d,x,margin=.35){
+ function hasFloor(d,x,margin=data.brink?0:.35){
   if(!bridges.length)return true
   for(const b of bridges){
-   if(d>b.d0&&d<b.d1){
+   if(data.brink?d>=b.d0&&d<b.d1:d>b.d0&&d<b.d1){
     if(!b.spans.length)return false
     const t=(d-b.d0)/(b.d1-b.d0)
     for(const [l0,r0,l1=l0,r1=r0] of b.spans){
@@ -85,6 +87,7 @@ export function contact(a,x,y,tick){
  return 'gap'
 }
 export function advice(c,r){
+ if(c.brink)return guideEdge(c,r)
  if(c.dawn&&(!c.traffic[r.nextTraffic]||c.traffic[r.nextTraffic].d-r.d>59)){const line=notice(c,r);if(line)return line}
  const alert=c.kaiten?.notice(r)
  if(alert)return alert

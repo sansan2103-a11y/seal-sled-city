@@ -1,6 +1,6 @@
 import {eat,mealSeconds} from '../look/bites.mjs'
 import {gestures} from './touch.mjs'
-import {craft,gear,food,favorite,level,need,names,boost,hearts} from '../engine/raise.mjs'
+import {craft,gear,food,favorite,level,need,names,boost,hearts} from '../engine/raise.mjs?v=22'
 const art={
  fish:'<path fill="#118fb2" d="M15 21 2 12v24l13-9Q39 49 62 24 39-1 15 21"/><path fill="#c8f8f9" d="M17 25Q42 35 60 24 38 46 17 25"/><circle cx="48" cy="20" r="3" fill="#12395a"/><path d="M31 20l-7 5 9 2" fill="#ffb132"/>',
  feed:'<ellipse cx="32" cy="23" rx="27" ry="10" fill="#9b5233"/><g fill="#e79b42"><circle cx="19" cy="17" r="6"/><circle cx="38" cy="12" r="6"/><circle cx="49" cy="19" r="5"/><circle cx="29" cy="19" r="7"/></g><path fill="#f16545" d="M4 21Q32 29 60 21L53 38Q32 45 11 38Z"/><path d="M6 25Q32 33 58 25" fill="none" stroke="#fff5d7" stroke-width="4"/>',

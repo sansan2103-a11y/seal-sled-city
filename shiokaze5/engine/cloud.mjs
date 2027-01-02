@@ -6,7 +6,7 @@ import {
   cities, check,
   BOOK_SLOTS, BOOK_KEY_PREFIX, PREFS_KEY,
   defaultPrefs, loadPrefs, savePrefs, inspectAllSlots
-} from '../store.mjs?v=14';
+} from '../store.mjs?v=22';
 
 export const CLOUD_SCHEMA = 1;
 export const CLOUD_FLAG_KEY = 'seal_sled_city_cloud_linked_v1';

@@ -1,6 +1,7 @@
+import {gust} from './brink.mjs?v=22'
 import {breeze,obstacle,catchEdge} from './dawn.mjs?v=20'
 import {forces,board,danger} from './voyage.mjs?v=19'
-import {contact,deltaDOncoming} from './course.mjs?v=20'
+import {contact,deltaDOncoming} from './course.mjs?v=22'
 import {clip} from '../core/map.mjs'
 export const DT=1/120
 import {stats} from '../core/equipment.mjs?v=21'
@@ -35,7 +36,7 @@ function step(r, steer=0, fire=false, emit=()=>{}) {
   const rolling=pace(r.v)
   const tide=c.kaiten&&!r.air?c.kaiten.current(r.x,r.d,r.tick):null
   const special=c.voyage&&!r.air?forces(c,r):c.dawn&&!r.air?breeze(c,r):null
-  const tx=(special?.turn??0)+intent*Math.min(21,rolling*.64)+(tide?.turn??0)
+  const tx=(c.brink?gust(c,r.d):0)+(special?.turn??0)+intent*Math.min(21,rolling*.64)+(tide?.turn??0)
   r.dx+=(tx-r.dx)*(1-Math.exp(-dt/(r.air ? .32 : r.surface==='ice' ? .23 : .125)))
   const water=c.onsen&&!r.air?c.onsen.flow(r):null
   if(water)r.dx+=water.turn*(1-Math.exp(-dt/(r.surface==='ice'?.23:.125)))
@@ -61,10 +62,17 @@ function step(r, steer=0, fire=false, emit=()=>{}) {
     emit(kind,r,ob);emit('stop',r)
   }
   const onFloor=hasFloor(r.d,r.x)||Boolean(c.voyage?.trains&&board(c,r))||Boolean(c.onsen?.support(r))||catchEdge(c,r)
+  // A missed lip has a short steering recovery window. A real ramp
+  // jump is exempt. No edge snap, permanent shields or invisible platforms.
+  if(c.brink){
+    if(onFloor)r.offEdge=0
+    else if(!r.rampFlight)r.offEdge=(r.offEdge||0)+1
+    if(r.offEdge>14){stop('fall','fall',null);return}
+  }
   if(!r.air&&!onFloor){r.air=true;r.dy=Math.min(r.dy,-1.5)}
   if(r.air) {
     r.y+=r.dy*dt-9*dt*dt;r.dy-=18*dt
-    if(onFloor&&r.y<=z&&r.y>=z-2.6){r.air=false;r.dy=0;r.y=z;emit('land',r)}
+    if(onFloor&&r.y<=z&&r.y>=z-2.6){r.air=false;if(c.brink)r.rampFlight=false;r.dy=0;r.y=z;emit('land',r)}
     else if((!onFloor&&r.y<z-4.2)||(onFloor&&r.y<z-2.8)){stop('fall','fall',null);return}
   } else r.y=z
   // Minimum obstacle depth is 1.5 m, max step 0.37 m. Small props absorb momentum only once.
@@ -115,6 +123,7 @@ function step(r, steer=0, fire=false, emit=()=>{}) {
     if(f.kind==='fish')r.fish++
     if(f.kind==='jump'){
       if(r.air||r.v<5)continue
+      if(c.brink)r.rampFlight=true
       r.air=true;r.dy=(c.dawn?.gusts?.some(([d])=>d===f.d)?f.kick+2.3:f.kick)+clip((r.v-16)*.08,-.6,1.6)
     }
     emit(f.kind,r,f)
