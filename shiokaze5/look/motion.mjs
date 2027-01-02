@@ -1,5 +1,24 @@
 import {ground} from '../core/map.mjs'
 import {rng} from './surface.mjs'
+// The mechanical thrust curve flattens near Lv.50. Give later upgrades a
+// perceptible change as well, including a step at each new engine unlock.
+export function boostPower(level){
+ const lv=Math.max(1,Math.min(100,Math.floor(Number(level)||1)))
+ const ratio=(lv-1)/99
+ return .54*ratio+.22*Math.sqrt(ratio)+.24*Math.floor((lv-1)/5)/19
+}
+// Read the simulation clock, so slow frames, replays and pause don't desync.
+// One short ignition surge, a steady jet and a taper during the last 100ms.
+export function surge(v){
+ if(!(v.burn>0)||(v.status&&v.status!=='run'))return 0
+ const ticks=Math.min(90,v.burn+(1-(v.alpha??1)))
+ return (v.boostFX||0)*Math.min(1,ticks/12)*(1+.42*Math.max(0,(ticks-69)/21)**2)
+}
+export function zoomTarget(v,pull,reduced){
+ if(reduced)return 0
+ const kick=v.burn>0&&(!v.status||v.status==='run')?5+3.25*surge(v):0
+ return Math.min(8,Math.max(0,(v.v-13)*.39))+kick-pull*3
+}
 // All effects are cosmetic. No simulation step, second clock, or player transform adjustment.
 export function effects(T,lite,reduced,groundAt=ground){
  const ground=groundAt
@@ -92,17 +111,17 @@ export function effects(T,lite,reduced,groundAt=ground){
  }
  // Screen-edge glints leave the centre and the upper HUD clear.
  const wind=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
-  uniforms:{phase:{value:0},force:{value:0}},depthTest:false,depthWrite:false,transparent:true,
+  uniforms:{phase:{value:0},force:{value:0},push:{value:0}},depthTest:false,depthWrite:false,transparent:true,
   vertexShader:`varying vec2 U;void main(){U=position.xy;gl_Position=vec4(U,0.,1.);}`,
-  fragmentShader:`varying vec2 U;uniform float phase,force;
+  fragmentShader:`varying vec2 U;uniform float phase,force,push;
   void main(){
    float side=smoothstep(.54,.97,abs(U.x))*(1.-smoothstep(.56,.90,abs(U.y)));
    vec2 p=U-vec2(0.,.18);
    float a=atan(p.y,p.x)*10.;
    float h=fract(sin(floor(a)*45.32)*512.);
    float k=fract(length(p)*.96-phase*(.74+h*.7)+h*7.);
-   float line=1.-smoothstep(.0,.029,abs(fract(a)-.5));
-   gl_FragColor=vec4(.95,1.,1.,force*side*line*smoothstep(.55,.98,k)*.78);
+   float line=1.-smoothstep(.0,.029+.022*push,abs(fract(a)-.5));
+   gl_FragColor=vec4(.95,1.,1.,force*side*line*smoothstep(.55-.2*push,.98,k)*.78);
   }`}))
  wind.frustumCulled=false;wind.renderOrder=20;group.add(wind)
  function signal(k){
@@ -119,8 +138,11 @@ export function effects(T,lite,reduced,groundAt=ground){
   track(v,dt,running&&speed>1)
   const u=wind.material.uniforms
   flash=Math.max(0,flash-2.4*dt)
-  u.phase.value+=dt*(.42+speed*.046)
-  u.force.value=reduced?0:Math.min(1,Math.max(0,(speed-19)/23)+(v.burn>0?.49:0)+flash*.3)
+  const power=running?surge(v):0
+  const push=reduced?0:power
+  u.push.value=push
+  u.phase.value+=dt*(.42+speed*.046+1.34*push)
+  u.force.value=reduced?0:Math.min(1,Math.max(0,(speed-19)/23)+(running&&v.burn>0?.49+.18*push:0)+flash*.3)
   wind.visible=u.force.value>.03
   const mult=(lite?.56:1)*(reduced?.32:1)
   if(!v.air&&speed>2){
@@ -150,16 +172,21 @@ export function effects(T,lite,reduced,groundAt=ground){
      flame.visible=true
      emitter.getWorldPosition(flame.position)
      rider.node.getWorldQuaternion(flame.quaternion)
-     flame.scale.z=Math.min(1,v.burn/10)*(reduced?1:1+.122*Math.sin(v.tick*.74+k*2))
+     const width=1+power*(reduced?.15:.31)
+     const flicker=reduced?1:1+.065*Math.sin(v.tick*.42+k*2)
+     const length=Math.min(1,v.burn/10)*(1+power*(reduced?.23:.56))*flicker
+     flame.scale.set(width,width,length)
     }
-    jet+=dt*(lite?85:160)
+    // Cap total output on quad engines. Reuse the same fixed-size pool.
+    const streams=Math.max(2,rider.nozzles.length)
+    jet+=dt*(lite?85:160)*(1+.39*push)*(2/streams)*(reduced?.43:1)
 
     while(jet>=1){
      jet--
      for(const emitter of rider.nozzles){
       emitter.getWorldPosition(tip)
       const f=rand()
-      send(tip.x+.09*(rand()-.5),tip.y,tip.z+.1,-.24*v.dx,rand()*.65,6+5*rand(),.09+rand()*.08,.08+f*.16,f<.54?2:3)
+      send(tip.x+.09*(rand()-.5),tip.y,tip.z+.1,-.24*v.dx,rand()*.65,6+5*rand()+6*push,.09+rand()*.08,(.08+f*.16)*(1+.28*push),f<.54?2:3)
      }
     }
   }

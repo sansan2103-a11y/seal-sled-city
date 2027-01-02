@@ -21,7 +21,7 @@ import {town} from './town.mjs'
 import {crossings} from './crossings.mjs?v=23'
 import {disposeModel} from '../core/visuals.mjs?v=24'
 import {followCamera} from '../core/smooth.mjs?v=10'
-import {effects} from './motion.mjs?v=10'
+import {effects,zoomTarget} from './motion.mjs?v=25'
 export function north(T,scene,camera,course,{lite=false,reduced=false}={}){
  const {ground,features}=course,night=course.theme==='night'
  const park=course.id===5,clock=course.id===6,mirror=course.id===7,ninja=course.id===8,abyss=course.id===9,skyId=course.id===10,bridgeId=course.id===11,sushiId=course.id===12,highwayId=course.id===16,schoolId=course.id===17,marketId=course.id===18,sentoId=course.id===19,kitchenId=course.id===20,themedId=course.id>=13&&course.id<=15
@@ -134,8 +134,8 @@ export function north(T,scene,camera,course,{lite=false,reduced=false}={}){
    camera.rotateOnWorldAxis(upAxis,-curvePan*(reduced?.055:.143))
   }
   camera.rotation.order="YXZ"
-  const target=reduced?0:Math.min(8,Math.max(0,(v.v-13)*.39))+(v.burn>0?5:0)-pull*3
-  zoom+=(target-zoom)*(1-Math.exp(-dt*6))
+  const target=zoomTarget(v,pull,reduced)
+  zoom+=(target-zoom)*(1-Math.exp(-dt*(6+(v.burn>0?4*(v.boostFX||0):0))))
   // Elevated sightline at launch fades with distance. Uses distance, never a frame counter.
   const start=1-T.MathUtils.smoothstep(v.d,0,27)
   if(start>0){

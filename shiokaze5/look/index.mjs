@@ -4,7 +4,7 @@ import {port} from './port.mjs'
 import {ground,features} from '../core/map.mjs'
 import {makeTrain,disposeModel} from '../core/visuals.mjs?v=24'
 import {followCamera} from '../core/smooth.mjs?v=10'
-import {effects} from './motion.mjs?v=10'
+import {effects,zoomTarget} from './motion.mjs?v=25'
 export function winter(T,scene,camera,{lite=false,reduced=false}={}){
  const node=new T.Group(),floor=groundArt(T,lite),city=port(T,lite),dome=sky(T),train=makeTrain(T)
  const follow=followCamera(T,camera,ground),flow=effects(T,lite,reduced)
@@ -72,8 +72,8 @@ export function winter(T,scene,camera,{lite=false,reduced=false}={}){
    if(o.visible)o.position.y=base+(reduced?0:.11*Math.sin(.036*v.tick+f.d))
   }
   follow.update(v,dt)
-  const target=reduced?0:Math.min(8,Math.max(0,(v.v-13)*.39))+(v.burn>0?5:0)-pull*3
-  zoom+=(target-zoom)*(1-Math.exp(-dt*6))
+  const target=zoomTarget(v,pull,reduced)
+  zoom+=(target-zoom)*(1-Math.exp(-dt*(6+(v.burn>0?4*(v.boostFX||0):0))))
   // Elevated sightline at launch fades with distance. Uses distance, never a frame counter.
   const start=1-T.MathUtils.smoothstep(v.d,0,27)
   if(start>0){

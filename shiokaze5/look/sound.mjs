@@ -3,7 +3,7 @@ import {rng} from './surface.mjs'
 export const sampleRate=32000
 export function sample(key){
  const looping=['wind','edge','powder','engine'].includes(key)
- const duration=looping?3.2:({crossing:.55,launch:.43,land:.37,fish:.38,bell:1.25,goal:1.7,ignite:.65,trainClear:.67,underpass:.66,jump:.36,bump:.19,crash:.52,trainHit:.56,fall:.68})[key]
+ const duration=looping?3.2:({crossing:.55,launch:.43,land:.37,fish:.38,bell:1.25,goal:1.7,ignite:.65,ignitionThump:.32,trainClear:.67,underpass:.66,jump:.36,bump:.19,crash:.52,trainHit:.56,fall:.68})[key]
  if(!duration)return null
  const data=new Float32Array(Math.round(sampleRate*duration)),rand=rng(1713+key.length)
  let low=0,mid=0
@@ -27,6 +27,8 @@ export function sample(key){
    case 'launch':v=.43*tone(282,-871)*Math.exp(-12*t)+1.35*low*Math.sin(x*Math.PI);break
    case 'jump':v=(.93*mid+.06*tone(365,964))*Math.sin(Math.PI*x);break
    case 'ignite':v=(.23*tone(47,231)+low*2.1+mid*.41)*Math.sin(Math.PI*Math.sqrt(x));break
+   // Fast attack with an audible upper harmonic on small phone speakers.
+   case 'ignitionThump':v=(.48*tone(157,-289)+.23*tone(314,-578)+.98*noisy)*Math.min(1,t*120)*Math.exp(-12*t);break
    case 'land':case 'bump':v=(.37*tone(105,-248)+mid*.96)*Math.exp(-9*t);break
    case 'trainHit':case 'crash':v=(.53*tone(175,-255)+mid*1.04)*Math.exp(-7*t)+.19*plink(391,.045);break
    case 'fall':v=(.42*tone(640,-760)+.28*low)*Math.exp(-2.8*t);break
@@ -38,25 +40,31 @@ export function sample(key){
 export function levels(v){
  const s=Math.min(1,v.v/38)
  const g=v.air?0:Math.min(1,s*1.4)
- return [.07*s+.18*s*s+(v.air?.055:0),v.surface==='ice'?g*.15:0,v.surface==='ice'?0:g*(v.surface==='deep'?.23:.084),v.burn>0?.29:0]
+ return [.07*s+.18*s*s+(v.air?.055:0),v.surface==='ice'?g*.15:0,v.surface==='ice'?0:g*(v.surface==='deep'?.23:.084),v.burn>0?.29+.065*(v.boostFX||0):0]
 }
 export function mixer(context,output=context.destination){
  const root=context.createGain(),cache=new Map(),voices=new Set()
  root.gain.value=.68;root.connect(output)
- function play(key,loop=false){
+ function play(key,loop=false,volume=1){
   if(!cache.has(key)){
    const samples=sample(key);if(!samples)return
    const b=context.createBuffer(1,samples.length,sampleRate);b.copyToChannel(samples,0);cache.set(key,b)
   }
   const a=context.createBufferSource(),gain=context.createGain()
   a.buffer=cache.get(key);a.loop=loop;a.connect(gain);gain.connect(root)
-  gain.gain.value=loop?0:1;a.onended=()=>{a.disconnect();gain.disconnect();voices.delete(a)}
+  gain.gain.value=loop?0:volume;a.onended=()=>{a.disconnect();gain.disconnect();voices.delete(a)}
   voices.add(a);a.start()
   return gain.gain
  }
  const channels=['wind','edge','powder','engine'].map(key=>play(key,true))
  function update(v){const g=levels(v);channels.forEach((a,i)=>a.setTargetAtTime(g[i],context.currentTime,.05))}
- return {update,signal:k=>{if(!['wind','edge','powder','engine'].includes(k))play(k)},
+ return {update,signal:(k,power=0)=>{
+   if(k==='ignite'&&power>0){
+    // Blend the attack without turning up the entire mix.
+    play(k,false,1-.12*power)
+    play('ignitionThump',false,.58*power)
+   }else if(!['wind','edge','powder','engine'].includes(k))play(k)
+  },
   mute:b=>root.gain.setTargetAtTime(b?0:.68,context.currentTime,.015),
   stop(){channels.forEach(a=>a.setTargetAtTime(0,context.currentTime,.036))},
   dispose(){for(const v of voices)v.stop();root.disconnect();cache.clear()}}

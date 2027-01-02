@@ -38,18 +38,19 @@ import kitchenStage from './stages/kitchen.mjs?v=19'
 import { makeUraCourse } from './engine/ura.mjs?v=23'
 import { loadGhost, createRecorder, saveBestGhost, sampleGhost } from './engine/ghost.mjs?v=23'
 import { makeGhostSeal } from './look/ghost.mjs?v=11'
-import {releaseHint} from './ui/release.mjs?v=24'
+import {releaseHint} from './ui/release.mjs?v=25'
 import { installCloudSync } from './ui/cloud.mjs?v=24';
 import { stage as loadNorthStage } from './stages/index.mjs?v=23';
 import { advice } from './engine/course.mjs?v=23';
-import { winter } from './look/index.mjs?v=24';
-import { north } from './look/north.mjs?v=24';
+import { winter } from './look/index.mjs?v=25';
+import { north } from './look/north.mjs?v=25';
 import { pup } from './look/pup.mjs';
 import { partnerOf, savePartner, partnerPortrait, partnerRider } from './look/companions.mjs?v=24';
 import { installPicker } from './ui/partners.mjs?v=24';
 import { mount } from './look/gear.mjs?v=9';
 import { radar } from './look/radar.mjs?v=23';
-import { mixer } from './look/sound.mjs?v=10';
+import { boostPower } from './look/motion.mjs?v=25';
+import { mixer } from './look/sound.mjs?v=25';
 import { wallet } from './ui/wallet.mjs';
 import { makeProbe } from './qa/probe.mjs';
 import { plans as yokohamaPlans } from './qa/drive.mjs?v=23';
@@ -1380,6 +1381,8 @@ async function initShiokazeV5() {
 
     const upgrades = customUpgrades || (activeBook ? activeBook.upgrades : { slingshot: 1, sled: 1, income: 1, rocket: 1 });
     ride = c.start(upgrades, power, aim);
+    // Cosmetic swaps don't affect the actual engine or the strength of its cues.
+    ride.boostFX = boostPower(upgrades.rocket);
     if(recordRun && activeBook && !customUpgrades && !physicsDriver)tune(activeBook,partner,ride,power);
     ride._recordRun = recordRun;
     drop = !IS_QA && recordRun && !customUpgrades && !physicsDriver && activeBook?.care?.snacks<99 ? roll(currentStageId) : null;
@@ -1439,7 +1442,7 @@ async function initShiokazeV5() {
 
   function onRideEvent(kind, r) {
     art?.signal(kind);
-    soundMixer?.signal(kind);
+    soundMixer?.signal(kind, r.boostFX);
     if (kind === 'ignite') {
       ui.rocketBtn.classList.add('spent');
       ui.rocketHint.classList.add('sk5-hidden');
