@@ -1,4 +1,4 @@
-import {roadSign} from './wayfinding.mjs?v=26'
+import {finishLine} from './wayfinding.mjs?v=27'
 // All moving positions are evaluated from the same clock as collisions. No timers or extra RAF.
 import {workshop,ink,cream,milk,red,gold,amber,wine,teal,sea,cedar,coal,leaf,light} from './yuProps.mjs?v=18'
 const S=Math.sin,C=Math.cos,pi=Math.PI
@@ -97,6 +97,7 @@ export function sentoFloor(T,lite,c){
   for(const z of [0,3])for(const s of [-1,1])a.bar(light,0,.29,z+.3,s*3.25,.29,z+2.6,.49,.16)
   bank.add(conform(a.bake(),c,d),x,d,0,10)
  }
+ bank.add(finishLine(build,c),0,c.goal,0,8)
  for(const q of c.onsen.tubs){
   const obj=kit.sculpt('goldTub')
   bank.add(obj,q.x,q.a,0,q.b-q.a+10,(m,v)=>{
@@ -145,10 +146,12 @@ export function sentoWorld(T,lite,c,reduced){
   b.box(light,x,y,z,1.76,3.91,1.6)
   for(const a of [-1,1])b.box(ink,x+a*.72,y,z, .09,4,1.72)
  }
- const titles={73:'湯船に注意',401:'ふちを走ろう',692:'左右のふちへ',924:'湯船に注意',1270:'金の桶に乗ろう',1784:'放水に注意',2054:'蒸気をよけよう',2310:'左右のふちへ',2610:'金の桶に乗ろう',3050:'赤い台で跳ぼう',3300:'ゴール'}
- for(const [d0,title] of Object.entries(titles)){
-  const d=Number(d0),b=build(),sky=d>=2310,colour=d===1784||d===2054?wine:sky?plum:indigo
-  for(const o of c.obstacles.filter(q=>q.d===d)){
+ const isGate=o=>o.type==='sentoGate'||o.type==='finishSento'
+ const gates=new Set(c.obstacles.filter(isGate).map(o=>o.d))
+ for(const d of gates){
+  const b=build(),sky=d>=2310,colour=d===1784||d===2054?wine:sky?plum:indigo
+  const doors=c.obstacles.filter(q=>q.d===d&&isGate(q))
+  for(const o of doors){
    const {w,x}=o
    b.box(beams,x,5.8,0,2*w,11.6,3.2)
    const n=Math.max(1,Math.round(w/2.6))
@@ -173,25 +176,20 @@ export function sentoWorld(T,lite,c,reduced){
   b.box(gold,0,13.8,0,94,.22,6.66)
   b.box(slate,0,14.4,0,91,1,3.6)
   for(const k of [-1,1])b.bar(slate,43*k,13.48,0,48*k,15.15,0,1.3,6.5)
-  const breadth=Math.max(24,title.length*5.23+3)
-  b.box(beams,0,16.55,2.88,breadth+1.5,8.4,1)
-  b.box(light,0,16.55,3.43,breadth,7.45,.24)
-
-  const doors=c.obstacles.filter(q=>q.d===d)
   for(let i=1;i<doors.length;i++){
    const x=(doors[i-1].x+doors[i-1].w+doors[i].x-doors[i].w)/2
    for(const j of [-1,1])b.bar(aqua,x,11.5,2.2,x+2*j,12.8,2.2,.55,.34)
   }
-  add(roadSign(T,b.bake(),title,16.55,3.65,breadth-.48,7.02),0,d,0,16,(o,v)=>{o.visible=v.d<d+2.66})
+  add(b.bake(),0,d,0,16,(o,v)=>{o.visible=v.d<d+2.66})
   for(const side of [-1,1]){
-   const l=lantern.clone();l.scale.setScalar(1.74);add(l,side*(breadth/2+4.2),d-3,15.6,15)
+   const l=lantern.clone();l.scale.setScalar(1.74);add(l,side*18,d-3,15.6,15)
   }
   if([73,692,2310,3300].includes(d)){
    const friend=(d===692?baby:duck).clone();friend.scale.setScalar(3.1);friend.rotation.y=-1.07
    add(friend,-28,d,14.9,15)
   }
  }
- for(const o of c.obstacles.filter(q=>!titles[q.d])){
+ for(const o of c.obstacles.filter(q=>!isGate(q))){
   const b=build(),w=o.w,h=o.h
   b.box(o.type==='lockerPillar'?cedar:milk,0,h*.5,0,w*2,h,4.8)
   for(let i=-w+1;i<w;i+=2)for(let j=1;j<=5;j+=2){

@@ -1,17 +1,17 @@
-import {roadSign} from './wayfinding.mjs?v=26'
+import {finishLine} from './wayfinding.mjs?v=27'
 import {pieces} from './pieces.mjs?v=26'
 import {convoys,rowDistance,trainX,heat,swing,merging} from '../engine/voyage.mjs?v=26'
 import {ink,milk,red,cream,light,teal,coal,gold,leaf,cedar,amber} from './yuProps.mjs?v=18'
 const C=Math.cos,S=Math.sin,P=Math.PI,blue=0x16ebff,pink=0xff3d9d,hot=0xff6927,dark=0x171734,steel=0x5d779d
-// Track, accent, atmosphere and signs are intentionally different for each destination.
+// Track, accent and atmosphere are intentionally different for each destination.
 const palette={
- 13:[0x493645,0x3a2839,0xff6433,0x792536,'黒い岩の上へ'],
- 14:[0x141e52,0x202e65,blue,0x221653,'次の印をふもう'],
- 15:[0x4e4685,0x423c78,0xffcf64,0x1d1850,'金の屋根へ'],
- 16:[0x384765,0x3d4d63,0xa9f8e3,0xdc8c75,'前から車が来る！'],
- 17:[0xdba16b,0xe4ad76,0x22bca5,0xffdab2,'机をよけよう'],
- 18:[0xf5f1dd,0xd9ede7,0xff5537,0xbddeeb,'果物を集めよう'],
- 20:[0x974632,0xbc5c3d,0xffde69,0x8a3d54,'目玉焼きで跳ぼう']}
+ 13:[0x493645,0x3a2839,0xff6433,0x792536],
+ 14:[0x141e52,0x202e65,blue,0x221653],
+ 15:[0x4e4685,0x423c78,0xffcf64,0x1d1850],
+ 16:[0x384765,0x3d4d63,0xa9f8e3,0xdc8c75],
+ 17:[0xdba16b,0xe4ad76,0x22bca5,0xffdab2],
+ 18:[0xf5f1dd,0xd9ede7,0xff5537,0xbddeeb],
+ 20:[0x974632,0xbc5c3d,0xffde69,0x8a3d54]}
 export const voyageFog=i=>palette[i][3]
 function bank(T,c,lite){
  const group=new T.Group(),items=[]
@@ -73,6 +73,7 @@ export function routeFloor(T,lite,c,reduced){
  }
  const bake=(o,d,x,r=14,fn)=>add(conform(o.bake(),c,d),x,d,0,r,fn)
  function chevron(o,y,z,w,col){for(const s of [-1,1])o.bar(col,0,y,z-2.1,s*w,y,z+1,.56,.15)}
+ add(finishLine(build,c),0,c.goal,0,8)
  for(const [d,x] of c.landings||[]){
   const o=build()
   for(const z of [-4,-8,-12])chevron(o,.115,z,3.9,0x6affec)
@@ -196,7 +197,7 @@ export function routeTraffic(T,c,lite,reduced){
 }
 export function routeWorld(T,lite,c,reduced){
  const db=bank(T,c,lite),{add}=db,k=pieces(T,lite),{build,model}=k,m=c.voyage,id=c.id
- const [base,base2,accent,fog,titles]=palette[id],gates=new Map(),random=x=>Math.abs(S(x*318.3))
+ const [,base2,accent]=palette[id],gates=new Map(),random=x=>Math.abs(S(x*318.3))
  const col=id===13?coal:id===14?dark:id===15?0x342759:id===16?steel:id===17?0x704237:id===18?0x187670:0x792536
  for(const o of c.obstacles){
   const {gate,w,x,d,h,l}=o
@@ -249,7 +250,7 @@ export function routeWorld(T,lite,c,reduced){
   add(l>5?conform(b.bake(),c,d):b.bake(),x,d,0,l+2,(o,v)=>{if(v.d>d+l+1.06)o.visible=false})
  }
  for(const [d,row]of gates){
-  const b=build(),title=d>c.goal-66?'ゴール':d===m.checkout?'３種類で中央へ':titles,color=id===16?0x106d58:id===17?0x224f47:id===18?red:col
+  const b=build()
   b.box(col,0,11.6,0,88,1.81,3.58)
   b.box(accent,0,12.59,0,89,.44,3.83)
   for(let j=1;j<row.length;j++){
@@ -259,10 +260,7 @@ export function routeWorld(T,lite,c,reduced){
    b.box(milk,x,10.85,2.24,.64,2.42,.26)
    for(const s of [-1,1])b.bar(milk,x,9.23,2.24,x+1.65*s,10.65,2.24,.65,.28)
   }
-  const W=Math.max(title.length*4.51,23)
-  b.box(accent,0,15.54,1.6,W+1,6.95,1.2)
-  b.box(color,0,15.54,2.27,W,6.38,.45)
-  add(roadSign(T,b.bake(),title,15.54,2.55,W,6.3),0,d,0,10,(o,v)=>{o.visible=v.d<d+3})
+  add(b.bake(),0,d,0,10,(o,v)=>{o.visible=v.d<d+3})
  }
  // Conditions and previews come from the same per-run state as collision checks.
  for(const [p,q,s,f] of m.switches||[]){

@@ -38,12 +38,12 @@ import kitchenStage from './stages/kitchen.mjs?v=26'
 import { makeUraCourse } from './engine/ura.mjs?v=26'
 import { loadGhost, createRecorder, saveBestGhost, sampleGhost } from './engine/ghost.mjs?v=26'
 import { makeGhostSeal } from './look/ghost.mjs?v=11'
-import {releaseHint} from './ui/release.mjs?v=26'
+import {releaseHint} from './ui/release.mjs?v=27'
 import { installCloudSync } from './ui/cloud.mjs?v=26';
 import { stage as loadNorthStage } from './stages/index.mjs?v=26';
 import { advice } from './engine/course.mjs?v=26';
 import { winter } from './look/index.mjs?v=25';
-import { north } from './look/north.mjs?v=26';
+import { north } from './look/north.mjs?v=27';
 import { pup } from './look/pup.mjs';
 import { partnerOf, savePartner, partnerPortrait, partnerRider } from './look/companions.mjs?v=24';
 import { installPicker } from './ui/partners.mjs?v=24';
