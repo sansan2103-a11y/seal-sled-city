@@ -1,4 +1,5 @@
 import {cliffs,horizon} from './precipice.mjs?v=26'
+import {trickyWorld,trickyHorizon} from './tricky.mjs?v=28'
 import {routeWorld,routeFloor,routeTraffic,voyageFog} from './voyage.mjs?v=27'
 import {combine} from './batch.mjs'
 import {groundArt as originalFloor,sky} from './northSurface.mjs?v=15'
@@ -26,11 +27,11 @@ export function north(T,scene,camera,course,{lite=false,reduced=false}={}){
  const {ground,features}=course,night=course.theme==='night'
  const park=course.id===5,clock=course.id===6,mirror=course.id===7,ninja=course.id===8,abyss=course.id===9,skyId=course.id===10,bridgeId=course.id===11,sushiId=course.id===12,highwayId=course.id===16,schoolId=course.id===17,marketId=course.id===18,sentoId=course.id===19,kitchenId=course.id===20,themedId=course.id>=13&&course.id<=15
  const manorFog=new T.Color(0x201738),belfryFog=new T.Color(0x2d1e17),hallFog=new T.Color(0x161b3d),keepFog=new T.Color(0x1b1224),trenchFog=new T.Color(0x091933),stormFog=new T.Color(0x241d40),voidFog=new T.Color(0x080d22)
- const baseFog=course.brink?({21:0xfba180,22:0x327abc,23:0x8c51b3})[course.id]:course.voyage?voyageFog(course.id):park?0x635997:clock?0xe3a87e:mirror?0x3e5596:ninja?0x35254d:abyss?0x164266:skyId?0xe89c86:bridgeId?0x121d42:sushiId?0xf5cfa0:highwayId?0x121a30:schoolId?0xf2b982:marketId?0xe8f5f2:sentoId?0xdff5fa:kitchenId?0xfaf0df:themedId?themedFog(course.id):night?0x7b92d4:0xffc7aa
+ const baseFog=(course.magnet||course.glass)?({24:0x162038,25:0x3b2254})[course.id]:course.brink?({21:0xfba180,22:0x327abc,23:0x8c51b3})[course.id]:course.voyage?voyageFog(course.id):park?0x635997:clock?0xe3a87e:mirror?0x3e5596:ninja?0x35254d:abyss?0x164266:skyId?0xe89c86:bridgeId?0x121d42:sushiId?0xf5cfa0:highwayId?0x121a30:schoolId?0xf2b982:marketId?0xe8f5f2:sentoId?0xdff5fa:kitchenId?0xfaf0df:themedId?themedFog(course.id):night?0x7b92d4:0xffc7aa
  const fog=course.isUra?new T.Color(baseFog).lerp(new T.Color(0x1a1038),.38).getHex():baseFog
- const node=new T.Group(),floor=course.brink?cliffs(T,lite,course,reduced):course.voyage?routeFloor(T,lite,course,reduced):sushiId?sushiFloor(T,lite,course,reduced):groundArt(T,lite,course,fog)
- const city=course.brink?{group:new T.Group(),instances:floor.instances,update(){},dispose(){}}:course.voyage?routeWorld(T,lite,course,reduced):park?fair(T,lite,course,reduced):clock?clockwork(T,lite,course,reduced):mirror?palace(T,lite,course,reduced):ninja?castle(T,lite,course,reduced):abyss?abyssWorld(T,lite,course,reduced):skyId?skyWorld(T,lite,course,reduced):bridgeId?bridgeWorld(T,lite,course,reduced):sushiId?sushiWorld(T,lite,course,reduced):highwayId?highwayWorld(T,lite,course,reduced):schoolId?schoolWorld(T,lite,course,reduced):marketId?marketWorld(T,lite,course,reduced):sentoId?sentoWorld(T,lite,course,reduced):kitchenId?kitchenWorld(T,lite,course,reduced):themedId?themedWorld(T,lite,course,reduced):town(T,lite,course)
- const dome=course.brink?horizon(T,course.id):sky(T,night||course.isUra||sentoId,!course.isUra&&(marketId||kitchenId))
+ const node=new T.Group(),floor=(course.magnet||course.glass)?trickyWorld(T,lite,course,reduced):course.brink?cliffs(T,lite,course,reduced):course.voyage?routeFloor(T,lite,course,reduced):sushiId?sushiFloor(T,lite,course,reduced):groundArt(T,lite,course,fog)
+ const city=(course.magnet||course.glass||course.brink)?{group:new T.Group(),instances:floor.instances,update(){},dispose(){}}:course.voyage?routeWorld(T,lite,course,reduced):park?fair(T,lite,course,reduced):clock?clockwork(T,lite,course,reduced):mirror?palace(T,lite,course,reduced):ninja?castle(T,lite,course,reduced):abyss?abyssWorld(T,lite,course,reduced):skyId?skyWorld(T,lite,course,reduced):bridgeId?bridgeWorld(T,lite,course,reduced):sushiId?sushiWorld(T,lite,course,reduced):highwayId?highwayWorld(T,lite,course,reduced):schoolId?schoolWorld(T,lite,course,reduced):marketId?marketWorld(T,lite,course,reduced):sentoId?sentoWorld(T,lite,course,reduced):kitchenId?kitchenWorld(T,lite,course,reduced):themedId?themedWorld(T,lite,course,reduced):town(T,lite,course)
+ const dome=(course.magnet||course.glass)?trickyHorizon(T,course.id):course.brink?horizon(T,course.id):sky(T,night||course.isUra||sentoId,!course.isUra&&(marketId||kitchenId))
  const train=course.voyage?routeTraffic(T,course,lite,reduced):park?parade(T,course,lite,reduced):clock?clockTraffic(T,course,lite,reduced):mirror?palaceTraffic(T,course,lite,reduced):ninja?castleTraffic(T,course,lite,reduced):abyss?abyssTraffic(T,course,lite,reduced):skyId?skyTraffic(T,course,lite,reduced):bridgeId?bridgeTraffic(T,course,lite,reduced):sushiId?sushiTraffic(T,course,lite,reduced):highwayId?highwayTraffic(T,course,lite,reduced):schoolId?schoolTraffic(T,course,lite,reduced):marketId?marketTraffic(T,course,lite,reduced):sentoId?sentoTraffic(T,course,lite,reduced):kitchenId?kitchenTraffic(T,course,lite,reduced):themedId?themedTraffic(T,course,lite,reduced):crossings(T,course)
  const follow=followCamera(T,camera,ground),flow=effects(T,lite,reduced,ground)
  const old={fog:scene.fog,bg:scene.background,far:camera.far,fov:camera.fov}
@@ -120,7 +121,7 @@ export function north(T,scene,camera,course,{lite=false,reduced=false}={}){
    if(o.visible)o.position.y=base+(reduced?0:.11*Math.sin(.036*v.tick+f.d))
   }
   follow.update(v,dt)
-  if(course.brink){
+  if(course.brink||course.magnet||course.glass){
    camera.position.y+=1.25
    camera.rotation.x-=.063
    // Preview only the tangent of an undivided road. No steering assistance.

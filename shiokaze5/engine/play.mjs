@@ -1,6 +1,7 @@
 import {gust} from './brink.mjs?v=22'
 import {forces,board,danger} from './voyage.mjs?v=26'
-import {contact,deltaDOncoming} from './course.mjs?v=26'
+import {magnetForce,magnetSupport,glassSupport,updateFragiles,mirrorInverted} from './trick.mjs?v=28'
+import {contact,deltaDOncoming} from './course.mjs?v=28'
 import {clip} from '../core/map.mjs'
 export const DT=1/120
 import {stats} from '../core/equipment.mjs?v=21'
@@ -31,11 +32,14 @@ function step(r, steer=0, fire=false, emit=()=>{}) {
     r.spent=r.s.boost*(.64+.66*clip((20-r.v)/13,0,1))
     emit('ignite',r)
   }
-  const intent=clip(steer+r.aim*clip(1-old/64,0,1),-1,1)
+  const mirrored=Boolean(c.glass&&mirrorInverted(c,old))
+  r.mirrored=mirrored
+  const intent=clip((mirrored?-steer:steer)+r.aim*clip(1-old/64,0,1),-1,1)
   const rolling=pace(r.v)
   const tide=c.kaiten&&!r.air?c.kaiten.current(r.x,r.d,r.tick):null
   const special=c.voyage&&!r.air?forces(c,r):null
-  const tx=(c.brink?gust(c,r.d):0)+(special?.turn??0)+intent*Math.min(21,rolling*.64)+(tide?.turn??0)
+  const mag=c.magnet&&!r.air?magnetForce(c,r):0
+  const tx=(c.brink?gust(c,r.d):0)+mag+(special?.turn??0)+intent*Math.min(21,rolling*.64)+(tide?.turn??0)
   r.dx+=(tx-r.dx)*(1-Math.exp(-dt/(r.air ? .32 : r.surface==='ice' ? .23 : .125)))
   const water=c.onsen&&!r.air?c.onsen.flow(r):null
   if(water)r.dx+=water.turn*(1-Math.exp(-dt/(r.surface==='ice'?.23:.125)))
@@ -61,7 +65,8 @@ function step(r, steer=0, fire=false, emit=()=>{}) {
     r.cause=cause;r.status='stop';r.burn=0;r.v=0;r.dx=0;r.tick++
     emit(kind,r,ob);emit('stop',r)
   }
-  const onFloor=hasFloor(r.d,r.x)||Boolean(c.voyage?.trains&&board(c,r))||Boolean(c.onsen?.support(r))
+  if(c.glass)updateFragiles(c,r,dt,emit)
+  const onFloor=hasFloor(r.d,r.x)||Boolean(c.voyage?.trains&&board(c,r))||Boolean(c.onsen?.support(r))||Boolean(c.magnet&&magnetSupport(c,r))||Boolean(c.glass&&glassSupport(c,r))
   // A missed lip has a short steering recovery window. A real ramp
   // jump is exempt. No edge snap, permanent shields or invisible platforms.
   if(c.voyage?.lava&&!onFloor&&(!r.rampFlight||r.y<=z-.64)){stop('molten','fall',null);return}

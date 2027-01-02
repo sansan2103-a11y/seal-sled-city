@@ -1,4 +1,4 @@
-import {earnedDiamond} from '../engine/diamond.mjs?v=26'
+import {earnedDiamond} from '../engine/diamond.mjs?v=28'
 // Trial economy for Shiokaze v5. LV is the level BEFORE a purchase.
 // Supports Lv.1–100 (907 diamonds total for a rocket from Lv.1).
 const prices = Object.freeze([

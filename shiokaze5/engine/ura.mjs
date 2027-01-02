@@ -1,7 +1,7 @@
 // 裏ステージ変換（全ステージ共通：風鈴0・風鈴位置をおさかな3連へ変換・横断速度+12%・報酬×1.35）
 // 通常コースデータから動的に裏コースを生成するため、将来の100ステージ化でも全ステージ自動対応。
-import {course} from './course.mjs?v=26'
-import { createRide } from './play.mjs?v=26'
+import {course} from './course.mjs?v=28'
+import { createRide } from './play.mjs?v=28'
 
 export const URA_REWARD_MULT = 1.25
 
@@ -64,15 +64,16 @@ export function makeUraCourse(baseCourse) {
 
   // Build a separate surface and floor predicate for the narrower night
   // route; do not mutate the front course, its features or its collision data.
-  if(baseCourse.brink){
-    const bridges=baseCourse.bridges.map(b=>({...b,spans:b.spans.map(([l,r,m,n])=>{
-      const u=(r-l)*.07,v=(n-m)*.07
+  if(baseCourse.brink||baseCourse.magnet||baseCourse.glass){
+    const narrow=baseCourse.brink?.07:.055
+    const bridges=baseCourse.bridges.map(b=>({...b,spans:b.spans.map(([l,r,m=l,n=r])=>{
+      const u=(r-l)*narrow,v=(n-m)*narrow
       return [l+u,r-u,m+v,n-v]
     })}))
-    const jumps=baseCourse.jumps.map(([d,x,w,k])=>[d,x,w*.86,k])
+    const jumps=baseCourse.jumps.map(([d,x,w,k])=>[d,x,w*.88,k])
     const fresh=course({...baseCourse,bridges,jumps})
     baseCourse={...baseCourse,bridges,jumps,hasFloor:fresh.hasFloor}
-    for(let i=0;i<features.length;i++)if(features[i].kind==='jump')features[i]={...features[i],w:features[i].w*.86}
+    for(let i=0;i<features.length;i++)if(features[i].kind==='jump')features[i]={...features[i],w:features[i].w*.88}
   }
   const raw = {
     ...baseCourse,

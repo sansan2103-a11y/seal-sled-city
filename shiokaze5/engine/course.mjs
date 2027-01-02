@@ -1,5 +1,6 @@
 import {guideEdge} from './brink.mjs?v=22'
 import {guide} from './voyage.mjs?v=26'
+import {trickAdvice} from './trick.mjs?v=28'
 import {clip,ellipse,terrain} from '../core/map.mjs'
 // [half-width, half-length, height] in metres. Gimmicks use the same shape in QA and play.
 export const solids={house:[4.4,4.8,6.7],pine:[.84,.85,6.2],crate:[1.9,1.12,1.98],bank:[2.4,1.46,.95],wall:[3,3,5.8]}
@@ -10,6 +11,8 @@ export function course(data){
  const {profile,goal:GOAL,patches,drifts}=data,EDGE=42
  function grade(d){
   if(data.brink)return -data.brink.slope*d
+  if(data.magnet)return -data.magnet.slope*d
+  if(data.glass)return -data.glass.slope*d
   for(let i=1;i<profile.length;i++)if(d<=profile[i][0]){
    const [a,h]=profile[i-1],[b,j]=profile[i]
    return h+(j-h)*smooth(clip((d-a)/(b-a),0,1))
@@ -87,6 +90,7 @@ export function contact(a,x,y,tick){
 }
 export function advice(c,r){
  if(c.brink)return guideEdge(c,r)
+ if(c.magnet||c.glass)return trickAdvice(c,r)
  const alert=c.kaiten?.notice(r)
  if(alert)return alert
  if(c.voyage){const tip=guide(c,r),next=c.traffic[r.nextTraffic];if(tip&&(!next||next.d-r.d>60))return tip}

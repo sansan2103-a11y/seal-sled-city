@@ -15,12 +15,13 @@ import market from './market.mjs?v=26'
 import sento from './sento.mjs?v=26'
 import kitchen from './kitchen.mjs?v=26'
 import {highlands} from './precipice.mjs?v=26'
+import {trickyStages} from './tricky.mjs?v=28'
 import hakodate from './hakodate.mjs?v=23'
 import sapporo from './sapporo.mjs?v=23'
 import asahikawa from './asahikawa.mjs?v=23'
-import {course} from '../engine/course.mjs?v=26'
-import {createRide} from '../engine/play.mjs?v=26'
-export const catalog=[hakodate,sapporo,asahikawa,luna,clocktower,mirrorpalace,ninjacastle,abyss,skycastle,skybridge,sushi,magma,cyber,galaxy,highway,school,market,sento,kitchen,...highlands]
+import {course} from '../engine/course.mjs?v=28'
+import {createRide} from '../engine/play.mjs?v=28'
+export const catalog=[hakodate,sapporo,asahikawa,luna,clocktower,mirrorpalace,ninjacastle,abyss,skycastle,skybridge,sushi,magma,cyber,galaxy,highway,school,market,sento,kitchen,...highlands,...trickyStages]
 export function stage(id){
  const data=catalog.find(s=>s.id===Number(id))
  if(!data)throw RangeError('Unknown stage '+id)
