@@ -1,7 +1,6 @@
 import {gust} from './brink.mjs?v=22'
-import {breeze,obstacle,catchEdge} from './dawn.mjs?v=20'
 import {forces,board,danger} from './voyage.mjs?v=19'
-import {contact,deltaDOncoming} from './course.mjs?v=22'
+import {contact,deltaDOncoming} from './course.mjs?v=23'
 import {clip} from '../core/map.mjs'
 export const DT=1/120
 import {stats} from '../core/equipment.mjs?v=21'
@@ -35,7 +34,7 @@ function step(r, steer=0, fire=false, emit=()=>{}) {
   const intent=clip(steer+r.aim*clip(1-old/64,0,1),-1,1)
   const rolling=pace(r.v)
   const tide=c.kaiten&&!r.air?c.kaiten.current(r.x,r.d,r.tick):null
-  const special=c.voyage&&!r.air?forces(c,r):c.dawn&&!r.air?breeze(c,r):null
+  const special=c.voyage&&!r.air?forces(c,r):null
   const tx=(c.brink?gust(c,r.d):0)+(special?.turn??0)+intent*Math.min(21,rolling*.64)+(tide?.turn??0)
   r.dx+=(tx-r.dx)*(1-Math.exp(-dt/(r.air ? .32 : r.surface==='ice' ? .23 : .125)))
   const water=c.onsen&&!r.air?c.onsen.flow(r):null
@@ -61,7 +60,7 @@ function step(r, steer=0, fire=false, emit=()=>{}) {
     r.cause=cause;r.status='stop';r.burn=0;r.v=0;r.dx=0;r.tick++
     emit(kind,r,ob);emit('stop',r)
   }
-  const onFloor=hasFloor(r.d,r.x)||Boolean(c.voyage?.trains&&board(c,r))||Boolean(c.onsen?.support(r))||catchEdge(c,r)
+  const onFloor=hasFloor(r.d,r.x)||Boolean(c.voyage?.trains&&board(c,r))||Boolean(c.onsen?.support(r))
   // A missed lip has a short steering recovery window. A real ramp
   // jump is exempt. No edge snap, permanent shields or invisible platforms.
   if(c.brink){
@@ -88,7 +87,6 @@ function step(r, steer=0, fire=false, emit=()=>{}) {
     const tag=danger(c,r,r.y-z)
     if(tag){stop(tag,'crash',{type:tag});return}
   }
-  if(c.dawn){const a=obstacle(c,r,r.y-z);if(a){stop(a,'crash',{type:a});return}}
   const blade=c.kaiten?.cut(r,z)
   if(blade){stop('knife','crash',blade);return}
   // Oncoming highway vehicles approaching straight toward the sled along lanes.
@@ -124,7 +122,7 @@ function step(r, steer=0, fire=false, emit=()=>{}) {
     if(f.kind==='jump'){
       if(r.air||r.v<5)continue
       if(c.brink)r.rampFlight=true
-      r.air=true;r.dy=(c.dawn?.gusts?.some(([d])=>d===f.d)?f.kick+2.3:f.kick)+clip((r.v-16)*.08,-.6,1.6)
+      r.air=true;r.dy=f.kick+clip((r.v-16)*.08,-.6,1.6)
     }
     emit(f.kind,r,f)
   }

@@ -1,4 +1,4 @@
-import {DT,step} from './ride.mjs'
+import {DT,step} from './ride.mjs?v=23'
 const clip=(x,a,b)=>Math.max(a,Math.min(b,x))
 // CSS pixels. Pull right to shoot left. Aim line and finger have opposite signs.
 export function pullInput(dx,dy,width,height){

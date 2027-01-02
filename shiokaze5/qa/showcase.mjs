@@ -1,6 +1,6 @@
 // Showcase mode ONLY. Do not ship this input generator in normal play.
-import {plans} from './drive.mjs'
-import * as ride from '../core/ride.mjs'
+import {plans} from './drive.mjs?v=23'
+import * as ride from '../core/ride.mjs?v=23'
 export function showcase(key='east'){
  const path=plans[key]
  let j=0

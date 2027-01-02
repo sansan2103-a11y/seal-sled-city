@@ -1,6 +1,6 @@
 // Optional separate scene for the home/360° view. Share the application's renderer.
 import {pup} from './pup.mjs'
-import {disposeModel} from '../core/visuals.mjs'
+import {disposeModel} from '../core/visuals.mjs?v=23'
 export function portrait(T,seal,{lite=false,aspect=1}={}){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(29,aspect,.04,55)
  const face=pup(T,seal,{portrait:true,lite})

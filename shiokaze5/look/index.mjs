@@ -1,9 +1,8 @@
-import {district} from './dawn.mjs?v=20'
 import {combine} from './batch.mjs'
 import {groundArt,sky} from './surface.mjs'
 import {port} from './port.mjs'
 import {ground,features} from '../core/map.mjs'
-import {makeTrain,disposeModel} from '../core/visuals.mjs?v=20'
+import {makeTrain,disposeModel} from '../core/visuals.mjs?v=23'
 import {followCamera} from '../core/smooth.mjs?v=10'
 import {effects} from './motion.mjs?v=10'
 export function winter(T,scene,camera,{lite=false,reduced=false}={}){
@@ -17,7 +16,6 @@ export function winter(T,scene,camera,{lite=false,reduced=false}={}){
  const hemi=new T.HemisphereLight(0xfffcfa,0xadcdec,1.98),sun=new T.DirectionalLight(0xffeed5,2.23)
  sun.position.set(-50,73,34)
  node.add(floor.group,city.group,dome,train.node,hemi,sun,flow.group);scene.add(node)
- const decor=district(T,{id:1,ground},lite,reduced);node.add(decor.group)
  const moving=[],ball=new T.SphereGeometry(.5,14,9),rod=new T.CylinderGeometry(.5,.5,1,12)
  const materials=new Map(),tempAssets=new Set()
  for(const f of features)if(f.kind!=='jump'){
@@ -58,7 +56,7 @@ export function winter(T,scene,camera,{lite=false,reduced=false}={}){
  let zoom=0
  function reset(){follow.reset();zoom=0;flow.reset()}
  function update(v,dt,{rider,idle=false,pull=0,aim=0}={}){
-  dt=Math.max(0,Math.min(dt,.08));decor.update(v);city.update(v);floor.update(v,rider?.node.position)
+  dt=Math.max(0,Math.min(dt,.08));city.update(v);floor.update(v,rider?.node.position)
   train.update(v.tick);train.node.visible=v.d>466-(lite?217:336)&&v.d<491
   const under=v.d>462.8&&v.d<481&&Math.abs(v.x)>24
   // Train backing beam and deck are direct children.

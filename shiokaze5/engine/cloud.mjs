@@ -1,12 +1,12 @@
 // Googleクラウド保存の純粋ロジック（スナップショット作成・厳密検証・同期状態判定・安全復元）
 // ネットワークやFirebase SDKへ依存しないため、Node単体テストでも完全に検証可能。
 
-import { partnerOf } from '../look/companions.mjs';
+import { partnerOf } from '../look/companions.mjs?v=23';
 import {
   cities, check,
   BOOK_SLOTS, BOOK_KEY_PREFIX, PREFS_KEY,
   defaultPrefs, loadPrefs, savePrefs, inspectAllSlots
-} from '../store.mjs?v=22';
+} from '../store.mjs?v=23';
 
 export const CLOUD_SCHEMA = 1;
 export const CLOUD_FLAG_KEY = 'seal_sled_city_cloud_linked_v1';

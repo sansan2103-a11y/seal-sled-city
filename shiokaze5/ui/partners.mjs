@@ -1,4 +1,4 @@
-import {partners} from '../look/companions.mjs'
+import {partners} from '../look/companions.mjs?v=23'
 export function installPicker(home, allowed, apply) {
   const style=document.createElement('link')
   style.href=new URL('./partners.css?v=13',import.meta.url).href

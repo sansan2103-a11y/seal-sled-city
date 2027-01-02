@@ -28,7 +28,6 @@ function writeStore(obj, storage = globalThis.localStorage) {
 }
 
 export function ghostKey(slot, stageId, ura = false) {
-  if(Number(stageId)>=1&&Number(stageId)<=11)return `${slot}_${stageId}_${ura?"u":"n"}_dawn1`
   if([13,14,15,16,17,18,20].includes(Number(stageId)))return `${slot}_${stageId}_${ura?'u':'n'}_voyage1`
   if(Number(stageId)===19)return `${slot}_19_${ura?'u':'n'}_tsukimi1`
   return `${slot}_${stageId}_${ura ? 'u' : 'n'}`+(Number(stageId)===12?'_sushimaru1':'')

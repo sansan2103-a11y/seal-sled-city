@@ -6,8 +6,8 @@
 import {
   captureLocalSnapshot, validateCloudSnapshot, summarizeSnapshot,
   classifySync, applyCloudSnapshot
-} from '../engine/cloud.mjs?v=22';
-import { makeFirebaseClient } from '../engine/firebase.mjs';
+} from '../engine/cloud.mjs?v=23';
+import { makeFirebaseClient } from '../engine/firebase.mjs?v=23';
 
 function fmtTime(ms) {
   if (!ms) return '—';

@@ -1,4 +1,4 @@
-import {start,step,DT,pace} from '../core/ride.mjs'
+import {start,step,DT,pace} from '../core/ride.mjs?v=23'
 // Waypoints are QA steering input only. Never import or steer with them in gameplay.
 export const plans={
  straight:[],

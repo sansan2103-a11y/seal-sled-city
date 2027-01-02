@@ -136,7 +136,7 @@ export function abyssWorld(T, lite, c, reduced) {
   // ガラス海底トンネルのリブアーチ（コース全体）
   for (let d = 68; d < c.goal - 60; d += lite ? 160 : 96) {
     const rib = assembly()
-    rib.ring(glass, 0, 12, 0, 47, .75)
+    rib.ring(glass, 0, 12, 0, 34, .75)
     rib.orb(aqua, -31, 22, 0, 2.2, 2.2, 2.2)
     rib.orb(aqua, 31, 22, 0, 2.2, 2.2, 2.2)
     place(rib.bake(), 0, d, 0, 36)
@@ -172,11 +172,11 @@ export function abyssWorld(T, lite, c, reduced) {
       // 背の高い昆布シルエット
       a.box(deepBlue, -s * 2.5, 9.5, -5.5, 1.2, 18, .6, s * .14)
       a.box(teal, -s * 1.5, 11.5, 5.5, 1.1, 21, .6, -s * .12)
-      place(a.bake(), s * 51, d, -1.5, 18)
+      place(a.bake(), s * 37.5, d, -1.5, 18)
     }
     if (d % 190 === 95) {
       const arch = assembly()
-      arch.ring(aqua, 0, 12, 0, 48, .55)
+      arch.ring(aqua, 0, 12, 0, 35, .55)
       for (const bx of [-20, 0, 20]) arch.orb(pearl, bx, 26, 0, 2.4, 2.4, 2.4)
       place(arch.bake(), 0, d, 0, 40)
     }
