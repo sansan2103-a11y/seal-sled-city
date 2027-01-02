@@ -1,18 +1,7 @@
 import {workshop,ink,milk,red,cream,light,teal,coal,gold,leaf,cedar,amber} from './yuProps.mjs?v=18'
-import {outlines} from './voyageSigns.mjs?v=19'
 const C=Math.cos,S=Math.sin,P=Math.PI,hot=0xff542e,blue=0x1deeff,pink=0xff3f94,night=0x161733,peach=0xffb04e
 export function pieces(T,lite){
- const kit=workshop(T,lite),cache=new Map(),glyphs=new Map()
- function caption(a,str,color,x,y,z,size){
-  Array.from(str).forEach((c,i)=>{
-   if(!glyphs.has(c)){
-    const p=new T.ShapePath()
-    for(const r of outlines[c]){p.moveTo(...r[0]);for(const v of r.slice(1))p.lineTo(...v);p.currentPath.closePath()}
-    glyphs.set(c,new T.ShapeGeometry(p.toShapes(true)))
-   }
-   a.put(glyphs.get(c),color,x+(i-(str.length-1)/2)*size,y,z,size/100,size/100,1)
-  })
- }
+ const kit=workshop(T,lite),cache=new Map()
  function shape(type){
   const b=kit.build(),{box,orb,bar,round,ring,put}=b
   const cone=(c,x,y,z,w,h,a=0)=>put(new T.ConeGeometry(.5,1,lite?6:10),c,x,y,z,w,h,w,a)
@@ -30,7 +19,7 @@ export function pieces(T,lite){
   }
   function fruit(k,x,y,z,r){
    if(k===4){
-    for(let j=0;j<8;j++)orb(j%2?0x78bd23:0x9dde2c,x+r*.58*S(2.4*j),y+.31*r*(j-3),z+r*.33*C(2.4*j),r*.98,r*.98,r*.98)
+    for(let j=0;j<8;j++)orb(j%2?0x8d36de:0xb566fc,x+r*.58*S(2.4*j),y+.31*r*(j-3),z+r*.33*C(2.4*j),r*.98,r*.98,r*.98)
    }else{
     orb(k===2?0xff8806:0xe82836,x,y,z,r*2,r*1.83,r*1.91)
     orb(milk,x-.44*r,y+.43*r,z+.72*r,.27*r,.39*r,.13*r,-.33)
@@ -108,7 +97,8 @@ export function pieces(T,lite){
    box(ink,0,1.76,1.27,3.16,.08,.08)
   }else if(type==='chalkboard'){
    box(cedar,0,2.09,0,8.4,3.27,1);box(0x156050,0,2.09,.54,8,2.93,.09)
-   caption(b,'放課後',milk,0,2,.64,1.84)
+   // Chalk cross on both sides of the moving blackboard.
+   for(const s of ends)for(const j of ends)bar(milk,-1.09,2+j,1.02*s,1.09,2-j,1.02*s,.27,.17)
    for(const s of ends)box(coal,3*s,.47,0,.54,.96,2.56)
   }else if(type==='vaultbox'){
    for(let j=0;j<4;j++){box(j===3?cream:cedar,0,.41+j*.84,0,6.37-j*.41,.79,2.85);box(j===3?cream:night,0,.4+j*.84,1.44,1.52,.28,.1)}
@@ -131,5 +121,5 @@ export function pieces(T,lite){
  }
  function indigo(){return 0x4464b1}
  function model(type){if(!cache.has(type))cache.set(type,shape(type));return cache.get(type).clone()}
- return {...kit,model,caption}
+ return {...kit,model}
 }

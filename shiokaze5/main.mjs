@@ -1,13 +1,13 @@
-import {highlands} from './stages/precipice.mjs?v=22'
+import {highlands} from './stages/precipice.mjs?v=26'
 import {fallTip} from './engine/brink.mjs?v=22'
-import {rollDiamond,withDiamond,earnedDiamond} from './engine/diamond.mjs?v=23'
+import {rollDiamond,withDiamond,earnedDiamond} from './engine/diamond.mjs?v=26'
 import {diamondMarker} from './look/diamond.mjs?v=21'
 import {masterThumbnail} from './look/masterthumbs.mjs?v=24'
 import {upgradeText} from './ui/upgrade-view.mjs';
-import {roll,withTreat} from './engine/treat.mjs?v=23'
+import {roll,withTreat} from './engine/treat.mjs?v=26'
 import {marker} from './look/treat.mjs'
-import {installCare,animateCare} from './ui/care.mjs?v=23'
-import {tune,level} from './engine/raise.mjs?v=23'
+import {installCare,animateCare} from './ui/care.mjs?v=26'
+import {tune,level} from './engine/raise.mjs?v=26'
 // 潮風坂 v5（北の雪旅：全15ステージ＋裏ステージ＋ゴーストアザラシ＋冒険の書3枠）
 
 import * as THREE from './vendor/three.module.min.mjs';
@@ -16,7 +16,7 @@ import * as yokohamaPhysics from './core/ride.mjs?v=23';
 import { DT, stats, pace } from './core/ride.mjs?v=23';
 import { smoothClock } from './core/smooth.mjs?v=10';
 import { pullInput, steerInput } from './core/controls.mjs?v=23';
-import { cost, prize, stageRewardSpec } from './core/rewards.mjs?v=23';
+import { cost, prize, stageRewardSpec } from './core/rewards.mjs?v=26';
 import { loadSling, rocketNames, slingNames, sledMasterNames, tierFor } from './core/visuals.mjs?v=24';
 import { masterSpec, baseModelTier } from './look/mastergear.mjs?v=24';
 import lunaStage from './stages/luna.mjs?v=23'
@@ -27,41 +27,41 @@ import abyssStage from './stages/abyss.mjs?v=23'
 import skycastleStage from './stages/skycastle.mjs?v=23'
 import skybridgeStage from './stages/skybridge.mjs?v=23'
 import sushiStage from './stages/sushi.mjs?v=18'
-import magmaStage from './stages/magma.mjs?v=19'
-import cyberStage from './stages/cyber.mjs?v=19'
-import galaxyStage from './stages/galaxy.mjs?v=19'
-import highwayStage from './stages/highway.mjs?v=19'
-import schoolStage from './stages/school.mjs?v=19'
-import marketStage from './stages/market.mjs?v=19'
-import sentoStage from './stages/sento.mjs?v=18'
-import kitchenStage from './stages/kitchen.mjs?v=19'
-import { makeUraCourse } from './engine/ura.mjs?v=23'
-import { loadGhost, createRecorder, saveBestGhost, sampleGhost } from './engine/ghost.mjs?v=23'
+import magmaStage from './stages/magma.mjs?v=26'
+import cyberStage from './stages/cyber.mjs?v=26'
+import galaxyStage from './stages/galaxy.mjs?v=26'
+import highwayStage from './stages/highway.mjs?v=26'
+import schoolStage from './stages/school.mjs?v=26'
+import marketStage from './stages/market.mjs?v=26'
+import sentoStage from './stages/sento.mjs?v=26'
+import kitchenStage from './stages/kitchen.mjs?v=26'
+import { makeUraCourse } from './engine/ura.mjs?v=26'
+import { loadGhost, createRecorder, saveBestGhost, sampleGhost } from './engine/ghost.mjs?v=26'
 import { makeGhostSeal } from './look/ghost.mjs?v=11'
-import {releaseHint} from './ui/release.mjs?v=25'
-import { installCloudSync } from './ui/cloud.mjs?v=24';
-import { stage as loadNorthStage } from './stages/index.mjs?v=23';
-import { advice } from './engine/course.mjs?v=23';
+import {releaseHint} from './ui/release.mjs?v=26'
+import { installCloudSync } from './ui/cloud.mjs?v=26';
+import { stage as loadNorthStage } from './stages/index.mjs?v=26';
+import { advice } from './engine/course.mjs?v=26';
 import { winter } from './look/index.mjs?v=25';
-import { north } from './look/north.mjs?v=25';
+import { north } from './look/north.mjs?v=26';
 import { pup } from './look/pup.mjs';
 import { partnerOf, savePartner, partnerPortrait, partnerRider } from './look/companions.mjs?v=24';
 import { installPicker } from './ui/partners.mjs?v=24';
 import { mount } from './look/gear.mjs?v=9';
-import { radar } from './look/radar.mjs?v=23';
+import { radar } from './look/radar.mjs?v=26';
 import { boostPower } from './look/motion.mjs?v=25';
 import { mixer } from './look/sound.mjs?v=25';
 import { wallet } from './ui/wallet.mjs';
 import { makeProbe } from './qa/probe.mjs';
 import { plans as yokohamaPlans } from './qa/drive.mjs?v=23';
 import { showcase as yokohamaShowcase } from './qa/showcase.mjs?v=23';
-import { driver as northDriver, routes as northRoutes } from './test/routes.mjs?v=23';
-import { demos as northDemos } from './test/config.mjs';
+import { driver as northDriver, routes as northRoutes } from './test/routes.mjs?v=26';
+import { demos as northDemos } from './test/config.mjs?v=26';
 import {
   cities, check, readBook, changeBook, unlocked,
   BOOK_SLOTS, createMemoryStorage, loadPrefs, savePrefs, inspectAllSlots,
   inspectLegacySources, detectLegacySources, adaptLegacyToBookData, parseBookBackup, exportBookJson
-} from './store.mjs?v=23';
+} from './store.mjs?v=26';
 
 const URL_PARAMS = new URLSearchParams(location.search);
 const IS_QA = URL_PARAMS.get('qa') === '1';
@@ -90,9 +90,9 @@ const STAGE_META = {
   18: {id:18,recLv:56,badge:'🛒 特売',title:marketStage.title,name:marketStage.name,goal:marketStage.goal,brief:marketStage.brief,ticks:marketStage.traffic.map(a=>a[1])},
   17: {id:17,recLv:54,badge:'🏫 学校',title:schoolStage.title,name:schoolStage.name,goal:schoolStage.goal,brief:schoolStage.brief,ticks:schoolStage.traffic.map(a=>a[1])},
   16: {id:16,recLv:52,badge:'🚗 逆走',title:highwayStage.title,name:highwayStage.name,goal:highwayStage.goal,brief:highwayStage.brief,ticks:highwayStage.traffic.map(a=>a[1])},
-  15: {id:15,recLv:50,badge:'🌌 究極',title:galaxyStage.title,name:galaxyStage.name,goal:galaxyStage.goal,brief:galaxyStage.brief,ticks:galaxyStage.traffic.map(a=>a[1])},
-  14: {id:14,recLv:48,badge:'⚡ 電脳',title:cyberStage.title,name:cyberStage.name,goal:cyberStage.goal,brief:cyberStage.brief,ticks:cyberStage.traffic.map(a=>a[1])},
-  13: {id:13,recLv:46,badge:'🌋 灼熱',title:magmaStage.title,name:magmaStage.name,goal:magmaStage.goal,brief:magmaStage.brief,ticks:magmaStage.traffic.map(a=>a[1])},
+  15: {id:15,recLv:50,badge:'🌌 銀河',title:galaxyStage.title,name:galaxyStage.name,goal:galaxyStage.goal,brief:galaxyStage.brief,ticks:galaxyStage.traffic.map(a=>a[1])},
+  14: {id:14,recLv:48,badge:'⚡ ネオン',title:cyberStage.title,name:cyberStage.name,goal:cyberStage.goal,brief:cyberStage.brief,ticks:cyberStage.traffic.map(a=>a[1])},
+  13: {id:13,recLv:46,badge:'🌋 マグマ',title:magmaStage.title,name:magmaStage.name,goal:magmaStage.goal,brief:magmaStage.brief,ticks:magmaStage.traffic.map(a=>a[1])},
   12: {id:12,recLv:44,badge:'🍣 寿司',title:sushiStage.title,name:sushiStage.name,goal:sushiStage.goal,brief:sushiStage.brief,ticks:sushiStage.traffic.map(a=>a[1])},
   11: {id:11,recLv:42,badge:'🕳 落下',title:skybridgeStage.title,name:skybridgeStage.name,goal:skybridgeStage.goal,brief:skybridgeStage.brief,ticks:skybridgeStage.traffic.map(a=>a[1])},
   10: {id:10,recLv:40,badge:'👑 極限',title:skycastleStage.title,name:skycastleStage.name,goal:skycastleStage.goal,brief:skycastleStage.brief,ticks:skycastleStage.traffic.map(a=>a[1])},
@@ -1611,6 +1611,7 @@ async function initShiokazeV5() {
     const isGoal = r.status === 'goal';
     const earned = prize({ ...r, stageId: currentStageId }, activeBook?.records?.[currentStageId]);
     const causeMap = {
+      molten:'溶岩に落ちた！',scald:'熱い蒸気に当たった！',
       polarity:'違う印のゲートに衝突！',register:'中央レジはまだ閉店中！',bellhammer:'大時計の振り子に衝突！',pastry:'めん棒に弾かれた！',merger:'合流車と衝突！',
       knife:'包丁に止められた！',order:'注文特急に衝突！',
       rollingpin:'巨大めん棒に轢かれた！',fryingpan:'目玉焼きフライパンに衝突！',giantplate:'巨大ディナー皿に衝突！',butterstick:'滑るバター棒に衝突！',toastcart:'トースター列に衝突！',
@@ -1712,7 +1713,9 @@ async function initShiokazeV5() {
     ui.resRew.innerHTML = rew;
 
     const hints = {
-      polarity:'床の印と同じゲートへ。取り損ねたら中央の白線へ',register:'３種類そろわなければ外側のレジを通ろう',bellhammer:'大時計の真下は避けて大きく外へ',pastry:'めん棒の移動先を見て反対側に抜けよう',merger:'オレンジのウインカーが点滅した側を空けよう',
+      molten:'黒い岩の上が安全。道が切れたら赤い台の中央から水色の矢印へ跳ぼう',
+      scald:'黄色は噴き出す合図。赤い格子の外へ逃げよう',
+      polarity:'床の印を踏んで同じ形の扉へ。途中で左右が入れ替わるよ',register:'３種類そろわなければ外側のレジを通ろう',bellhammer:'大時計の真下は避けて大きく外へ',pastry:'めん棒の移動先を見て反対側に抜けよう',merger:'オレンジのウインカーが点滅した側を空けよう',
       knife:'黄は切り下ろす合図。包丁の横を抜けるか緑の間にくぐろう',order:'中央の特急線は加速するよ。前照灯が見えたら横に出よう',
       rollingpin:'正面から転がる巨大めん棒！早めに隣のテーブルレーンへ移ろう',
       fryingpan:'目玉焼きフライパンは幅が広いよ！オリーブオイルの上は早めに切ろう',
@@ -1736,40 +1739,40 @@ async function initShiokazeV5() {
       palletjack:'段ボール山積みの特売パレットは長いよ！早めに隣の通路へ移ろう',
       basketcar:'かご台車の後ろへ抜けると商品棚の間も通りやすいよ',
       carttrain:'連結回収カート列は長いよ！手前のジャンプ台で飛び越えるのが安全',
-      shelfWall:'カラフルな商品棚の左右どちらの通路へ入るか手前から決めよう',
+      shelfWall:'棚の向こうで次の通路に合わせよう。閉まったレジは外側へ',
       producePillar:'青果ワゴンのあいだをまっすぐ駆け抜けよう！',
-      checkoutArch:'シアン矢印のレジレーンを通過しよう',
+      checkoutArch:'矢印の下へ。最後のレジは果物が３種類あれば中央も通れるよ',
       finishMarket:'最後のレジゴールゲートへ飛び込もう！',
       bookcart:'正面から暴走してくる図書ワゴンに注意！左右へ早めに避けよう',
       vaultbox:'巨大跳び箱は通り過ぎた後ろへ滑り込むと安定するよ',
       chalkboard:'移動黒板は横幅が広いよ。逆側の廊下へ早めに避けよう',
       basketball:'弾む巨大バスケ球！動きを読んで背後へ抜けよう',
-      deskBarricade:'積み上がった机と椅子のバリケード！左右の空き廊下へ切ろう',
+      deskBarricade:'すき間がない机の列は、その手前にある赤い台から飛び越えよう',
       schoolArch:'シアン矢印の教室引き戸をくぐり抜けよう！',
       finishSchool:'講堂のゴール門まであと少し！まっすぐ飛び込もう',
       sedan:'対向セダンの白いヘッドライトを遠くから見つけて、早めに隣の車線へ避けよう！',
-      truck:'対向トラックは背が高いよ！左右の車線へ避けるか、ジャンプ台で一気に飛び越えよう',
-      sportscar:'爆走スポーツカーは速い！正面警告が出たらすぐ車線変更しよう',
+      truck:'トラックの列に突っ込まないように、ライトが途切れる場所を探そう',
+      sportscar:'手前の車列を抜けたら、次の列のすき間に向けて切り返そう',
       highwaybus:'高速バスは車体が長いよ。早めに別車線へ移ってやり過ごそう',
-      etcGate:'ETCのシアン矢印がある3つのレーンを通過しよう！',
+      etcGate:'白い矢印の下を通ってから、最初の車列のすき間へ',
       finishHighway:'最後は中央の首都高ゴールゲートへ飛び込もう！',
       comet:'ほうき星は速いよ！通り過ぎた背後を狙って星屑レールを走ろう',
       ufodisc:'円盤UFOは横幅が広いよ。早めに逆側へ進路を切ろう',
-      startrain:'銀河鉄道はジャンプ台で飛び越えるか、広い切れ目を狙おう',
+      startrain:'横切る列車の切れ目を狙おう。谷を渡れるのは金の屋根だよ',
       galaxyArch:'シアン矢印の間が通り道。次の星間ジャンプ台も先読みしよう',
       starPillar:'浮島中央の星屑柱！左右どちらのレールへ行くか早めに決めよう',
       finishGalaxy:'最後の一本レールを抜ければ銀河鉄道の終着駅ゴール！',
       cyberbike:'電脳バイクは高速！氷ブースト帯の曲がり遅れに注意しよう',
       laserdrone:'レーザードローンの背後へ滑り込むと次のカーブが楽になるよ',
-      holotrain:'ホログラム特急は赤いジャンプ台で一気に飛び越えよう',
+      holotrain:'列車が過ぎたら、床の印と同じ形の扉へ向かおう',
       cyberArch:'ネオン矢印の間をまっすぐ抜けよう',
-      cyberPillar:'中央の電脳柱に注意！左右へ早めに切ろう',
+      cyberPillar:'中央の壁は通れないよ。開いた扉の真ん中を狙おう',
       finishCyber:'最後の電脳高速を抜けてゴールへ飛び込もう！',
       fireball:'マグマ火球は動きが速いよ！レーダーで隙間のタイミングを合わせよう',
-      magmacar:'溶岩トロッコの後ろへ切れ込むと橋から落ちにくいよ',
-      lavadragon:'溶岩竜はジャンプ台で飛び越えるのが最も安全！',
+      magmacar:'トロッコが通り過ぎる側に寄ろう。岩の外は溶岩だよ',
+      lavadragon:'竜が横切るよ。赤い台に乗り、空中で少しだけ左右に動かそう',
       magmaArch:'光る矢印の間をまっすぐ抜けて黒曜石の橋へ入ろう',
-      lavaPillar:'中央の溶岩柱を避けて左右のツイン橋へ入ろう',
+      lavaPillar:'黒い岩の上を滑りながら柱の横を抜けよう',
       finishMagma:'最後の溶岩渓谷を飛び越えればゴールは目の前！',
       tuna:'まぐろ皿の後ろへ滑り込もう！わさび氷の滑りすぎに注意',
       salmon:'サーモン皿は回転しながら横切るよ。早めに逆側へ避けよう',
@@ -1779,7 +1782,7 @@ async function initShiokazeV5() {
       teacupPillar:'巨大な湯呑み！左右の回転レーンへ向かって早めに避けよう',
       soyBottle:'巨大な醤油さし！左右へかわして次のカウンターへ',
       finishSushi:'最後のお会計レーンを駆け抜けてゴールしよう！',
-      fall:({13:'黒い足場の先を見よう。最後は赤い台で火口を越えよう',14:'ゲートを抜けたら、次の光る道へ早めに合わせよう',15:'金の屋根の中央から乗るか、外側の線路を使おう',16:'合流車のウインカーを見ながら、車線の先へ合わせよう',17:'振り子をよけたら、次の廊下の入口を探そう',18:'果物の先の通路を確認。３種類なければ外側のレジへ',20:'赤い縁のフライパンの中心へ。空中では着地点を見よう'})[currentStageId]|| (currentStageId===12?'回収口の外側へ。船盛りの直前は左右の赤い台に合わせよう':'光る橋のフチ（シアン＆黄色）と、大渓谷の赤いジャンプ台をしっかり先読みして進路を合わせよう！'),
+      fall:({13:'黒い足場の先を見よう。最後は赤い台で火口を越えよう',14:'ゲートを抜けたら、次の光る道へ早めに合わせよう',15:'金の屋根の中央から乗ろう。次の列車は反対側にいるよ',16:'ライトのない車線へ移ろう',17:'振り子をよけたら、次の廊下の入口を探そう',18:'果物の先の通路を確認。３種類なければ外側のレジへ',20:'赤い縁のフライパンの中心へ。空中では着地点を見よう'})[currentStageId]|| (currentStageId===12?'回収口の外側へ。船盛りの直前は左右の赤い台に合わせよう':'光る橋のフチ（シアン＆黄色）と、大渓谷の赤いジャンプ台をしっかり先読みして進路を合わせよう！'),
       drone:'天空ドローンは橋を横切るよ。通り過ぎた背後へタイミングよく抜けよう',
       starbird:'星くず鳥の背後へ入ると次のカーブも落ちにくいよ',
       railbeam:'宙吊り列車は手前のジャンプ台で飛び越えるか、広い切れ目を狙おう',
@@ -2244,8 +2247,10 @@ async function initShiokazeV5() {
 
       if (currentStageId >= 2 && showTraffic) {
         const text = advice(c, v);
-        showTraffic(v, !c.brink && Boolean(text));
-        if (!c.brink && text && warnedCrossing !== v.nextTraffic) {
+        const row = c.traffic?.[v.nextTraffic];
+        const crossing = !c.brink && Boolean(text) && (currentStageId < 13 || Boolean(row && text.startsWith(row.label)));
+        showTraffic(v, crossing);
+        if (crossing && warnedCrossing !== v.nextTraffic) {
           soundMixer?.signal('crossing');
           warnedCrossing = v.nextTraffic;
         }

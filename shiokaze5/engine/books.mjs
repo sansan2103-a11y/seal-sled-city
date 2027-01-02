@@ -1,8 +1,8 @@
-import {fresh,validCare,interact,afterRun} from './raise.mjs?v=23'
-import {catalog} from '../stages/index.mjs?v=23'
+import {fresh,validCare,interact,afterRun} from './raise.mjs?v=26'
+import {catalog} from '../stages/index.mjs?v=26'
 import {features} from '../core/map.mjs'
-import {cost,newRecord} from '../core/rewards.mjs?v=23'
-import {finish,unlocked,blank} from './progress.mjs?v=23'
+import {cost,newRecord} from '../core/rewards.mjs?v=26'
+import {finish,unlocked,blank} from './progress.mjs?v=26'
 export {unlocked,cost}
 export const cities=[{id:1,title:'横浜',name:'潮風坂',goal:800,bells:features.filter(f=>f.kind==='bell'),fish:features.filter(f=>f.kind==='fish')},...catalog]
 export const equipment={slingshot:'パチンコ',sled:'ソリ',rocket:'ロケット',income:'おさかな'}

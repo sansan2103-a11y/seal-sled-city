@@ -1,16 +1,17 @@
-import {pieces} from './pieces.mjs?v=19'
-import {trainX,heat,swing,merging} from '../engine/voyage.mjs?v=19'
+import {roadSign} from './wayfinding.mjs?v=26'
+import {pieces} from './pieces.mjs?v=26'
+import {convoys,rowDistance,trainX,heat,swing,merging} from '../engine/voyage.mjs?v=26'
 import {ink,milk,red,cream,light,teal,coal,gold,leaf,cedar,amber} from './yuProps.mjs?v=18'
 const C=Math.cos,S=Math.sin,P=Math.PI,blue=0x16ebff,pink=0xff3d9d,hot=0xff6927,dark=0x171734,steel=0x5d779d
 // Track, accent, atmosphere and signs are intentionally different for each destination.
 const palette={
- 13:[0x493645,0x3a2839,0xff6433,0x792536,['火竜峡谷','溶岩湖','黒曜','終点']],
- 14:[0x141e52,0x202e65,blue,0x221653,['電脳','双極','回路','出口']],
- 15:[0x4e4685,0x423c78,0xffcf64,0x1d1850,['月環鉄道','銀河','星空駅','終着駅']],
- 16:[0x384765,0x3d4d63,0xa9f8e3,0xdc8c75,['東京湾岸','合流注意','大橋','料金所']],
- 17:[0xdba16b,0xe4ad76,0x22bca5,0xffdab2,['放課後','教室','体育館','校門']],
- 18:[0xf5f1dd,0xd9ede7,0xff5537,0xbddeeb,['青果市','特売','鮮魚','中央レジ']],
- 20:[0x974632,0xbc5c3d,0xffde69,0x8a3d54,['洋食堂','厨房','飛行','晩餐']]}
+ 13:[0x493645,0x3a2839,0xff6433,0x792536,'黒い岩の上へ'],
+ 14:[0x141e52,0x202e65,blue,0x221653,'次の印をふもう'],
+ 15:[0x4e4685,0x423c78,0xffcf64,0x1d1850,'金の屋根へ'],
+ 16:[0x384765,0x3d4d63,0xa9f8e3,0xdc8c75,'前から車が来る！'],
+ 17:[0xdba16b,0xe4ad76,0x22bca5,0xffdab2,'机をよけよう'],
+ 18:[0xf5f1dd,0xd9ede7,0xff5537,0xbddeeb,'果物を集めよう'],
+ 20:[0x974632,0xbc5c3d,0xffde69,0x8a3d54,'目玉焼きで跳ぼう']}
 export const voyageFog=i=>palette[i][3]
 function bank(T,c,lite){
  const group=new T.Group(),items=[]
@@ -45,7 +46,7 @@ export function routeFloor(T,lite,c,reduced){
   const steps=Math.ceil((b-a)/(id===18?3:2.25))
   for(let j=0;j<steps;j++){
    const f=a+(b-a)*j/steps,t=a+(b-a)*(j+1)/steps
-   if(zone&&id===13)for(let x=-46;x<46;x+=3)quad(x,x+3,x,x+3,f,t,S(x*.41+f*.29)+C(x*.25-f*.53)>1.25?gold:0xe63817,-5,.91+.17*C(x*.25+f))
+   if(zone&&id===13)for(let x=-46;x<46;x+=3)quad(x,x+3,x,x+3,f,t,S(x*.41+f*.29)+C(x*.25-f*.53)>1.25?0xffdd54:0xff4111,-.64,1.14+.17*C(x*.25+f))
    if(zone&&id===20)quad(-48,48,-48,48,f,t,0x411929,-9)
    for(const [l,r,L=l,R=r] of zone?.spans||[[-42,42]]){
     const a0=zone?(f-zone.d0)/(zone.d1-zone.d0):0,a1=zone?(t-zone.d0)/(zone.d1-zone.d0):0
@@ -58,10 +59,10 @@ export function routeFloor(T,lite,c,reduced){
      if(id!==16)quad(start,start+.062,end,end+.062,f,t,id===14?0x4857ca:id===15?0x7372cf:id===18?0x9fcbc6:id===17?0xa67f53:coal,.01)
     }
     if(id===18||id===14&&j%3===0)quad(x,y,x+(u-x)*.035,y+(v-y)*.035,f,f+(t-f)*.035,id===18?0xb4d6cf:0x6558be,.012)
-    if(id===16&&j%4<2)for(let p=-36;p<=36;p+=9)if(p>x+2&&p<y-2)quad(p-.15,p+.15,p-.15,p+.15,f,t,cream,.02)
+    if(id===16&&j%4<2)for(let p=-36.4;p<=36.5;p+=5.6)if(p>x+2&&p<y-2)quad(p-.15,p+.15,p-.15,p+.15,f,t,cream,.02)
     if(id===15&&zone)for(const e of [-1.7,1.7])quad((x+y)/2+e,(x+y)/2+e+.33,(u+v)/2+e,(u+v)/2+e+.33,f,t,light,.04)
     for(const [p,q,s] of [[x,u,1],[y,v,-1]]){
-     const stripe=(a,b,col,y)=>quad(p+s*a,p+s*b,q+s*a,q+s*b,f,t,col,y)
+     const stripe=(a,b,col,y)=>s>0?quad(p+a,p+b,q+a,q+b,f,t,col,y):quad(p-b,p-a,q-b,q-a,f,t,col,y)
      stripe(0,.85,id===13?(j%2?hot:amber):id===16?(j%4<2?red:milk):id===14&&s<0?pink:edge,.035)
      stripe(1.22,1.44,id===17?cream:edge,.039)
     }
@@ -72,6 +73,12 @@ export function routeFloor(T,lite,c,reduced){
  }
  const bake=(o,d,x,r=14,fn)=>add(conform(o.bake(),c,d),x,d,0,r,fn)
  function chevron(o,y,z,w,col){for(const s of [-1,1])o.bar(col,0,y,z-2.1,s*w,y,z+1,.56,.15)}
+ for(const [d,x] of c.landings||[]){
+  const o=build()
+  for(const z of [-4,-8,-12])chevron(o,.115,z,3.9,0x6affec)
+  for(const s of [-1,1])o.box(light,s*4.5,.09,-2,1,.15,4)
+  bake(o,d,x,17)
+ }
  for(const [d,x,w] of c.jumps){
   if(m.pans?.includes(d)){
    const o=model('pan');o.scale.x=w/6.5;add(o,x,d,0,16,(obj,v)=>{const h=v.d-d;obj.rotation.x=Math.atan((c.grade(d+1)-c.grade(d-1))/2)+(h>0&&h<17&&!reduced&&Math.abs(v.x-x)<w+.5?.19*S(P*h/17):0)})
@@ -141,9 +148,20 @@ export function routeTraffic(T,c,lite,reduced){
   node.add(g);rows.push({a,n,g})
  }
  for(const a of c.oncoming){
-  const n=Math.ceil((a.d1-a.d0)/a.spacing)+2,g=new T.Group()
+  const n=1+Math.floor((a.d1-a.d0+2*a.l+2.1)/a.spacing),g=new T.Group()
   for(let j=0;j<n;j++)g.add(k.model(a.type))
   node.add(g);lanes.push({a,g})
+ }
+ const signals=[]
+ if(c.voyage.rush)for(const row of convoys(c)){
+  const b=k.build()
+  for(const [l,h] of row.holes){
+   const x=(l+h)/2
+   b.box(0x005968,x,5.92,0,6.5,4.8,.23)
+   b.box(light,x,6.38,.2,.75,2.86,.2)
+   for(const s of [-1,1])b.bar(light,x,4.37,.2,x+2*s,6.16,.2,.71,.21)
+  }
+  const mesh=b.bake();node.add(mesh);signals.push({mesh,row})
  }
  k.dispose()
  return {node,update(v){
@@ -158,20 +176,26 @@ export function routeTraffic(T,c,lite,reduced){
     if(!reduced&&a.type==='basketball')o.rotation.z=-o.position.x*.54
    })
   }
+  for(const {mesh,row} of signals){
+   const gap=rowDistance(row,v),d=v.d+gap
+   mesh.visible=gap>8&&gap<=far&&d<=c.goal
+   if(mesh.visible)mesh.position.set(0,c.grade(d),-d)
+  }
   for(const {a,g} of lanes){
    g.visible=a.d1>=v.d-8&&a.d0<v.d+far
    if(!g.visible)continue
    const d0=a.phase-a.speed*v.tick/120,head=d0+Math.ceil((a.d0-a.l-1.05-d0)/a.spacing)*a.spacing
+   if(head>v.d+far||head+(g.children.length-1)*a.spacing<v.d-a.l-1.05){g.visible=false;continue}
    g.children.forEach((o,j)=>{
     const d=head+j*a.spacing
     o.visible=d<=a.d1+a.l+1.05&&d-v.d<=far&&d>=v.d-a.l-1.05
     o.position.set(a.x,c.grade(d),-d);o.rotation.x=Math.atan((c.grade(d+1)-c.grade(d-1))/2)
    })
   }
- },dispose(){rows.length=0;lanes.length=0}}
+ },dispose(){rows.length=0;lanes.length=0;signals.length=0}}
 }
 export function routeWorld(T,lite,c,reduced){
- const db=bank(T,c,lite),{add}=db,k=pieces(T,lite),{build,model,caption}=k,m=c.voyage,id=c.id
+ const db=bank(T,c,lite),{add}=db,k=pieces(T,lite),{build,model}=k,m=c.voyage,id=c.id
  const [base,base2,accent,fog,titles]=palette[id],gates=new Map(),random=x=>Math.abs(S(x*318.3))
  const col=id===13?coal:id===14?dark:id===15?0x342759:id===16?steel:id===17?0x704237:id===18?0x187670:0x792536
  for(const o of c.obstacles){
@@ -196,14 +220,23 @@ export function routeWorld(T,lite,c,reduced){
     for(let j=-l+7;j<l;j+=12)for(const s of [-1,1]){
      b.box(0x83b8c8,s*w,8,j,.15,6.2,10.46);b.box(milk,s*(w+.1),8,j,.18,6.33,.21)
     }
-   }else{b.box(cedar,0,4,0,2*w,3.8,2*l);b.box(cream,0,6,0,2*w,.49,2*l);for(const s of [-1,1])b.box(ink,s*(w-.5),1.7,0,.55,3.4,2*l)}
+   }else{
+    const n=Math.ceil(2*w/6),unit=2*w/n
+    for(let j=0;j<n;j++){
+     const u=-w+unit*(j+.5)
+     b.box(cedar,u,h*.58,0,unit-.06,h*.66,2*l)
+     b.box(cream,u,h-.22,0,unit-.04,.44,2*l)
+     for(const s of [-1,1])b.box(ink,u+s*(unit*.5-.35),h*.2,0,.44,h*.4,2*l)
+     if(h<5)for(const s of [-1,1])b.bar(milk,u,h*.76,l+.15,u+1.6*s,h*.46,l+.15,.33,.19)
+    }
+   }
   }else if(id===18){
    b.box(0x388890,0,h*.5,0,2*w,h,2*l)
    for(const s of [-1,1])for(let j=-l+2;j<l;j+=4)for(let r=0;r<3;r++){
     b.box([red,gold,leaf,cream,0x126fc7][Math.abs(Math.floor(j/4)+r)%5],s*w,r*1.86+1,j,.3,1.48,3.73)
     b.box(cream,s*w,r*1.86+.18,j,.71,.24,4)
    }
-   b.box(red,0,4,l+.1,2*w,4,.33);caption(b,'特売',light,0,4,l+.32,Math.min(2.53,w*.86))
+   b.box(red,0,4,l+.1,2*w,4,.33);for(let j=-w+1;j<w-.75;j+=2.5)b.box(cream,j,4,l+.31,.53,2.7,.17,-.38)
   }else if(id===20){
    b.box(cedar,0,h*.5,0,2*w,h,2*l)
    for(let j=-w+1;j<w;j+=3)b.box(0xbf6d36,j,h*.5,l,1.86,h,.1)
@@ -216,39 +249,40 @@ export function routeWorld(T,lite,c,reduced){
   add(l>5?conform(b.bake(),c,d):b.bake(),x,d,0,l+2,(o,v)=>{if(v.d>d+l+1.06)o.visible=false})
  }
  for(const [d,row]of gates){
-  const b=build(),title=titles[d>c.goal-66?3:d<c.goal*.28?0:d<c.goal*.61?1:2],color=id===16?0x106d58:id===17?0x224f47:id===18?red:col
+  const b=build(),title=d>c.goal-66?'ゴール':d===m.checkout?'３種類で中央へ':titles,color=id===16?0x106d58:id===17?0x224f47:id===18?red:col
   b.box(col,0,11.6,0,88,1.81,3.58)
   b.box(accent,0,12.59,0,89,.44,3.83)
   for(let j=1;j<row.length;j++){
    const x=(row[j-1].x+row[j-1].w+row[j].x-row[j].w)/2
-   for(const s of [-1,1])b.bar(id===13?light:blue,x,11,1.89,x+1.9*s,12.14,1.89,.57,.28)
+   if(d===m.checkout&&Math.abs(x)<1)continue
+   b.box(0x005565,x,10.4,2.03,6,4,.22)
+   b.box(milk,x,10.85,2.24,.64,2.42,.26)
+   for(const s of [-1,1])b.bar(milk,x,9.23,2.24,x+1.65*s,10.65,2.24,.65,.28)
   }
   const W=Math.max(title.length*4.51,23)
   b.box(accent,0,15.54,1.6,W+1,6.95,1.2)
   b.box(color,0,15.54,2.27,W,6.38,.45)
-  caption(b,title,light,0,15.55,2.57,4.16)
-  add(b.bake(),0,d,0,10)
+  add(roadSign(T,b.bake(),title,15.54,2.55,W,6.3),0,d,0,10,(o,v)=>{o.visible=v.d<d+3})
  }
  // Conditions and previews come from the same per-run state as collision checks.
- for(const [p,q,s] of m.switches||[]){
+ for(const [p,q,s,f] of m.switches||[]){
   for(const side of [-1,1]){
-   const key=side*s,color=key<0?blue:pink
+   const key=side*s,door=key*f,color=key<0?blue:pink
    function glyph(b,y,z,horizontal){
     const line=(a,h,e,u)=>horizontal?b.bar(milk,a,y,z-h,e,y,z-u,.63,.14):b.bar(milk,a,y+h,z,e,y+u,z,.63,.24)
-    if(key<0){line(0,3,-3,-2);line(0,3,3,-2);line(-3,-2,3,-2)}
+    if((horizontal?key:door)<0){line(0,3,-3,-2);line(0,3,3,-2);line(-3,-2,3,-2)}
     else for(const j of [-1,1]){line(j*2.6,-2.6,j*2.6,2.6);line(-2.6,j*2.6,2.6,j*2.6)}
    }
    const a=build();a.box(color,0,.09,0,14,.17,20);a.box(col,0,.21,0,11,.08,14);glyph(a,.35,0,true)
    add(conform(a.bake(),c,p),side*20,p,0,12)
    const b=build()
-   for(let j=1;j<10;j++)b.box(color,0,j,0,37,.46,.51)
+   for(let j=1;j<10;j++)b.box(door<0?blue:pink,0,j,0,17,.55,.51)
    b.box(col,0,5,.51,8,8,.44);glyph(b,5,.83,false)
-   add(b.bake(),side*23.5,q,0,5,(o,v)=>{o.position.y=c.grade(q)+(v.source===p&&v.code===key?10.5:0);if(v.d>q+2.05)o.visible=false})
+   add(b.bake(),side*21.5,q,0,5,(o,v)=>{o.position.y=c.grade(q)+(v.source===p&&v.code===door?10.5:0);if(v.d>q+2.05)o.visible=false})
   }
   const a=build()
-  for(const s of [-1,1])a.box(milk,s*5,.076,0,.38,.1,30)
-  for(let j=-12;j<=12;j+=4)a.box(steel,0,.08,j,8,.12,.57)
-  add(conform(a.bake(),c,q),0,q,0,16)
+  for(const j of [-1,1])a.bar(red,-3,5+j*3,2,3,5-j*3,2,.96,.29)
+  add(a.bake(),0,q,0,5,(o,v)=>{o.visible=v.d<q+2})
  }
  for(const [d,x,v] of m.fruit||[]){
   const b=build();b.ring(gold,0,2.33,0,3.89,.21,0)
@@ -256,7 +290,10 @@ export function routeWorld(T,lite,c,reduced){
   add(obj,x,d,0,7,(o,r)=>{o.visible=r.d<=d+4&&!(r.d>=d-4&&Math.abs(r.x-x)<5);if(!reduced)o.rotation.y=.33*S(r.tick*.028)})
  }
  if(m.checkout){
-  const a=build();a.box(red,0,4,0,16,8,.91)
+  const ok=build()
+  for(const j of [-1,1])ok.bar(milk,0,9,2,2.2*j,11,2,.85,.32)
+  add(ok.bake(),0,m.checkout,0,5,(o,v)=>{o.visible=v.cart===7&&v.d<m.checkout+2})
+  const a=build();a.box(red,0,4,0,18,8,.91)
   for(const s of [-1,1])a.bar(milk,-3,4+3*s,1,3,4-3*s,1,.87,.28)
   add(a.bake(),0,m.checkout,0,6,(o,v)=>{o.visible=v.cart!==7&&v.d<=m.checkout+2.7})
  }
@@ -345,7 +382,7 @@ export function routeWorld(T,lite,c,reduced){
      b.box(milk,42.64*s,2.2*j,0,1.04,.26,60.2)
      for(let q=-28;q<30;q+=4)b.box([gold,leaf,red,amber,cream,0x3860bf][Math.floor(random(j*6+q+seed)*5.99)],42.62*s,2.2*j+1.1,q,1,1.9,3.63)
     }
-    for(let j=-15;j<=15;j+=30){b.box(red,s*37,18,j,10,7,.5);caption(b,'特売',cream,s*37,18,j+.36,3.46)}
+    for(let j=-15;j<=15;j+=30){b.box(red,s*37,18,j,10,7,.5);for(let u=-1;u<=1;u++)b.orb([leaf,amber,cream][u+1],s*37+u*2.7,18,j+.36,2.3,2.3,.45)}
    }else{
     b.box(0x321c2a,s*65,-7,0,46,3,60.13)
     b.box(cedar,s*61,2,0,32,13,59)
@@ -386,9 +423,6 @@ export function routeWorld(T,lite,c,reduced){
   const b=build();b.orb(d%2?0x905ed5:0x3a86ca,0,0,0,42,42,42)
   for(let j=0;j<3;j++)b.ring(j%2?0xf497c0:gold,0,0,0,27+j*3,1.1).rotation.set(1.25,0,.36)
   add(b.bake(),x,d,39,38)
-  const marker=build()
-  for(let j=0;j<5;j++)for(const s of [-1,1])marker.bar(blue,0,0,j*8,s*3,0,j*8+3,.25)
-  add(conform(marker.bake(),c,d),x,d,.18,42)
  }
  if(id===16)for(const d of [832,1537,2530]){
   const b=build()

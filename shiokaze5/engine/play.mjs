@@ -1,6 +1,6 @@
 import {gust} from './brink.mjs?v=22'
-import {forces,board,danger} from './voyage.mjs?v=19'
-import {contact,deltaDOncoming} from './course.mjs?v=23'
+import {forces,board,danger} from './voyage.mjs?v=26'
+import {contact,deltaDOncoming} from './course.mjs?v=26'
 import {clip} from '../core/map.mjs'
 export const DT=1/120
 import {stats} from '../core/equipment.mjs?v=21'
@@ -57,22 +57,24 @@ function step(r, steer=0, fire=false, emit=()=>{}) {
   if(r.burn>0){energy+=r.spent/90;r.burn--}
   r.v=Math.min(44,Math.sqrt(Math.max(0,2*energy)))
   function stop(cause,kind,ob){
+    if(c.id>=13&&r.d>=GOAL)r.d=GOAL-.001
     r.cause=cause;r.status='stop';r.burn=0;r.v=0;r.dx=0;r.tick++
     emit(kind,r,ob);emit('stop',r)
   }
   const onFloor=hasFloor(r.d,r.x)||Boolean(c.voyage?.trains&&board(c,r))||Boolean(c.onsen?.support(r))
   // A missed lip has a short steering recovery window. A real ramp
   // jump is exempt. No edge snap, permanent shields or invisible platforms.
-  if(c.brink){
+  if(c.voyage?.lava&&!onFloor&&(!r.rampFlight||r.y<=z-.64)){stop('molten','fall',null);return}
+  if(c.id>=13){
     if(onFloor)r.offEdge=0
     else if(!r.rampFlight)r.offEdge=(r.offEdge||0)+1
-    if(r.offEdge>14){stop('fall','fall',null);return}
+    if(r.offEdge>(c.id>=21?10:13)){stop('fall','fall',null);return}
   }
   if(!r.air&&!onFloor){r.air=true;r.dy=Math.min(r.dy,-1.5)}
   if(r.air) {
     r.y+=r.dy*dt-9*dt*dt;r.dy-=18*dt
-    if(onFloor&&r.y<=z&&r.y>=z-2.6){r.air=false;if(c.brink)r.rampFlight=false;r.dy=0;r.y=z;emit('land',r)}
-    else if((!onFloor&&r.y<z-4.2)||(onFloor&&r.y<z-2.8)){stop('fall','fall',null);return}
+    if(onFloor&&r.y<=z&&r.y>=z-2.6){r.air=false;if(c.id>=13)r.rampFlight=false;r.dy=0;r.y=z;emit('land',r)}
+    else if((!onFloor&&r.y<z-4.2)||(onFloor&&r.y<z-2.8)){stop(c.voyage?.lava?'molten':'fall','fall',null);return}
   } else r.y=z
   // Minimum obstacle depth is 1.5 m, max step 0.37 m. Small props absorb momentum only once.
   for(const ob of obstacles){
@@ -82,6 +84,9 @@ function step(r, steer=0, fire=false, emit=()=>{}) {
     r.hit.add(ob)
     if(ob.type==='bank'){r.v*=.55;emit('bump',r,ob)}
     else {stop(ob.type,'crash',ob);return}
+  }
+  if(c.onsen&&!r.air&&c.onsen.vents.some(q=>Math.abs(q[0]-r.d)<12&&Math.abs(q[1]-r.x)<7&&c.onsen.heat(q,r.tick+1).steam>.05)){
+    stop('scald','crash',null);return
   }
   if(c.voyage){
     const tag=danger(c,r,r.y-z)
@@ -121,7 +126,7 @@ function step(r, steer=0, fire=false, emit=()=>{}) {
     if(f.kind==='fish')r.fish++
     if(f.kind==='jump'){
       if(r.air||r.v<5)continue
-      if(c.brink)r.rampFlight=true
+      if(c.id>=13)r.rampFlight=true
       r.air=true;r.dy=f.kick+clip((r.v-16)*.08,-.6,1.6)
     }
     emit(f.kind,r,f)

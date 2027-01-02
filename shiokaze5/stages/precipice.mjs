@@ -3,7 +3,8 @@
 function track(id,title,name,theme,goal,recLv,badge,brief,slope){
  const bridges=[],jumps=[],forks=[],winds=[],gaps=[],bells=[],fish=[]
  let d=0,x=0,w=32
- const span=(p,u,q,v)=>[p-u/2,p+u/2,q-v/2,q+v/2]
+ const squeeze=id===21?.89:id===22?.83:.79
+ const span=(p,u,q,v)=>[p-u*squeeze/2,p+u*squeeze/2,q-v*squeeze/2,q+v*squeeze/2]
  const add=(z,spans)=>{bridges.push({d0:d,d1:z,spans});d=z}
  function run(...nodes){
   for(const [z,y,h=w] of nodes){add(z,[span(x,w,y,h)]);x=y;w=h}
@@ -22,20 +23,29 @@ function track(id,title,name,theme,goal,recLv,badge,brief,slope){
  // The entry and landing straighten out around each lip. The ramp occupies
  // only the coloured centre of the deck, never its shoulders.
  function jump(size,shift=0,landing=13){
-  const at=d-5,half=Math.min(4.35,w*.39),lip=d
+  const at=d-5,half=Math.min(id===22?3.25:3.6,w*squeeze*.415),lip=d
   jumps.push([at,x,half,7.6]);add(d+size,[])
   x+=shift;w=landing
   gaps.push([lip,d,x,shift])
  }
  function finish(){
   if(d!==goal)throw Error('Wrong deck length')
-  const brink={forks,gaps,winds,slope,recLv,badge}
-  return {id,title,name,theme,goal,brief,brink,bridges,jumps,bells,fish,barriers:[],traffic:[],props:{},tunnels:[],drifts:[],patches:{slush:[],deep:[],ice:[]},profile:[[0,0],[goal,-goal*slope]]}
+  // Pinch the deck at the actual torii pillars. Do not add invisible walls.
+  if(id===21)for(let i=bridges.length-1;i>=0;i--){
+   const {d0:a,d1:b,spans:s}=bridges[i]
+   if(s.length!==1||b-a<76)continue
+   const [l,r,m,n]=s[0],x=(l+r+m+n)/4,h=(r-l+n-m)*.192
+   const mid=(a+b)/2
+   bridges.splice(i,1,{d0:a,d1:mid,spans:[[l,r,x-h,x+h]]},{d0:mid,d1:b,spans:[[x-h,x+h,m,n]],torii:true})
+  }
+  if(id===23)for(const wind of winds)wind[2]*=1.22
+  const brink={squeeze,forks,gaps,winds,slope,recLv,badge}
+  return {id,title,name,theme,goal,brief,brink,bridges,jumps,bells,fish,barriers:[],traffic:[],props:{},tunnels:[],drifts:[],patches:{slush:[],deep:[],ice:id===22?gaps.map(([,d,x])=>[x,d+26,10,26]):[]},profile:[[0,0],[goal,-goal*slope]]}
  }
  return {run,fork,jump,finish,winds,bells,fish}
 }
 function maple(){
- const {run,fork,jump,finish,bells}=track(21,'紅葉峡','千本鳥居の稜線','dusk',2800,64,'🍁 紅葉','鳥居の先で二手に分岐。朱色の縁を見て、折り返す前に指を戻そう',.123)
+ const {run,fork,jump,finish,bells}=track(21,'紅葉峡','千本鳥居の稜線','dusk',2800,64,'🍁 紅葉','鳥居の下は道が細くなるよ。柱の真ん中を抜けて次のカーブへ',.123)
  run([52,0,20],[92,0,13])
  fork([158,21,12],[235,24,11,5],[312,13,10,-3],[378,0,14,0])
  run([475,-25,12],[594,19,11],[682,-7,10],[783,-30,11],[879,4,11],[912,4,11])
@@ -49,7 +59,7 @@ function maple(){
  return finish()
 }
 function ice(){
- const {run,fork,jump,finish,bells}=track(22,'氷瀑','白夜の跳び石','night',3100,70,'🧊 氷瀑','赤い台の中心から跳び、青い着地点を狙おう。空中は曲がりにくいよ',.126)
+ const {run,fork,jump,finish,bells}=track(22,'氷瀑','白夜の跳び石','night',3100,70,'🧊 氷瀑','赤い台から跳ぼう。水色の着地点は滑るから早めに指を戻そう',.126)
  run([65,0,18],[157,-23,13],[199,-23,12]);jump(30)
  run([283,-23,14],[388,13,11],[426,13,11]);jump(34,5)
  run([520,18,14],[609,-7,11],[648,-7,11]);jump(33,-6)
@@ -78,7 +88,7 @@ function storm(){
  run([2110,24,10],[2147,24,10]);jump(36,-8)
  run([2240,16,12],[2340,-20,9],[2425,4,9],[2509,25,8.8],[2603,-8,9],[2690,-28,10],[2734,-28,10]);jump(35,9)
  run([2828,-19,12],[2928,15,9],[3012,27,8.8],[3118,-12,8.6],[3205,-24,8.4],[3306,8,9],[3355,0,10],[3400,0,20])
- winds.push([213,300,4.6],[492,567,-5],[874,941,5.2],[1050,1100,-5.2],[1363,1438,-5.4],[1555,1619,5.4],[1784,1852,5],[1878,1943,-5.6],[2344,2410,-5.8],[2632,2688,5.6],[2950,3008,-6],[3135,3198,6])
+ winds.push([213,300,4.6],[492,567,-5],[874,941,5.2],[1050,1100,-5.2],[1363,1438,-5.4],[1555,1619,5.4],[1784,1852,5],[1878,1943,-5.6],[2344,2410,-5.8],[2632,2688,5.6],[2950,3008,-6],[3013,3068,4.65],[3135,3198,6],[3204,3260,-4.9])
  bells.push([210,-9],[536,16],[926,-27],[1100,26],[1570,-13],[1916,-21],[2336,-19],[2504,24],[3199,-23])
  return finish()
 }

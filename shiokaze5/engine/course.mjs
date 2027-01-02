@@ -1,5 +1,5 @@
 import {guideEdge} from './brink.mjs?v=22'
-import {guide} from './voyage.mjs?v=19'
+import {guide} from './voyage.mjs?v=26'
 import {clip,ellipse,terrain} from '../core/map.mjs'
 // [half-width, half-length, height] in metres. Gimmicks use the same shape in QA and play.
 export const solids={house:[4.4,4.8,6.7],pine:[.84,.85,6.2],crate:[1.9,1.12,1.98],bank:[2.4,1.46,.95],wall:[3,3,5.8]}
@@ -45,10 +45,10 @@ export function course(data){
   return {type,d,speed,phase,period,w,l,h,label,base:grade(d),tunnel:tunnels.find(t=>t.d===d)}
  }).sort((a,b)=>a.d-b.d)
  const bridges=data.bridges??[]
- function hasFloor(d,x,margin=data.brink?0:.35){
+ function hasFloor(d,x,margin=data.id>=13?0:.35){
   if(!bridges.length)return true
   for(const b of bridges){
-   if(data.brink?d>=b.d0&&d<b.d1:d>b.d0&&d<b.d1){
+   if(data.id>=13?d>=b.d0&&d<b.d1:d>b.d0&&d<b.d1){
     if(!b.spans.length)return false
     const t=(d-b.d0)/(b.d1-b.d0)
     for(const [l0,r0,l1=l0,r1=r0] of b.spans){
@@ -91,7 +91,7 @@ export function advice(c,r){
  if(alert)return alert
  if(c.voyage){const tip=guide(c,r),next=c.traffic[r.nextTraffic];if(tip&&(!next||next.d-r.d>60))return tip}
  if(c.onsen){const msg=c.onsen.notice(r);if(msg)return msg}
- if(c.oncoming?.length){
+ if(c.oncoming?.length&&!c.voyage?.rush){
   let best=null,bestDist=145
   for(const lane of c.oncoming){
    if(r.d<lane.d0-80||r.d>lane.d1||Math.abs(r.x-lane.x)>lane.w+2.8)continue

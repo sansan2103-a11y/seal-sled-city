@@ -141,6 +141,10 @@ export function cliffs(T,lite,c,calm){
      }
     }
    }else if(ice){
+    if(c.patches.ice.some(([,p,,r])=>Math.abs(z-p)<r)){
+     stripe(.09,.91,0x53c7fa,.012)
+     for(const v of [.24,.45,.78])stripe(v,v+.017,light,.015)
+    }
     const u=i%2?.11:.67
     tri(at(z,u,.014),at(end,u+.16,.014),at(z+1.3,u+.17,.014),0xadeff8)
     tri(at(z+.09,u,.016),at(end,u+.14,.016),at(z+1.3,u+.07,.016),0x7bd8f2)
@@ -254,11 +258,11 @@ export function cliffs(T,lite,c,calm){
    cone(x,h,d,r,r*.7,2.8,ice?0x326eaa:maple?0x914856:0x5b3393)
   }
  }
- for(const {d0:a,d1:b,spans}of c.bridges){
+ for(const {d0:a,d1:b,spans,torii}of c.bridges){
   for(const [l,r,m,n]of spans){
    batch(a)
    const x=(l+r+m+n)*.25,d=(a+b)/2
-   if(maple&&b-a>49)gate(x,d,(r-l+n-m)/2)
+   if(maple&&torii)gate((l+r)/2,a,r-l)
    for(const i of [-1,1]){
     let u=x+i*((r-l+n-m)*.25+1)
     if(maple){lantern(u,y(d)-.3,d,1);continue}

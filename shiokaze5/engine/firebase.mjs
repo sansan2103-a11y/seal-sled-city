@@ -1,7 +1,7 @@
 // Firebase Authentication（Googleログイン）＋ Cloud Firestore 遅延読込アダプター
 // ゲスト未連携ユーザーでは起動時に一切外部CDNを読み込まず、連携時または連携済み端末のみ非同期読込する。
 
-import { CLOUD_FLAG_KEY, CLOUD_REDIRECT_KEY } from './cloud.mjs?v=24';
+import { CLOUD_FLAG_KEY, CLOUD_REDIRECT_KEY } from './cloud.mjs?v=26';
 
 const FIREBASE_VER = '11.6.0';
 const CDN_BASE = `https://www.gstatic.com/firebasejs/${FIREBASE_VER}`;

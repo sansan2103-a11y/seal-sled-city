@@ -1,5 +1,5 @@
 import {combine} from './batch.mjs'
-import {deltaX} from '../engine/course.mjs?v=23'
+import {deltaX} from '../engine/course.mjs?v=26'
 function vehicle(T,a){
  const o=new T.Group(),g=new T.BoxGeometry(),mats=new Map()
  function box(color,x,y,z,w,h,d,angle=0){

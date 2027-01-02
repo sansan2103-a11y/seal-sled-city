@@ -1,3 +1,4 @@
+import {roadSign} from './wayfinding.mjs?v=26'
 // All moving positions are evaluated from the same clock as collisions. No timers or extra RAF.
 import {workshop,ink,cream,milk,red,gold,amber,wine,teal,sea,cedar,coal,leaf,light} from './yuProps.mjs?v=18'
 const S=Math.sin,C=Math.cos,pi=Math.PI
@@ -56,7 +57,7 @@ export function sentoFloor(T,lite,c){
     }
     if(!sauna)quad(x,y,x+(u-x)*.027,y+(v-y)*.027,f,f+.027*(t-f),0x82abb9,.011)
     for(const [p,e,s] of [[x,u,1],[y,v,-1]]){
-     const stripe=(w,o,c,h)=>quad(p+s*o,p+s*(o+w),e+s*o,e+s*(o+w),f,t,c,h)
+     const stripe=(w,o,c,h)=>s>0?quad(p+o,p+o+w,e+o,e+o+w,f,t,c,h):quad(p-o-w,p-o,e-o-w,e-o,f,t,c,h)
      stripe(.78,0,j%2?indigo:teal,.023);stripe(.27,.76,rim?gold:cream,.025)
     }
    }
@@ -144,7 +145,7 @@ export function sentoWorld(T,lite,c,reduced){
   b.box(light,x,y,z,1.76,3.91,1.6)
   for(const a of [-1,1])b.box(ink,x+a*.72,y,z, .09,4,1.72)
  }
- const titles={73:'月見湯',401:'洗い場',692:'あひる湯',924:'大浴場',1270:'桶舟',1784:'サウナ',2054:'蒸気湯',2310:'露天風呂',2610:'金の桶舟',3050:'月見の湯',3300:'月見湯'}
+ const titles={73:'湯船に注意',401:'ふちを走ろう',692:'左右のふちへ',924:'湯船に注意',1270:'金の桶に乗ろう',1784:'放水に注意',2054:'蒸気をよけよう',2310:'左右のふちへ',2610:'金の桶に乗ろう',3050:'赤い台で跳ぼう',3300:'ゴール'}
  for(const [d0,title] of Object.entries(titles)){
   const d=Number(d0),b=build(),sky=d>=2310,colour=d===1784||d===2054?wine:sky?plum:indigo
   for(const o of c.obstacles.filter(q=>q.d===d)){
@@ -156,7 +157,11 @@ export function sentoWorld(T,lite,c,reduced){
     b.box(colour,u,6.34,1.61,2*w/n-.13,10.6,.16)
     b.box(cream,u,2.06,1.71,2*w/n-.13,.19,.12)
     if(!lite)b.box(gold,u,2.47,1.7,2*w/n-.13,.09,.12)
-    if(n%2&&i===(n-1)/2||n%2===0&&(i===0||i===n-1))b.text('湯',milk,u,7.15,1.76,Math.min(3.7,1.65*w/n))
+    if(n%2&&i===(n-1)/2||n%2===0&&(i===0||i===n-1)){
+     const r=Math.min(1.68,.79*w/n)
+     b.box(milk,u,6.54,1.8,r*1.95,.29,.13)
+     for(const k of [-1,0,1])b.bar(milk,u+k*r*.61,7,1.8,u+(k*.61+.2)*r,8.24,1.8,.24,.13)
+    }
    }
    for(const s of [-1,1]){
     b.box(wood,x+s*(w-.27),5.84,1.6,.56,11.65,.67)
@@ -171,13 +176,13 @@ export function sentoWorld(T,lite,c,reduced){
   const breadth=Math.max(24,title.length*5.23+3)
   b.box(beams,0,16.55,2.88,breadth+1.5,8.4,1)
   b.box(light,0,16.55,3.43,breadth,7.45,.24)
-  b.text(title,wine,0,16.55,3.63,5.1)
+
   const doors=c.obstacles.filter(q=>q.d===d)
   for(let i=1;i<doors.length;i++){
    const x=(doors[i-1].x+doors[i-1].w+doors[i].x-doors[i].w)/2
    for(const j of [-1,1])b.bar(aqua,x,11.5,2.2,x+2*j,12.8,2.2,.55,.34)
   }
-  add(b.bake(),0,d,0,16)
+  add(roadSign(T,b.bake(),title,16.55,3.65,breadth-.48,7.02),0,d,0,16,(o,v)=>{o.visible=v.d<d+2.66})
   for(const side of [-1,1]){
    const l=lantern.clone();l.scale.setScalar(1.74);add(l,side*(breadth/2+4.2),d-3,15.6,15)
   }
@@ -300,7 +305,7 @@ export function sentoWorld(T,lite,c,reduced){
    const h=heat(q,v.tick)
    m.visible=h.steam>0;m.material.opacity=(reduced?.085:.18)*h.steam;m.position.y=c.grade(d)+1+(reduced?0:.76*S(v.tick*.065))
   })
-  for(const col of [red,light]){
+  for(const col of [red,gold]){
    const b=build()
    for(let k=-10;k<=10;k+=2)b.box(col,0,.18,k,14,.08,.59)
    add(conform(b.bake(),c,d),x,d,0,15,(m,v)=>{const h=heat(q,v.tick);m.visible=col===red?!!h.steam:h.warn})

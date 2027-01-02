@@ -1,5 +1,5 @@
 // Current positions only. No prediction, input changes or per-frame DOM creation.
-import {deltaX} from '../engine/course.mjs?v=23'
+import {deltaX} from '../engine/course.mjs?v=26'
 export function radar(el,c){
  const pct=x=>(x+42)*100/84
  const rows=Array.from(el.children)
